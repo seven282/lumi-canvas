@@ -34,7 +34,6 @@ import { CardPorts } from "../client/src/components/canvas/cards/CardPorts";
 import { CardTopBar } from "../client/src/components/canvas/cards/CardTopBar";
 import { CardTopBarTail } from "../client/src/components/canvas/cards/CardTopBarTail";
 import { CardTopBarTextGroup } from "../client/src/components/canvas/cards/CardTopBarTextGroup";
-import { EditorCardBody } from "../client/src/components/canvas/cards/EditorCardBody";
 import { GenericCardBody } from "../client/src/components/canvas/cards/GenericCardBody";
 import { LottieCardBody } from "../client/src/components/canvas/cards/LottieCardBody";
 import { MoreCardMenu } from "../client/src/components/canvas/cards/MoreCardMenu";
@@ -42,11 +41,6 @@ import { ScriptCardBody } from "../client/src/components/canvas/cards/ScriptCard
 import { ShapeCardBody } from "../client/src/components/canvas/cards/ShapeCardBody";
 import { TextCardBody } from "../client/src/components/canvas/cards/TextCardBody";
 import { UiCardBody } from "../client/src/components/canvas/cards/UiCardBody";
-import { EditorInspector } from "../client/src/components/editor/EditorInspector";
-import { EditorTimeline } from "../client/src/components/editor/EditorTimeline";
-import { EditorToolsDialog } from "../client/src/components/editor/EditorToolsDialog";
-import { MediaPool } from "../client/src/components/editor/MediaPool";
-import { ProgramMonitor } from "../client/src/components/editor/ProgramMonitor";
 
 const CASES: [string, unknown][] = [
   ["Button", Button],
@@ -110,7 +104,6 @@ const CASES: [string, unknown][] = [
   ["CardTopBar", CardTopBar],
   ["CardTopBarTail", CardTopBarTail],
   ["CardTopBarTextGroup", CardTopBarTextGroup],
-  ["EditorCardBody", EditorCardBody],
   ["GenericCardBody", GenericCardBody],
   ["LottieCardBody", LottieCardBody],
   ["MoreCardMenu", MoreCardMenu],
@@ -118,11 +111,6 @@ const CASES: [string, unknown][] = [
   ["ShapeCardBody", ShapeCardBody],
   ["TextCardBody", TextCardBody],
   ["UiCardBody", UiCardBody],
-  ["EditorInspector", EditorInspector],
-  ["EditorTimeline", EditorTimeline],
-  ["EditorToolsDialog", EditorToolsDialog],
-  ["MediaPool", MediaPool],
-  ["ProgramMonitor", ProgramMonitor],
 ];
 
 describe("probe-canvas-editor-ui 组件探针", () => {

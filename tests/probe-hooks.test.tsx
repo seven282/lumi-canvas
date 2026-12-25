@@ -11,7 +11,7 @@ import {
   runTimers, setProbeFetch, type Rec,
 } from "./probe-harness";
 import {
-  commonProps, makeNode, richNodes, seedQueries,
+  commonProps, richNodes, seedQueries,
 } from "./probe-fixtures";
 import { altProps, emptyProps } from "./probe-variants";
 import { useAiSheet } from "../client/src/hooks/useAiSheet";
@@ -29,7 +29,6 @@ import { useBoardMutations } from "../client/src/hooks/useBoardMutations";
 import { useCanvasDerived } from "../client/src/hooks/useCanvasDerived";
 import { useCanvasPointer } from "../client/src/hooks/useCanvasPointer";
 import { useEdgeAutoScroll, useLongPressMenu } from "../client/src/hooks/useCanvasPointerAux";
-import { useEditorAi } from "../client/src/hooks/useEditorAi";
 import { useCanvasUiState } from "../client/src/hooks/useCanvasUiState";
 import { useCanvasZoom } from "../client/src/hooks/useCanvasZoom";
 import { useCoalescedDragMove } from "../client/src/hooks/useCoalescedDragMove";
@@ -37,7 +36,6 @@ import { useDebouncedValue } from "../client/src/hooks/useDebouncedValue";
 import { useExportCode } from "../client/src/hooks/useExportCode";
 import { useExportDocs } from "../client/src/hooks/useExportDocs";
 import { useExports } from "../client/src/hooks/useExports";
-import { useFilmExport } from "../client/src/hooks/useFilmExport";
 import { useGenPresets } from "../client/src/hooks/useGenPresets";
 import { useGenerationQueue } from "../client/src/hooks/useGenerationQueue";
 import { useHistory } from "../client/src/hooks/useHistory";
@@ -51,7 +49,6 @@ import { useLocale } from "../client/src/hooks/useLocale";
 import { useLottieAndImport } from "../client/src/hooks/useLottieAndImport";
 import { useLottiePlayback } from "../client/src/hooks/useLottiePlayback";
 import { useMenuArrowKeys } from "../client/src/hooks/useMenuArrowKeys";
-import { usePlayback } from "../client/src/hooks/usePlayback";
 import { usePngExport } from "../client/src/hooks/usePngExport";
 import { usePresence } from "../client/src/hooks/usePresence";
 import { usePresentation } from "../client/src/hooks/usePresentation";
@@ -61,12 +58,11 @@ import { useSelectAllWhole } from "../client/src/hooks/useSelectAllWhole";
 import { useSelectionActions } from "../client/src/hooks/useSelectionActions";
 import { useSnapshotMutations } from "../client/src/hooks/useSnapshotMutations";
 import { useStudioActions } from "../client/src/hooks/useStudioActions";
-import { useTimelineActions } from "../client/src/hooks/useTimelineActions";
+import { useShotActions } from "../client/src/hooks/useShotActions";
 import { useUiDesignEditor } from "../client/src/hooks/useUiDesignEditor";
 import { useViewportSync } from "../client/src/hooks/useViewportSync";
 import { useWholeBoard } from "../client/src/hooks/useWholeBoard";
 import { useWorkspaceData } from "../client/src/hooks/useWorkspaceData";
-import { editorClips } from "../client/src/lib/studio";
 import { QueryClient } from "@tanstack/react-query";
 
 type HookFn = (props: never) => unknown;
@@ -137,7 +133,9 @@ async function driveValue(
   const node = nodes[2] as Rec;
   const file = new File(["x"], "lumi.png", { type: "image/png" });
   const short = name.split(".").pop() ?? name;
-  const argSets: unknown[][] = /^set/.test(short)
+  const argSets: unknown[][] = short === "useStudioActions"
+    ? [["video-gen", node], ["publish-check", node]]
+    : /^set/.test(short)
     ? /(Layers|Nodes|Edges|Items|Ids|Groups|Tags|List|Queue|Stack|History|Favorites|Presets|Models|Skills|Tools|Commands|Snapshots|Templates|Generations|Entries|Assets|Subjects|Characters|Prompts|Shots|Frames|Options|Variants|Elements|Screens|Pages|Tabs|Modes|Styles|Colors|Files|Refs|Fields|Rows|Sections|Categories|Kinds|Types|Roles|Voices|Tracks|Clips|Markers|Guides|Results|Matches|Findings|Issues|Steps|Actions|Links|Comments|Versions|Recent|Library|Trash|Activity|Ops|Stats|Counts|Totals|Uploads|Mentioned|Suggestions|Vars|Log|Chips|Candidates|Missing|Bookmarks|Collections|Albums|Fonts|Icons|Images|Keys|Values|Columns)$/.test(short)
       ? [[[]], [(prev: unknown) => prev]]
       : /(Id|Index|Step|Count|Total|Width|Height|Scale|Zoom|Volume|Opacity|Progress|Page|Gap|Radius|Time|Duration)$/.test(short)
@@ -290,11 +288,9 @@ const HOOKS: [string, HookFn][] = [
   ["useCanvasPointer", useCanvasPointer as HookFn],
   ["useCanvasUiState", (() => useCanvasUiState()) as HookFn],
   ["useCanvasZoom", useCanvasZoom as HookFn],
-  ["useEditorAi", useEditorAi as HookFn],
   ["useExportCode", useExportCode as HookFn],
   ["useExportDocs", useExportDocs as HookFn],
   ["useExports", useExports as HookFn],
-  ["useFilmExport", useFilmExport as HookFn],
   ["useGenPresets", useGenPresets as HookFn],
   ["useGenerationQueue", useGenerationQueue as HookFn],
   ["useHistory", useHistory as HookFn],
@@ -313,7 +309,7 @@ const HOOKS: [string, HookFn][] = [
   ["useSelectionActions", useSelectionActions as HookFn],
   ["useSnapshotMutations", useSnapshotMutations as HookFn],
   ["useStudioActions", useStudioActions as HookFn],
-  ["useTimelineActions", useTimelineActions as HookFn],
+  ["useShotActions", useShotActions as HookFn],
   ["useUiDesignEditor", useUiDesignEditor as HookFn],
   ["useViewportSync", useViewportSync as HookFn],
   ["useWholeBoard", useWholeBoard as HookFn],
@@ -441,7 +437,7 @@ describe("hooks 探针（特殊签名）", () => {
     );
   });
 
-  test("useLongPressMenu/useEdgeAutoScroll/usePlayback", async () => {
+  test("useLongPressMenu/useEdgeAutoScroll", async () => {
     await exerciseHook(
       "useLongPressMenu",
       useLongPressMenu as HookFn,
@@ -452,19 +448,6 @@ describe("hooks 探针（特殊签名）", () => {
       useEdgeAutoScroll as HookFn,
       commonProps,
     );
-    const nodes = richNodes();
-    const shots = nodes.filter((n) => n.kind === "shot");
-    const playback = await exerciseHook(
-      "usePlayback",
-      ((clips: unknown) =>
-        usePlayback(clips as never, 12, () => {})) as HookFn,
-      commonProps,
-      () => editorClips(
-        [makeNode({ id: 21, kind: "shot" }), ...shots],
-        nodes,
-      ),
-    );
-    expect(playback.captured).toBeDefined();
   });
 
   test("useCanvasUiState 状态往返", async () => {

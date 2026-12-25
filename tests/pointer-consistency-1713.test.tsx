@@ -15,13 +15,8 @@
 //    pointerup (committing), and lostpointercapture left
 //    stale drag state behind.
 import { describe, expect, test } from "bun:test";
-import {
-  FakeElement, autoProps, el, fakeEvent, flush, mount,
-  runTimers, type Rec,
-} from "./probe-harness";
-import {
-  commonProps, richNodes, seedQueries,
-} from "./probe-fixtures";
+import { FakeElement, autoProps, el, fakeEvent, flush, mount, runTimers, type Rec } from "./probe-harness";
+import { commonProps, richNodes, seedQueries } from "./probe-fixtures";
 import { read } from "./source-read";
 import { useCanvasPointer } from "../client/src/hooks/useCanvasPointer";
 import { isSecondPress } from "../client/src/lib/pointer-press";
@@ -216,30 +211,6 @@ describe("double-click routing per card kind", () => {
 });
 
 describe("gesture cancel rollback everywhere", () => {
-  test("window-listener drags listen for pointercancel and restore", () => {
-    const cases: [string, string][] = [
-      ["client/src/components/editor/EditorTimeline.tsx",
-        "trimInSec: trimIn0"],
-      ["client/src/components/editor/EditorTimeline.tsx",
-        "transitionDir: dir0"],
-      ["client/src/components/chrome/EditorWorkspace.tsx",
-        "setLayout({ ...layout, [axis]: base })"],
-      ["client/src/components/panels/Inspector.tsx",
-        "props.onWidthChange(startW)"],
-      ["client/src/components/panels/TimelineSmooth.tsx",
-        "serializeBezier(bezier)"],
-      ["client/src/hooks/useAiSheet.ts", "applySheet(f0)"],
-    ];
-    // The shared wiring removes every listener on cancel.
-    const helper = read("client/src/lib/pointer-press.ts");
-    has(helper, '"pointercancel"');
-    has(helper, "removeEventListener(t, f)");
-    for (const [file, restore] of cases) {
-      const src = read(file);
-      has(src, "windowPointerDrag(");
-      has(src, restore);
-    }
-  });
 
   test("UI design cancel restores the element, pushes no history", () => {
     const src = read("client/src/hooks/useUiDesignEditor.ts");

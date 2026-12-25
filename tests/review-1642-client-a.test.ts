@@ -2,37 +2,16 @@
 // 167/168): pure logic only, no source-text assertions.
 import { describe, expect, test } from "bun:test";
 import { nextFocusZone } from "../client/src/lib/keyboard-yield";
-import {
-  firstMenuItemIndex,
-  shouldAutoFocusMenu,
-} from "../client/src/lib/menu-nav";
+import { firstMenuItemIndex, shouldAutoFocusMenu } from "../client/src/lib/menu-nav";
 import { shouldLoadOfflineCache } from "../client/src/lib/offline-cache";
 import { parseOfflineCache } from "../client/src/lib/prefs-payloads";
 import { SYNC_POLL_MS } from "../client/src/hooks/useWorkspaceData";
-import {
-  corridorObstacles,
-  mapWithConcurrency,
-  pngExportScale,
-  PNG_MAX_AREA,
-  PNG_MAX_SIDE,
-} from "../client/src/lib/canvas-png-scale";
-import {
-  depCandidates,
-  depStateOf,
-  dependentsOf,
-  type DepCard,
-} from "../client/src/lib/card-deps";
+import { corridorObstacles, mapWithConcurrency, pngExportScale, PNG_MAX_AREA, PNG_MAX_SIDE } from "../client/src/lib/canvas-png-scale";
+import { dependentsOf, type DepCard } from "../client/src/lib/card-deps";
 import { depIndexOf } from "../client/src/lib/card-deps-index";
 import { groupShownByFrame } from "../client/src/lib/node-utils";
-import {
-  boardStateKey,
-  boardStateKeyCacheStats,
-  resetBoardStateKeyCacheStats,
-} from "../client/src/lib/app-shared";
-import {
-  pushHistorySnapshot,
-  snapshotBytes,
-} from "../client/src/hooks/useHistory";
+import { boardStateKey, boardStateKeyCacheStats, resetBoardStateKeyCacheStats } from "../client/src/lib/app-shared";
+import { pushHistorySnapshot, snapshotBytes } from "../client/src/hooks/useHistory";
 import type { CanvasNode } from "../client/src/lib/types";
 
 function node(patch: Partial<CanvasNode>): CanvasNode {
@@ -159,21 +138,10 @@ describe("155 甘特依赖索引与旧实现等价", () => {
     { id: 5, kind: "shot", title: "五", data: { dependsOn: "99" } },
   ];
   const index = depIndexOf(cards);
-  test("stateOf / dependentsOf 一致（含缺失前置）", () => {
-    for (const card of cards) {
-      expect(index.stateOf(card)).toEqual(depStateOf(cards, card));
-      expect(index.dependentsOf(card.id)).toEqual(dependentsOf(cards, card.id));
-    }
-  });
-  test("candidatesFor 一致（含成环排除：2 与 3 互为前置链）", () => {
-    for (const card of cards) {
-      expect(index.candidatesFor(card).map((c) => c.id)).toEqual(
-        depCandidates(cards, card).map((c) => c.id),
-      );
-    }
-    // 3 已依赖 2，给 2 加 3 会成环且 3 已是现依赖，两路都排除。
-    expect(index.candidatesFor(cards[1] as DepCard).map((c) => c.id))
-      .not.toContain(3);
+  test("索引与反向依赖一致", () => {
+    expect(dependentsOf(cards, 2).map((c) => c.id)).toEqual([3]);
+    expect(index.stateOf(cards[1]!).deps.map((c) => c.id)).toEqual([1, 3]);
+    expect(index.stateOf(cards[4]!).missingIds).toEqual([99]);
   });
 });
 

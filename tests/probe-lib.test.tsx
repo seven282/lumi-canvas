@@ -10,7 +10,6 @@ import {
   runTimers,
 } from "./probe-harness";
 import { PNG_DATA, makeNode, richNodes } from "./probe-fixtures";
-import { exportMergedFilm } from "../client/src/lib/film-export";
 import {
   installTooltips, readTooltipPref, setTooltipsEnabled,
   shouldShowHoverTooltip, shouldShowLongPressTooltip,
@@ -48,75 +47,6 @@ function withDom<T>(fn: () => Promise<T>): Promise<T> {
   });
 }
 
-const shot = (id: number, patch: Record<string, string> = {}) => ({
-  id,
-  title: `镜头${id}`,
-  videoUrl: null,
-  data: {
-    seq: String(id), duration: "0.2", dialogue: `台词${id}`,
-    transition: id === 1 ? "叠化" : "切", transDur: "0.05",
-    shotSize: "中景", camera: "推近", action: "抬头",
-    ...patch,
-  },
-});
-
-describe("film-export 成片合并（只认真视频）", () => {
-  test("真视频合并两镜并报进度", async () => {
-    await withDom(async () => {
-      const progress: number[] = [];
-      const result = await exportMergedFilm(
-        [{ ...shot(1), videoUrl: "blob:probe/clip1" },
-         { ...shot(2), videoUrl: "blob:probe/clip2" }],
-        [{
-          id: 10, title: "配音", shotId: 1, url: "blob:probe/audio",
-          data: { duration: "0.2" },
-        }],
-        (pct) => progress.push(pct),
-      );
-      expect(result.blob).toBeInstanceOf(Blob);
-      expect(result.videoCount).toBe(2);
-      expect(result.totalSec).toBeGreaterThan(0);
-      expect(progress.length).toBeGreaterThan(0);
-    });
-  }, 30000);
-
-  test("缺 clip 标缺失报错（不用图片顶替）、空镜头报错、取消报错", async () => {
-    await withDom(async () => {
-      await expect(
-        exportMergedFilm([shot(1)], []),
-      ).rejects.toThrow("缺失，不用图片顶替");
-      await expect(exportMergedFilm([], [])).rejects.toThrow("镜头");
-      const ctl = new AbortController();
-      ctl.abort();
-      await expect(
-        exportMergedFilm(
-          [{ ...shot(1), videoUrl: "blob:probe/clip" }], [],
-          undefined, { signal: ctl.signal },
-        ),
-      ).rejects.toThrow("取消");
-    });
-  }, 30000);
-
-  test("带 clip 与关键帧数据合并", async () => {
-    await withDom(async () => {
-      const result = await exportMergedFilm(
-        [
-          {
-            ...shot(1, {
-              keyframes: "0,100", propKeyframes: "scale:0:1,100:1.2",
-              speedKeyframes: "0:1,100:0.5", pipTransition: "fade",
-            }),
-            videoUrl: "blob:probe/clip",
-          },
-          { ...shot(2), videoUrl: "blob:probe/clip2" },
-        ],
-        [],
-      );
-      expect(result.blob).toBeInstanceOf(Blob);
-      expect(result.videoCount).toBe(2);
-    });
-  }, 30000);
-});
 
 describe("tooltip 提示", () => {
   test("偏好读写与显隐判定", async () => {

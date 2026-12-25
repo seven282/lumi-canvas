@@ -53,8 +53,8 @@ describe("工程：600 行上限", () => {
     expect(read("client/src/components/panels/AssetPanels.tsx")).toContain(
       'from "./CardTemplatesPanel"',
     );
-    expect(read("client/src/components/chrome/TimelineDock.tsx")).toContain(
-      'from "../panels/TimelinePreview"',
+    expect(read("client/src/components/chrome/CanvasDock.tsx")).toContain(
+      'from "../panels/VideoGenDialog"',
     );
     expect(read("client/src/components/panels/DataPanel.tsx")).toContain(
       "<OpsTab",

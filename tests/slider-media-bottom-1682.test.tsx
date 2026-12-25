@@ -3,10 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { renderToString } from "react-dom/server";
 import { Slider } from "../client/src/components/ui/Toggles";
 import { Minimap } from "../client/src/components/panels/Minimap";
-import { editorClips } from "../client/src/lib/studio";
-import {
-  resolveShotMedia, summarizeShotMedia,
-} from "../client/src/lib/shot-media";
+import { resolveShotMedia } from "../client/src/lib/shot-media";
 import type { CanvasNode } from "../client/src/lib/types";
 import { read } from "./source-read";
 
@@ -36,28 +33,13 @@ describe("真视频状态拆分", () => {
     expect(m).toMatchObject({ state: "video-ready",
       source: "imported", hasVideo: true, url: "https://x/v.mp4" });
   });
-  test("URL 非空才 video-ready；图片/缺失分开", () => {
-    expect(resolveShotMedia(node({ genVideoUrl: "blob:v",
-      data: { duration: "3", genStatus: "已生成验收" } })).state)
-      .toBe("video-ready");
-    expect(resolveShotMedia(node({ genVideoUrl: "  " }), "p.png").state)
-      .toBe("image-animation");
-    expect(resolveShotMedia(node({}), null).state).toBe("missing");
-    const sum = summarizeShotMedia([
-      resolveShotMedia(node({ data: { duration: "3",
-        genVideoKey: "k" } }), "p.png"),
-      resolveShotMedia(node({ genVideoUrl: "v" })),
-    ]);
-    expect(sum).toMatchObject({ video: 1, unresolved: 1, image: 1 });
-  });
-  test("editorClips 不回填关联首帧图片", () => {
-    const frame = node({ id: 9, kind: "image",
-      imageUrl: "frame.png", thumbUrl: "frame-t.png" });
+
+  test("关联首帧图片不回填成真视频", () => {
     const shot = node({ id: 2,
       data: { duration: "3", firstFrameId: "9" } });
-    const clips = editorClips([shot], [shot, frame]);
-    expect(clips[0]!.media.poster).toBeNull();
-    expect(clips[0]!.media.hasVideo).toBe(false);
+    const media = resolveShotMedia(shot, null);
+    expect(media.poster).toBeNull();
+    expect(media.hasVideo).toBe(false);
   });
 });
 

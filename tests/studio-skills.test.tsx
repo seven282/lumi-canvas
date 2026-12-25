@@ -7,9 +7,9 @@ import { AiModelPicker } from "../client/src/components/panels/AiModelPicker";
 import { translateText } from "../client/src/lib/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-describe("AI助手六模式与技能", () => {
-  test("六模式齐全，短剧只是其一", () => {
-    expect(ASSISTANT_MODES.map(([, l]) => l)).toEqual(["创作", "短剧", "剪辑", "资产", "UI设计", "工具"]);
+describe("AI助手五模式与技能", () => {
+  test("五模式齐全，无剪辑模式", () => {
+    expect(ASSISTANT_MODES.map(([, l]) => l)).toEqual(["创作", "短剧", "资产", "UI设计", "工具"]);
   });
   test("内置技能与注册表状态诚实", () => {
     for (const name of ["从点子写剧本", "上传剧本创作", "剧本医生", "短剧宣发素材", "分镜资产设计", "角色音色定制", "爆款复刻"])

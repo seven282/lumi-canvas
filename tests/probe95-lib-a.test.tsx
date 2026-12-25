@@ -5,7 +5,6 @@
 import { describe, expect, test } from "bun:test";
 import { installFakeDom, runTimers } from "./probe-harness";
 import { PNG_DATA, makeNode } from "./probe-fixtures";
-import { exportMergedFilm } from "../client/src/lib/film-export";
 import {
   processImageFile, referenceNodeFor,
 } from "../client/src/lib/image-tools";
@@ -23,118 +22,6 @@ function withDom<T>(fn: () => Promise<T>): Promise<T> {
   });
 }
 
-const shot = (id: number, patch: Record<string, string> = {},
-  extra: Record<string, unknown> = {}) => ({
-  id,
-  title: `镜头${id}`,
-  videoUrl: `blob:probe/clip${id}` as string | null,
-  data: {
-    seq: String(id), duration: "0.3", dialogue: `台词${id}`,
-    transition: "叠化", transDur: "0.2",
-    shotSize: "中景", camera: "推近", action: "抬头",
-    ...patch,
-  },
-  ...extra,
-});
-
-describe("film-export 转场变体", () => {
-  const transitions = [
-    "圆形展开", "线性擦除", "交叉溶解", "闪白", "淡出", "叠化",
-  ];
-  for (const transition of transitions) {
-    test(`转场 ${transition} 合并两镜`, async () => {
-      await withDom(async () => {
-        const result = await exportMergedFilm(
-          [shot(1, { transition }), shot(2)],
-          [],
-        );
-        expect(result.blob).toBeInstanceOf(Blob);
-        expect(result.videoCount).toBe(2);
-      });
-    }, 60000);
-  }
-
-  test("对齐 start/center、运动模糊、补帧、蒙版关键帧", async () => {
-    await withDom(async () => {
-      const kf = JSON.stringify([
-        { t: 0, scale: 1, x: 0, y: 0, rotate: 0, opacity: 1, mask: 60 },
-        { t: 100, scale: 1.2, x: 10, y: 5, rotate: 3, opacity: 0.9, mask: 100 },
-      ]);
-      const result = await exportMergedFilm(
-        [
-          shot(1, {
-            transAlign: "start", motionBlur: "1", frameInterp: "1",
-            propKeyframes: kf,
-          }),
-          shot(2, { transAlign: "center", frameInterp: "1" }),
-          shot(3, { transAlign: "end" }),
-        ],
-        [],
-      );
-      expect(result.videoCount).toBe(3);
-    });
-  }, 60000);
-
-  test("配乐淡入淡出 + 坏音频警告", async () => {
-    await withDom(async () => {
-      const result = await exportMergedFilm(
-        [shot(1), shot(2)],
-        [
-          {
-            id: 10, title: "配乐", shotId: 1, url: "blob:probe/music",
-            data: { duration: "0.3", category: "配乐", fade: "淡入 0.1s 淡出 0.1s", volume: "-12" },
-          },
-          {
-            id: 11, title: "坏音频", shotId: 2, url: "blob:probe/bad",
-            data: { duration: "0.3" },
-          },
-        ],
-      );
-      expect(result.blob).toBeInstanceOf(Blob);
-    });
-  }, 60000);
-
-  test("真视频合并、缺视频标缺失报错", async () => {
-    await withDom(async () => {
-      const result = await exportMergedFilm(
-        [
-          shot(1, {}, { videoUrl: "blob:probe/clip1" }),
-          shot(2, {}, { videoUrl: "blob:probe/clip2" }),
-        ],
-        [],
-      );
-      expect(result.videoCount).toBe(2);
-      await expect(exportMergedFilm(
-        [shot(1, {}, { videoUrl: null })], [],
-      )).rejects.toThrow("缺失，不用图片顶替");
-      await expect(exportMergedFilm(
-        [], [],
-      )).rejects.toThrow("还没有镜头卡");
-    });
-  }, 60000);
-
-  test("真视频读取失败报错、取消导出", async () => {
-    await withDom(async () => {
-      const g = globalThis as unknown as Record<string, unknown>;
-      const realFetch = g.fetch;
-      g.fetch = async () => new Response("no", { status: 404 });
-      try {
-        await expect(exportMergedFilm(
-          [shot(1, {}, { videoUrl: "https://x.test/a.mp4" })],
-          [],
-        )).rejects.toThrow("真视频读取失败");
-      } finally { g.fetch = realFetch; }
-    });
-    await withDom(async () => {
-      const ctrl = new AbortController();
-      ctrl.abort();
-      await expect(exportMergedFilm(
-        [shot(1)], [], undefined,
-        { signal: ctrl.signal },
-      )).rejects.toThrow("导出已取消");
-    });
-  }, 60000);
-});
 
 describe("image-tools 参考与压缩", () => {
   test("referenceNodeFor 连线主体优先、槽位、空", () => {

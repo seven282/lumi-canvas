@@ -9,7 +9,6 @@ import { clickLabel, mount95, wait } from "./probe95-drive";
 import { makeNode } from "./probe-fixtures";
 import { seedQueries } from "./probe-fixtures";
 import { VideoGenDialog } from "../client/src/components/panels/VideoGenDialog";
-import { TimelineDock } from "../client/src/components/chrome/TimelineDock";
 
 describe("VideoGenDialog 逐镜", () => {
   test("各状态行渲染、无首帧失败、单镜生成成功", async () => {
@@ -80,35 +79,6 @@ describe("VideoGenDialog 逐镜", () => {
       expect(await clickLabel(m.probe, "去配置模型")).toBe(true);
       await wait(m.probe, 80);
       expect(m.probe.text()).toContain("AI 模型");
-    } finally { m.dispose(); }
-  }, 60000);
-});
-
-describe("TimelineDock 逐镜生成", () => {
-  test("全部质检通过跳过、有待生成镜跑队列", async () => {
-    const passed = [1, 2].map((i) =>
-      makeNode({
-        id: 30 + i, kind: "shot", title: `通过镜${i}`,
-        data: { seq: String(i), qcVerdict: "通过" },
-      }));
-    const m = await mount95("TimelineDock", TimelineDock, {
-      nodes: passed, edges: [], readOnly: false,
-      showTimeline: true, timelinePreview: false,
-      showMinimap: false, selectedId: null, selectedIds: [],
-      boardName: "小鹿lumi", mutating: 0, canUndo: false,
-      canRedo: false, videoFocus: null, editorNode: null,
-      viewport: { x: 0, y: 0, k: 1 },
-      canvasSize: { w: 800, h: 600 },
-      canvasRef: { current: null },
-      updateNode: { mutate: () => {} },
-      batchUpdateNodes: { mutate: () => {} },
-      deleteNodes: { mutate: () => {} },
-      runGenerationQueue: async () => new Map(),
-    });
-    try {
-      await wait(m.probe, 80);
-      await clickLabel(m.probe, "逐镜生成");
-      await wait(m.probe, 80);
     } finally { m.dispose(); }
   }, 60000);
 });

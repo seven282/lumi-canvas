@@ -165,7 +165,6 @@ export function richBoards(): Board[] {
 import { routeEdge } from "../client/src/lib/edge-routing";
 import { defaultDesign, makeElement, UI_ELEMENT_TYPES } from "../client/src/lib/ui-design";
 import { serializeDesign } from "../client/src/lib/ui-design-io";
-import { editorClips } from "../client/src/lib/studio";
 import { FakeElement } from "./probe-dom";
 import { autoProps, el, spy } from "./probe-harness";
 
@@ -193,7 +192,7 @@ export function commonProps(): Record<string, unknown> {
   return {
     nodes, allNodes: nodes, edges, boards, node, shot, shots,
     selected: node, selectedNode: node, referenceNode: nodes[1],
-    editorNode: node, selectedNodes: [node, shot],
+selectedNodes: [node, shot],
     selectedId: node.id, selectedIds: [node.id, shot.id],
     activeBoard: boards[0], board: boards[0], boardId: 1,
     activeBoardId: 1, boardName: "小鹿lumi", boardView: "canvas",
@@ -466,8 +465,7 @@ export function commonProps(): Record<string, unknown> {
     nodeTitle: (id: string | number) => nodes.find((n) => n.id === Number(id))?.title ?? "",
     flushSave: spy(),
     tools: autoProps({ edges }).props,
-    clips: editorClips(shots, nodes),
-    sel: editorClips(shots, nodes)[0] ?? null,
+    clips: [], sel: null,
     previewNode: shot,
     aspect: { key: "16:9", ratio: 16 / 9, width: 1280, height: 720, source: "stored" },
     fit: "contain", px: 24, snap: true, link: true,
@@ -483,16 +481,6 @@ export function commonProps(): Record<string, unknown> {
       fontSize: 17, bold: false, italic: false, color: "#111827",
       align: "left", lineHeight: 1.5, font: "rounded",
     },
-    preflight: {
-      rows: shots.map((s, i) => ({
-        shotId: s.id, title: s.title,
-        media: { kind: "image", url: PNG_DATA },
-        use: i === 0 ? "video" : "image", resolution: "1280×720",
-      })),
-      video: 1, image: 2, missing: 0, totalSec: 12,
-      blockers: [], canExport: () => true,
-    },
-    finalTitle: "小鹿成片", exporting: false, progress: 0,
     syncQuery: {
       data: { rev: 7, nodeCount: 13, updatedAt: "2026-12-22T08:00:00.000Z" },
       isSuccess: true, isError: false, isPending: false,

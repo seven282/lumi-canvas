@@ -61,7 +61,6 @@ describe("统一开关/勾选组件", () => {
       ["client/src/components/panels/DataPanel.tsx", "自动备份开关"],
       ["client/src/components/panels/OpsTab.tsx", "流畅模式开关"],
       ["client/src/components/panels/UiChecklist.tsx", "走查项："],
-      ["client/src/components/panels/TimelineCheck.tsx", "已确认`"],
       ["client/src/components/panels/PngExportDialog.tsx", "裁掉透明边距"],
       ["client/src/components/panels/BatchEditExtras.tsx", "以第一张卡为版式源套版"],
       ["client/src/components/panels/UiDesign.tsx", "选中状态"],

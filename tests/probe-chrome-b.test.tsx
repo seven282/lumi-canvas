@@ -23,7 +23,6 @@ import { RightPanels } from "../client/src/components/chrome/RightPanels";
 import { SearchNavCapsule } from "../client/src/components/chrome/SearchNavCapsule";
 import { ShortcutPanel } from "../client/src/components/chrome/ShortcutPanel";
 import { TailOverlays } from "../client/src/components/chrome/TailOverlays";
-import { TimelineDock } from "../client/src/components/chrome/TimelineDock";
 import { TopBar } from "../client/src/components/chrome/TopBar";
 import { TopBarActions } from "../client/src/components/chrome/TopBarActions";
 import { TopBarExportMenu } from "../client/src/components/chrome/TopBarExportMenu";
@@ -45,7 +44,6 @@ const CASES: [string, unknown][] = [
   ["SearchNavCapsule", SearchNavCapsule],
   ["ShortcutPanel", ShortcutPanel],
   ["TailOverlays", TailOverlays],
-  ["TimelineDock", TimelineDock],
   ["TopBar", TopBar],
   ["TopBarActions", TopBarActions],
   ["TopBarExportMenu", TopBarExportMenu],

@@ -249,8 +249,4 @@ describe("review17 entry convergence + glossary", () => {
     expect(fn).not.toContain('"workspace"');
   });
 
-  test("#572 playback clock emits at 20fps buckets", async () => {
-    const src = await Bun.file("client/src/hooks/usePlayback.ts").text();
-    expect(src).toContain("Math.floor(next * 20)");
-  });
 });

@@ -28,7 +28,6 @@ import { CanvasWorld } from "../client/src/components/chrome/CanvasWorld";
 import { ContextMenu } from "../client/src/components/chrome/ContextMenu";
 import { DotGridLayer } from "../client/src/components/chrome/DotGridLayer";
 import { DuplicateCleanup } from "../client/src/components/chrome/DuplicateCleanup";
-import { EditorWorkspace } from "../client/src/components/chrome/EditorWorkspace";
 import { FileInputs } from "../client/src/components/chrome/FileInputs";
 
 const CASES: [string, unknown][] = [
@@ -51,7 +50,6 @@ const CASES: [string, unknown][] = [
   ["ContextMenu", ContextMenu],
   ["DotGridLayer", DotGridLayer],
   ["DuplicateCleanup", DuplicateCleanup],
-  ["EditorWorkspace", EditorWorkspace],
   ["FileInputs", FileInputs],
 ];
 

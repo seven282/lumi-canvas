@@ -3,11 +3,7 @@
 // (never one whole-film job), merged-film plan aligns audio to
 // shots with mix gain/fades and carries transitions/subtitles.
 import { describe, expect, test } from "bun:test";
-import {
-  planFilmExport,
-  planQcAutofill,
-  planShotGeneration,
-} from "../client/src/lib/shot-pipeline";
+import { planQcAutofill } from "../client/src/lib/shot-pipeline";
 import { shotQcChecks, qcSummary } from "../client/src/lib/video";
 
 describe("shot pipeline (v1.6.57)", () => {
@@ -52,44 +48,4 @@ describe("shot pipeline (v1.6.57)", () => {
     expect(plan.patch.duration).toBe("3");
   });
 
-  test("per-shot generation: one job per unaccepted shot, passed skip", () => {
-    const shots: { id: number; title: string; data: Record<string, string> }[] = [
-      { id: 1, title: "镜1", data: { qcVerdict: "通过", prompt: "a" } },
-      { id: 2, title: "镜2", data: { qcVerdict: "需修复", prompt: "b" } },
-      { id: 3, title: "镜3", data: { action: "跳", camera: "固定机位" } },
-    ];
-    const plan = planShotGeneration(shots);
-    expect(plan.skippedPassed).toBe(1);
-    expect(plan.jobs.map((j) => j.nodeId)).toEqual([2, 3]);
-    expect(plan.jobs[0]?.instruction).toBe("b");
-    expect(plan.jobs[1]?.instruction).toContain("固定机位");
-  });
-
-  test("film plan: segments, transitions, subtitles, audio mix alignment", () => {
-    const shots: { id: number; title: string; data: Record<string, string> }[] = [
-      { id: 1, title: "镜1", data: { duration: "3", dialogue: "周末到啦", trans: "叠化" } },
-      { id: 2, title: "镜2", data: { duration: "3", dialogue: "", trans: "" } },
-      { id: 3, title: "镜3", data: { duration: "3", dialogue: "还是躺平吧" } },
-    ];
-    const plan = planFilmExport(shots, [
-      {
-        id: 9, title: "配乐", shotId: 1, url: "blob://bgm",
-        data: { category: "配乐", volume: "-18", fade: "淡入 0.8s，淡出 1.2s" },
-      },
-      {
-        id: 10, title: "闹钟", shotId: 2, url: "blob://sfx",
-        data: { category: "音效", startAt: "0.5" },
-      },
-      { id: 11, title: "无文件", shotId: 3, url: null, data: {} },
-    ]);
-    expect(plan.totalSec).toBe(9);
-    expect(plan.segments.map((s) => s.startSec)).toEqual([0, 3, 6]);
-    expect(plan.segments[0]?.transition).toBe("叠化");
-    expect(plan.segments[2]?.subtitle).toBe("还是躺平吧");
-    expect(plan.audioClips).toHaveLength(2);
-    expect(plan.audioClips[0]).toMatchObject({
-      startSec: 0, gainDb: -18, fadeInSec: 0.8, fadeOutSec: 1.2,
-    });
-    expect(plan.audioClips[1]).toMatchObject({ startSec: 3.3, gainDb: -6 });
-  });
 });

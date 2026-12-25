@@ -183,9 +183,6 @@ export function emptyProps(): Record<string, unknown> {
 const OVERRIDES: Record<string, () => Record<string, unknown>> = {
   // NodeCard/CardBody family key off a single card + geometry.
   NodeCard: () => ({ node: makeNode({ id: 3 }), selected: true }),
-  // Editor workspace sections key off the editor model.
-  EditorTimeline: () => ({ playhead: 1.5, playing: true }),
-  ProgramMonitor: () => ({ playing: true, time: 1.5 }),
   // Queue rows need a live batch shape.
   AudioMixSection: () => ({
     node: makeNode({ id: 10, kind: "audio", title: "配音" }),

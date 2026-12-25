@@ -265,7 +265,7 @@ describe("151 invalidateBoard 剩余调用点审计", () => {
       "client/src/hooks/useImageUpload.ts",
       "client/src/hooks/useAudioUpload.ts",
       "client/src/hooks/useLottieAndImport.ts",
-      "client/src/hooks/useTimelineActions.ts",
+      "client/src/hooks/useShotActions.ts",
       "client/src/hooks/useCanvasDerived.ts",
     ]) {
       expect(read(file)).toContain("patchBoard");

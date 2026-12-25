@@ -9,7 +9,6 @@ import {
 import { makeNode, richNodes } from "./probe-fixtures";
 import { TopBarExportMenu } from "../client/src/components/chrome/TopBarExportMenu";
 import { GenericCardBody } from "../client/src/components/canvas/cards/GenericCardBody";
-import { TimelineSmooth } from "../client/src/components/panels/TimelineSmooth";
 import { ImageRefineDialog } from "../client/src/components/panels/ImageRefineDialog";
 import { KIND_META } from "../client/src/lib/kind-meta";
 
@@ -77,36 +76,6 @@ describe("GenericCardBody 视频与空图", () => {
       } finally { mm.dispose(); }
     }
   }, 60000);
-});
-
-describe("TimelineSmooth 关键帧", () => {
-  test("属性/速度关键帧、问题修复、曲线拖动", async () => {
-    const shot = makeNode({
-      id: 41, kind: "shot", title: "快镜",
-      data: {
-        seq: "1", duration: "2", camera: "快速推近",
-        propKeyframes: JSON.stringify([
-          { t: 0, scale: 1, x: 0, y: 0, rotate: 0, opacity: 1, mask: 100 },
-          { t: 50, scale: 1.3, x: 20, y: 0, rotate: 2, opacity: 0.8, mask: 100 },
-          { t: 100, scale: 1.6, x: 40, y: 0, rotate: 0, opacity: 1, mask: 100 },
-        ]),
-        speedKeyframes: JSON.stringify([
-          { t: 0, speed: 1 }, { t: 50, speed: 2.5 }, { t: 100, speed: 1 },
-        ]),
-      },
-    });
-    const m = await mount95("TimelineSmooth", TimelineSmooth, {
-      shots: [shot], selectedId: 41, readOnly: false,
-    });
-    try {
-      await openFolds(m.probe);
-      expect(m.probe.text()).toContain("关键帧");
-      await clickAllButtons(m.probe);
-      await wait(m.probe, 120);
-      await clickAllButtons(m.probe);
-      await wait(m.probe, 60);
-    } finally { m.dispose(); }
-  }, 90000);
 });
 
 describe("ImageRefineDialog 精修", () => {

@@ -156,7 +156,7 @@ describe("入口与版本（防重复入口 / 防漏同步）", () => {
     expect(JSON.parse(read("package.json")).version).toBe(version);
     const bundle = read("scripts/check-bundle.mjs");
     expect(bundle).toContain(
-      "const BUDGET = { js: 1_680_000, css: 112_000, total: 1_792_000 };",
+      "const BUDGET = { js: 1_520_000, css: 110_000, total: 1_630_000 };" // v1.7.14 ratcheted down after editor deletion,
     );
     // v1.7.10 dedup: budget step history condensed into CHANGELOG.
     expect(bundle).toContain("history lives in CHANGELOG");

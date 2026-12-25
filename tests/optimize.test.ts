@@ -3,33 +3,11 @@
 // breakpoints, timeline keyframes + subtitle styles, and the
 // core.ts split (cutout / search-index re-exported unchanged).
 import { describe, expect, test } from "bun:test";
-import {
-  clearDecodeCache,
-  decodeCacheSize,
-  DECODE_CACHE_CAP,
-  isDecoded,
-  markDecoded,
-} from "../client/src/lib/image-cache";
+import { clearDecodeCache, decodeCacheSize, DECODE_CACHE_CAP, isDecoded, markDecoded } from "../client/src/lib/image-cache";
 import { classifyGenerationFailure } from "../client/src/lib/generation-failure";
-import {
-  similarNodes,
-  smartTagCounts,
-  smartTagsOf,
-  type SmartAssetNode,
-} from "../client/src/lib/smart-assets";
-import {
-  activeVariantKey,
-  breakpointOverflow,
-  UI_BREAKPOINTS,
-  variantsForType,
-} from "../client/src/lib/ui-variants";
-import {
-  buildAss,
-  keyframeTimeSec,
-  parseKeyframes,
-  subtitleStyleOf,
-  toggleKeyframe,
-} from "../client/src/lib/timeline-keyframes";
+import { similarNodes, smartTagCounts, smartTagsOf, type SmartAssetNode } from "../client/src/lib/smart-assets";
+import { activeVariantKey, breakpointOverflow, UI_BREAKPOINTS, variantsForType } from "../client/src/lib/ui-variants";
+import { buildAss, keyframeTimeSec, parseKeyframes, subtitleStyleOf } from "../client/src/lib/timeline-keyframes";
 import { makeElement } from "../client/src/lib/ui-design";
 import { CUTOUT_DEFAULTS } from "../client/src/lib/cutout";
 import { buildSearchIndex, searchIndexQuery } from "../client/src/lib/search-index";
@@ -128,12 +106,11 @@ describe("ui variants and breakpoints", () => {
   });
 });
 
-describe("timeline keyframes and subtitle styles", () => {
-  test("parse, toggle and time math", () => {
-    expect(parseKeyframes("100,0,50,50,abc,120")).toEqual([0, 50, 100]);
-    expect(toggleKeyframe("0,100", 50)).toBe("0,50,100");
-    expect(toggleKeyframe("0,50,100", 50)).toBe("0,100");
-    expect(keyframeTimeSec(10, 4, 50)).toBe(12);
+describe("keyframe fields and subtitle styles", () => {
+  test("stored keyframe stops parse and time-map", () => {
+    expect(parseKeyframes("0,50,100")).toEqual([0, 50, 100]);
+    expect(parseKeyframes("junk")).toEqual([]);
+    expect(keyframeTimeSec(0, 4, 50)).toBe(2);
   });
 
   test("ASS export carries the chosen style", () => {

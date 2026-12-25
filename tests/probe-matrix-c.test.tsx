@@ -49,9 +49,6 @@ import { PromptAbTest } from "../client/src/components/panels/PromptAbTest";
 import { PromptTranslate } from "../client/src/components/panels/PromptTranslate";
 import { SkillPickerDialog } from "../client/src/components/panels/SkillPanel";
 import { SubjectPanel } from "../client/src/components/panels/SubjectPanel";
-import { TimelineDeps } from "../client/src/components/panels/TimelineDeps";
-import { ExportNamingPicker } from "../client/src/components/panels/TimelineInsights";
-import { TimelineSmooth } from "../client/src/components/panels/TimelineSmooth";
 import { UiDesignEditor } from "../client/src/components/panels/UiDesign";
 import { UiExportTab } from "../client/src/components/panels/UiExportTab";
 import { UiGenerateDialog } from "../client/src/components/panels/UiGenerate";
@@ -69,7 +66,6 @@ import { BatchWatermarkDialog } from "../client/src/components/chrome/BatchWater
 import { CanvasAppearanceControls } from "../client/src/components/chrome/CanvasAppearanceControls";
 import { CanvasEdgeLayer } from "../client/src/components/chrome/CanvasEdgeLayer";
 import { ContextMenu } from "../client/src/components/chrome/ContextMenu";
-import { EditorWorkspace } from "../client/src/components/chrome/EditorWorkspace";
 import { GenerationQueue } from "../client/src/components/chrome/GenerationQueue";
 import { LeftRail } from "../client/src/components/chrome/LeftRail";
 import { PresentationBar } from "../client/src/components/chrome/PresentationBar";
@@ -77,8 +73,6 @@ import { ShortcutPanel } from "../client/src/components/chrome/ShortcutPanel";
 import { TopBar } from "../client/src/components/chrome/TopBar";
 import { TopBarLanguageMenu } from "../client/src/components/chrome/TopBarLanguageMenu";
 import { ZoomBar } from "../client/src/components/chrome/ZoomBar";
-import { EditorToolsDialog } from "../client/src/components/editor/EditorToolsDialog";
-import { ProgramMonitor } from "../client/src/components/editor/ProgramMonitor";
 
 const CASES: [string, unknown][] = [
   ["DarkBarDivider", DarkBarDivider],
@@ -126,9 +120,6 @@ const CASES: [string, unknown][] = [
   ["PromptTranslate", PromptTranslate],
   ["SkillPickerDialog", SkillPickerDialog],
   ["SubjectPanel", SubjectPanel],
-  ["TimelineDeps", TimelineDeps],
-  ["ExportNamingPicker", ExportNamingPicker],
-  ["TimelineSmooth", TimelineSmooth],
   ["UiDesignEditor", UiDesignEditor],
   ["UiExportTab", UiExportTab],
   ["UiGenerateDialog", UiGenerateDialog],
@@ -146,7 +137,6 @@ const CASES: [string, unknown][] = [
   ["CanvasAppearanceControls", CanvasAppearanceControls],
   ["CanvasEdgeLayer", CanvasEdgeLayer],
   ["ContextMenu", ContextMenu],
-  ["EditorWorkspace", EditorWorkspace],
   ["GenerationQueue", GenerationQueue],
   ["LeftRail", LeftRail],
   ["PresentationBar", PresentationBar],
@@ -154,8 +144,6 @@ const CASES: [string, unknown][] = [
   ["TopBar", TopBar],
   ["TopBarLanguageMenu", TopBarLanguageMenu],
   ["ZoomBar", ZoomBar],
-  ["EditorToolsDialog", EditorToolsDialog],
-  ["ProgramMonitor", ProgramMonitor],
 ];
 
 const VARIANTS: [string, () => Record<string, unknown>][] = [

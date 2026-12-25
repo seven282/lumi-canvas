@@ -83,14 +83,14 @@ describe("touch targets: main chrome reaches 44px on coarse pointers", () => {
   });
 });
 
-describe("one visible entry: layers/timeline live in the zoom capsule", () => {
+describe("one visible entry: layers live in the zoom capsule, no timeline", () => {
   test("more-tools menu no longer duplicates them", () => {
     const rail = read("client/src/components/chrome/LeftRail.tsx");
     expect(rail).not.toContain('aria-label="打开图层面板"');
     expect(rail).not.toContain('aria-label="打开时间线"');
     const zoom = read("client/src/components/chrome/ZoomBar.tsx");
     expect(zoom).toContain("打开图层面板");
-    expect(zoom).toContain("打开时间线");
+    expect(zoom).not.toContain("时间线");
   });
 });
 

@@ -32,8 +32,6 @@ import { watermarkEntryNames, watermarkTargets } from "../client/src/lib/batch-w
 import { flowColumns, uiFlowReport, type FlowBoard } from "../client/src/lib/ui-flow";
 import { makeElement, type UiDesign } from "../client/src/lib/ui-design";
 import { parseDesign } from "../client/src/lib/ui-design-io";
-import { durationDistribution } from "../client/src/lib/shot-duration";
-import { buildVoiceScript } from "../client/src/lib/voice-script";
 
 const TODAY = "2026-12-19"; // a Saturday
 const card = (
@@ -246,48 +244,5 @@ describe("UI：原型流程图与跳转检查", () => {
     const report = uiFlowReport([board(1, "首页", [])], 1);
     expect(report.summary).toContain("只有一张");
     expect(report.ok).toBe(false);
-  });
-});
-
-describe("视频：镜头时长分布", () => {
-  test("分桶计数与占比", () => {
-    const dist = durationDistribution([1, 2, 3, 5, 8, 12, 0]);
-    expect(dist.buckets.map((b) => b.count)).toEqual([2, 1, 1, 1, 1]);
-    expect(dist.totalSec).toBe(31);
-    expect(dist.unsetCount).toBe(1);
-    expect(dist.longestSec).toBe(12);
-  });
-  test("单镜压过全片、快切过多、均衡三种结论", () => {
-    expect(durationDistribution([2, 2, 20]).verdict).toContain("拆镜");
-    expect(durationDistribution([1, 1, 2, 2, 3]).verdict).toContain("快切");
-    expect(durationDistribution([3, 4, 5, 4]).verdict).toContain("均衡");
-    expect(durationDistribution([]).verdict).toContain("还没填时长");
-  });
-});
-
-describe("视频：配音稿导出", () => {
-  const shots = [
-    { seq: "S01", title: "开场", dialogue: "你好呀，我是小鹿。", sound: "轻快钢琴", durationSec: 4 },
-    { seq: "S02", title: "转场", dialogue: "", sound: "风声", durationSec: 2 },
-    { seq: "S03", title: "长台词", dialogue: "这是一句明显超过镜头时长的台词需要删减或者加时长才行", sound: "", durationSec: 2 },
-  ];
-  test("文本稿带时间码、字数、超时标注", () => {
-    const script = buildVoiceScript("小鹿短片", shots, "2026/12/19");
-    expect(script.lineCount).toBe(2);
-    expect(script.overCount).toBe(1);
-    expect(script.text).toContain("[S01] 00:00–00:04 开场");
-    expect(script.text).toContain("你好呀，我是小鹿。");
-    expect(script.text).toContain("（无台词，声音：风声）");
-    expect(script.text).toContain("⚠ 台词超时");
-  });
-  test("Markdown 稿与文本稿同源", () => {
-    const script = buildVoiceScript("小鹿短片", shots, "2026/12/19");
-    expect(script.markdown).toContain("# 小鹿短片 · 配音稿");
-    expect(script.markdown).toContain("> 你好呀，我是小鹿。");
-    expect(script.totalChars).toBeGreaterThan(0);
-  });
-  test("没有台词时行数为 0", () => {
-    const script = buildVoiceScript("空", [{ seq: "S01", title: "", dialogue: "", sound: "", durationSec: 3 }], "今天");
-    expect(script.lineCount).toBe(0);
   });
 });

@@ -17,7 +17,6 @@ import { BoardMenu } from "../client/src/components/panels/BoardMenu";
 import { HistoryPanel } from "../client/src/components/panels/HistoryPanel";
 import { VideoGenDialog } from "../client/src/components/panels/VideoGenDialog";
 import { ContextMenu } from "../client/src/components/chrome/ContextMenu";
-import { EditorInspector } from "../client/src/components/editor/EditorInspector";
 
 async function sequence(
   name: string,
@@ -93,14 +92,13 @@ describe("大面板等待序列", () => {
       currentNodes: richNodes(),
     });
   }, 90000);
-  test("VideoGenDialog/ContextMenu/EditorInspector", async () => {
+  test("VideoGenDialog/ContextMenu", async () => {
     await sequence("VideoGenDialog", VideoGenDialog, {
       node: makeNode({ id: 3 }),
     });
     await sequence("ContextMenu", ContextMenu, {
       contextMenu: { x: 100, y: 100, nodeId: 3 },
     });
-    await sequence("EditorInspector", EditorInspector, {});
   }, 90000);
 });
 
@@ -135,19 +133,6 @@ describe("AssetList 搜索与筛选", () => {
     } finally {
       dispose();
     }
-  }, 60000);
-});
-
-describe("EditorInspector 属性类型", () => {
-  test("video/subtitle/audio/trans", async () => {
-    for (const selType of ["video", "subtitle", "audio", "trans"]) {
-      await sequence("EditorInspector", EditorInspector, {
-        selType, time: 2,
-      });
-    }
-    await sequence("EditorInspector", EditorInspector, {
-      sel: null, selType: "video",
-    });
   }, 60000);
 });
 

@@ -5,28 +5,10 @@ import { describe, expect, test } from "bun:test";
 import { read } from "./source-read";
 import { subtitleCuesOf } from "../client/src/lib/timeline-keyframes";
 import { formatModelPrompt, shotPartsOf } from "../client/src/lib/video";
-import { KEYFRAME_PRESETS, filmSummary, keyframePromptLine, parseKeyframeNotes, splitScriptToShots, withKeyframeNote } from "../client/src/lib/video-batch";
-import { alignedDurationSec, misalignedShots, splitDialogueCues } from "../client/src/lib/subtitle-align";
+import { keyframePromptLine, parseKeyframeNotes } from "../client/src/lib/video-batch";
+import { splitDialogueCues } from "../client/src/lib/subtitle-align";
 
-
-describe("多关键帧镜头：预设、描述与提示词", () => {
-  test("预设是首尾/三/五关键帧", () => {
-    expect(KEYFRAME_PRESETS.map((p) => p.stops.join(","))).toEqual([
-      "0,100",
-      "0,50,100",
-      "0,25,50,75,100",
-    ]);
-  });
-
-  test("描述存取去脏，空描述清除", () => {
-    expect(parseKeyframeNotes('{"0":"推门","50":"回头","x":"脏","200":"超"}'))
-      .toEqual({ 0: "推门", 50: "回头" });
-    expect(parseKeyframeNotes("不是JSON")).toEqual({});
-    expect(parseKeyframeNotes(undefined)).toEqual({});
-    const next = withKeyframeNote('{"0":"推门"}', 100, "停稳看镜头");
-    expect(parseKeyframeNotes(next)).toEqual({ 0: "推门", 100: "停稳看镜头" });
-    expect(withKeyframeNote(next, 0, "  ")).not.toContain("推门");
-  });
+describe("多关键帧镜头：描述与提示词", () => {
 
   test("关键帧行进各模型提示词，没设关键帧不出现", () => {
     const data = {
@@ -40,6 +22,8 @@ describe("多关键帧镜头：预设、描述与提示词", () => {
       "多关键帧（缓出）：0% 起始：门关着；50%：探出头；100% 收束：停稳",
     );
     expect(keyframePromptLine({})).toBe("");
+    expect(parseKeyframeNotes(data.keyframeNotes)).toEqual({ 0: "门关着", 50: "探出头", 100: "停稳" });
+    expect(parseKeyframeNotes("junk")).toEqual({});
     const parts = shotPartsOf(data, []);
     for (const model of ["", "kling", "jimeng", "veo", "luma"]) {
       expect(formatModelPrompt(model, parts)).toContain("多关键帧（缓出）");
@@ -49,32 +33,7 @@ describe("多关键帧镜头：预设、描述与提示词", () => {
   });
 });
 
-describe("图文成片：文案拆镜头", () => {
-  test("空行分段，每段一镜，时长按朗读估", () => {
-    const segments = splitScriptToShots(
-      "小鹿推开木门，探出头来。\n\n等我一下，马上就好！",
-    );
-    expect(segments).toHaveLength(2);
-    expect(segments[0]?.dialogue).toContain("推开木门");
-    expect(segments[0]?.durationSec).toBeGreaterThanOrEqual(2);
-    expect(filmSummary(segments)).toContain("拆成 2 个镜头");
-    expect(splitScriptToShots("")).toEqual([]);
-    expect(filmSummary([])).toContain("粘贴文案");
-  });
-
-  test("长段按句拆，不超过单镜字数太多", () => {
-    const long = Array.from({ length: 8 }, (_, i) =>
-      `这是第${i + 1}句话，小鹿在森林里慢慢地走着。`).join("");
-    const segments = splitScriptToShots(long);
-    expect(segments.length).toBeGreaterThan(1);
-    for (const segment of segments) {
-      expect(segment.dialogue.length).toBeLessThanOrEqual(70);
-      expect(segment.durationSec).toBeLessThanOrEqual(15);
-    }
-  });
-});
-
-describe("智能字幕对齐：拆条与定时长", () => {
+describe("字幕拆条", () => {
   test("长台词拆成可读短条，短台词不拆", () => {
     expect(splitDialogueCues("等我一下。")).toEqual(["等我一下。"]);
     const cues = splitDialogueCues(
@@ -109,42 +68,9 @@ describe("智能字幕对齐：拆条与定时长", () => {
     expect(translated[0]?.translation).toContain("deer");
   });
 
-  test("一键对齐只改说不完或没定长的镜头", () => {
-    expect(alignedDurationSec("")).toBe(0);
-    expect(alignedDurationSec("好。")).toBe(2);
-    const shots = [
-      { data: { dialogue: "等我一下，马上就好，我们一起去森林里玩吧。", duration: "2 秒" } },
-      { data: { dialogue: "好。", duration: "5 秒" } },
-      { data: { dialogue: "走吧。", duration: "" } },
-      { data: { dialogue: "", duration: "" } },
-    ];
-    const bad = misalignedShots(shots, (s) =>
-      Number((s.data.duration.match(/\d+/) ?? [0])[0]));
-    expect(bad.map((b) => shots.indexOf(b.shot))).toEqual([0, 2]);
-    expect(bad[0]?.nextSec).toBeGreaterThan(2);
-  });
 });
 
-describe("接线：一个功能一个入口（时间线）", () => {
-  test("图文成片只在时间线头部，生成镜头接末尾带镜号", () => {
-    expect(read("client/src/components/editor/EditorToolsDialog.tsx"))
-      .toContain("图文成片：文案拆成镜头");
-    expect(read("client/src/components/panels/TextToFilmDialog.tsx"))
-      .toContain("splitScriptToShots");
-    const dock = read("client/src/components/chrome/TimelineDock.tsx");
-    expect(dock).toContain("onCreateFilmShots");
-    expect(dock).toContain("baseSeq + i + 1");
-  });
-
-  test("多关键帧与字幕对齐在选中镜头控制条，剪辑清单带描述", () => {
-    const controls = read("client/src/components/panels/TimelineShotControls.tsx");
-    expect(controls).toContain("多关键帧预设");
-    expect(controls).toContain("关键帧描述");
-    expect(controls).toContain("字幕智能对齐");
-    expect(read("client/src/lib/video.ts")).toContain("parseKeyframeNotes");
-    expect(read("client/src/lib/timeline-keyframes.ts"))
-      .toContain("splitDialogueCues");
-  });
+describe("包体积预算与版本", () => {
 
   test("包体积预算精确值与版本一致（以 VERSION 为准）", () => {
     const bundle = read("scripts/check-bundle.mjs");

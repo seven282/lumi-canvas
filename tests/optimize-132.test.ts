@@ -3,36 +3,17 @@
 // variant matrix + design review, shot check-off + subtitle timing.
 import { describe, expect, test } from "bun:test";
 import { ganttModel, ganttRangeLabel } from "../client/src/lib/card-gantt";
-import {
-  depCandidates,
-  depStateOf,
-  serializeDeps,
-  wouldCreateCycle,
-  type DepCard,
-} from "../client/src/lib/card-deps";
-import {
-  canTranslate,
-  defaultTranslateTarget,
-  detectPromptLanguage,
-} from "../client/src/lib/prompt-translate";
+import { dependsOnOf, dependentsOf, serializeDeps, type DepCard } from "../client/src/lib/card-deps";
+import { canTranslate, defaultTranslateTarget, detectPromptLanguage } from "../client/src/lib/prompt-translate";
 import { styleUnifyJobs, styleUnifyPresetOf } from "../client/src/lib/style-unify";
 import { isGenericTitle, smartNamePlan, smartNameSummary } from "../client/src/lib/smart-name";
 import { PROJECT_TEMPLATES } from "../client/src/lib/project-templates";
-import {
-  PROJECT_TEMPLATE_KEYS,
-  projectTemplateSeeds,
-} from "../server/src/project-templates";
+import { PROJECT_TEMPLATE_KEYS, projectTemplateSeeds } from "../server/src/project-templates";
 import { makeElement, type UiDesign } from "../client/src/lib/ui-design";
 import { parseDesign } from "../client/src/lib/ui-design-io";
 import { variantMatrix, variantMatrixSummary } from "../client/src/lib/ui-variant-matrix";
 import { buildReviewReport, uiReview } from "../client/src/lib/ui-review";
-import { buildShotCheckSheet, shotCheck } from "../client/src/lib/shot-check";
-import {
-  applySubOffset,
-  serializeSubOffset,
-  subOffsetOf,
-  subTimingSummary,
-} from "../client/src/lib/subtitle-timing";
+import { applySubOffset, subOffsetOf } from "../client/src/lib/subtitle-timing";
 import { subtitleCuesOf } from "../client/src/lib/timeline-keyframes";
 
 const TODAY = "2026-12-19";
@@ -91,28 +72,14 @@ describe("画布：卡片依赖", () => {
     card(4, { status: "done" }),
     card(5, { dependsOn: "4" }),
   ];
-  test("被未完成前置卡挡住，已完成的不挡", () => {
-    expect(depStateOf(cards, cards[1] as DepCard).blocked).toBe(true);
-    expect(depStateOf(cards, cards[4] as DepCard).blocked).toBe(false);
-    expect(depStateOf(cards, cards[2] as DepCard).missingIds).toEqual([99]);
-  });
-  test("环路拒绝：直接与传递", () => {
-    expect(wouldCreateCycle(cards, 1, 2)).toBe(true);
-    expect(wouldCreateCycle(cards, 1, 3)).toBe(true);
-    expect(wouldCreateCycle(cards, 2, 4)).toBe(false);
-    expect(wouldCreateCycle(cards, 2, 2)).toBe(true);
-  });
-  test("候选排除自己/已依赖/会成环/分组框", () => {
-    const pool = [...cards, card(6, {}, "frame")];
-    const ids = depCandidates(pool, cards[1] as DepCard).map((c) => c.id);
-    expect(ids).not.toContain(2);
-    expect(ids).not.toContain(1);
-    expect(ids).not.toContain(3);
-    expect(ids).not.toContain(6);
-    expect(ids).toContain(4);
-  });
+
   test("序列化去重", () => {
     expect(serializeDeps([1, 1, 2, -3])).toBe("1,2");
+  });
+  test("依赖读取与反向等待", () => {
+    expect(dependsOnOf(cards[2]!)).toEqual([2, 99]);
+    expect(dependentsOf(cards, 1).map((c) => c.id)).toEqual([2]);
+    expect(dependentsOf(cards, 4).map((c) => c.id)).toEqual([5]);
   });
 });
 
@@ -243,61 +210,20 @@ describe("UI：设计评审模式", () => {
   });
 });
 
-describe("视频：镜头清单核对", () => {
-  const shots: { id: number; title: string; data: Record<string, string> }[] = [
-    { id: 1, title: "开场", data: { seq: "1", seqLabel: "01", shotChecked: "1" } },
-    { id: 2, title: "开场", data: { seq: "2", seqLabel: "02" } },
-    { id: 3, title: "", data: { seq: "4", seqLabel: "04" } },
-  ];
-  test("勾选进度、重名与缺号点名", () => {
-    const check = shotCheck(shots);
-    expect(check.checkedCount).toBe(1);
-    expect(check.percent).toBe(33);
-    expect(check.seqIssues.join()).toContain("缺号：3");
-    expect(check.rows[0]?.issues).toContain("标题重名");
-    expect(check.rows[2]?.issues).toContain("没标题");
-    expect(check.verdict).toContain("已核对 1/3");
-  });
-  test("步长编号不误报缺号，全核对结论", () => {
-    const step = shotCheck([
-      { id: 1, title: "a", data: { seq: "10", shotChecked: "1" } },
-      { id: 2, title: "b", data: { seq: "20", shotChecked: "1" } },
-      { id: 3, title: "c", data: { seq: "30", shotChecked: "1" } },
-    ]);
-    expect(step.seqIssues).toEqual([]);
-    expect(step.verdict).toContain("全部核对完");
-  });
-  test("核对表导出含勾选与问题", () => {
-    const sheet = buildShotCheckSheet(
-      "小鹿短剧",
-      shots.map((s) => ({ ...s, durationSec: 5, dialogue: "你好" })),
-      "2026-12-19",
-    );
-    expect(sheet).toContain("# 镜头清单核对表 · 小鹿短剧");
-    expect(sheet).toContain("| ✓ | 01 | 开场 | 5s | 你好 | 标题重名 |");
-  });
-});
-
 describe("视频：字幕时间轴微调", () => {
-  test("偏移钳制与序列化", () => {
+
+  test("偏移读取钳制", () => {
     expect(subOffsetOf({ subOffset: "0.5" })).toBe(0.5);
-    expect(subOffsetOf({ subOffset: "99" })).toBe(3);
-    expect(subOffsetOf({ subOffset: "abc" })).toBe(0);
-    expect(serializeSubOffset(0)).toBe("");
-    expect(serializeSubOffset(-0.30000004)).toBe("-0.3");
+    expect(subOffsetOf({ subOffset: "9" })).toBe(3);
+    expect(subOffsetOf({})).toBe(0);
+    const cues = subtitleCuesOf([{ durationSec: 3, data: { dialogue: "等我一下。" }, audios: [] }], [{ start: 0, end: 3 }]);
+    expect(cues.length).toBeGreaterThan(0);
+    expect(cues[0]?.text).toContain("等我一下");
   });
   test("cue 平移不越过 0 且保持时长", () => {
     expect(applySubOffset({ start: 5, end: 9 }, 0.5)).toEqual({ start: 5.5, end: 9.5 });
     expect(applySubOffset({ start: 0.2, end: 3 }, -0.5).start).toBe(0);
     expect(applySubOffset({ start: 5, end: 9 }, 0)).toEqual({ start: 5, end: 9 });
   });
-  test("SRT/ASS 共用 cue 带微调，汇总点名", () => {
-    const cues = subtitleCuesOf(
-      [{ durationSec: 5, data: { dialogue: "你好", subOffset: "0.5" }, audios: [] }],
-      [{ start: 0, end: 5 }],
-    );
-    expect(cues[0]?.start).toBe(0.5);
-    expect(cues[0]?.end).toBe(5.5);
-    expect(subTimingSummary([{ data: { dialogue: "你好", subOffset: "0.5" } }])).toContain("1 句已微调");
-  });
+
 });

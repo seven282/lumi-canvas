@@ -24,7 +24,6 @@ import { CurvedTextSvg } from "../client/src/components/canvas/OverlaySvg";
 import { SafeImage } from "../client/src/components/canvas/SafeImage";
 import { CardLabel } from "../client/src/components/canvas/cards/CardLabel";
 import { CardTopBar } from "../client/src/components/canvas/cards/CardTopBar";
-import { EditorCardBody } from "../client/src/components/canvas/cards/EditorCardBody";
 import { MoreCardMenu } from "../client/src/components/canvas/cards/MoreCardMenu";
 import { TextCardBody } from "../client/src/components/canvas/cards/TextCardBody";
 import { AiChatResult } from "../client/src/components/panels/AiChatResult";
@@ -49,9 +48,6 @@ import { WatermarkFold } from "../client/src/components/panels/PngExportExtras";
 import { PromptStructured } from "../client/src/components/panels/PromptStructured";
 import { SidePanelHeader } from "../client/src/components/panels/SidePanelHeader";
 import { StoryProjectDialog } from "../client/src/components/panels/StoryProjectDialog";
-import { TimelineCheck } from "../client/src/components/panels/TimelineCheck";
-import { EmotionCurve } from "../client/src/components/panels/TimelineInsights";
-import { TimelineShotControls } from "../client/src/components/panels/TimelineShotControls";
 import { UiChecklistPanel } from "../client/src/components/panels/UiChecklist";
 import { UiDesignLeftPanel } from "../client/src/components/panels/UiDesignLeftPanel";
 import { PrototypePreview } from "../client/src/components/panels/UiGenerate";
@@ -74,11 +70,8 @@ import { GanttBoard } from "../client/src/components/chrome/GanttBoard";
 import { KanbanBoard } from "../client/src/components/chrome/KanbanBoard";
 import { MultiSelectBatchGroups } from "../client/src/components/chrome/MultiSelectBatchGroups";
 import { SearchNavCapsule } from "../client/src/components/chrome/SearchNavCapsule";
-import { TimelineDock } from "../client/src/components/chrome/TimelineDock";
 import { TopBarExportMenu } from "../client/src/components/chrome/TopBarExportMenu";
 import { TopBarViewMenu } from "../client/src/components/chrome/TopBarViewMenu";
-import { EditorTimeline } from "../client/src/components/editor/EditorTimeline";
-import { MediaPool } from "../client/src/components/editor/MediaPool";
 
 const CASES: [string, unknown][] = [
   ["DarkBarButton", DarkBarButton],
@@ -101,7 +94,6 @@ const CASES: [string, unknown][] = [
   ["SafeImage", SafeImage],
   ["CardLabel", CardLabel],
   ["CardTopBar", CardTopBar],
-  ["EditorCardBody", EditorCardBody],
   ["MoreCardMenu", MoreCardMenu],
   ["TextCardBody", TextCardBody],
   ["AiChatResult", AiChatResult],
@@ -126,9 +118,6 @@ const CASES: [string, unknown][] = [
   ["PromptStructured", PromptStructured],
   ["SidePanelHeader", SidePanelHeader],
   ["StoryProjectDialog", StoryProjectDialog],
-  ["TimelineCheck", TimelineCheck],
-  ["EmotionCurve", EmotionCurve],
-  ["TimelineShotControls", TimelineShotControls],
   ["UiChecklistPanel", UiChecklistPanel],
   ["UiDesignLeftPanel", UiDesignLeftPanel],
   ["PrototypePreview", PrototypePreview],
@@ -151,11 +140,8 @@ const CASES: [string, unknown][] = [
   ["KanbanBoard", KanbanBoard],
   ["MultiSelectBatchGroups", MultiSelectBatchGroups],
   ["SearchNavCapsule", SearchNavCapsule],
-  ["TimelineDock", TimelineDock],
   ["TopBarExportMenu", TopBarExportMenu],
   ["TopBarViewMenu", TopBarViewMenu],
-  ["EditorTimeline", EditorTimeline],
-  ["MediaPool", MediaPool],
 ];
 
 const VARIANTS: [string, () => Record<string, unknown>][] = [

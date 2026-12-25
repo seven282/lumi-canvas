@@ -7,7 +7,6 @@ import {
 } from "./probe95-drive";
 import { makeNode, richNodes } from "./probe-fixtures";
 import { LayersPanel } from "../client/src/components/panels/LayersPanel";
-import { TimelinePreview } from "../client/src/components/panels/TimelinePreview";
 import { TopBarMoreMenu } from "../client/src/components/chrome/TopBarMoreMenu";
 
 describe("LayersPanel 图层", () => {
@@ -43,32 +42,6 @@ describe("LayersPanel 图层", () => {
       await wait(m.probe, 100);
     } finally { m.dispose(); }
   }, 90000);
-});
-
-describe("TimelinePreview 预览", () => {
-  test("播放推进、逐项控制", async () => {
-    const shots = [1, 2].map((i) =>
-      makeNode({
-        id: 90 + i, kind: "shot", title: `预览镜${i}`,
-        genVideoUrl: i === 1 ? "blob:probe/clip" : null,
-        data: { seq: String(i), duration: "1", dialogue: `台词${i}` },
-      }));
-    const audio = makeNode({
-      id: 95, kind: "audio", title: "旁白", imageUrl: "blob:probe/audio",
-      data: {},
-    });
-    const m = await mount95("TimelinePreview", TimelinePreview, {
-      shots, nodes: [...shots, audio],
-      edges: [{ id: 1, boardId: 1, fromId: 91, toId: 95, label: "" }],
-    });
-    try {
-      await wait(m.probe, 1200);
-      await clickAllButtons(m.probe);
-      await wait(m.probe, 300);
-      await clickAllButtons(m.probe);
-      await wait(m.probe, 100);
-    } finally { m.dispose(); }
-  }, 60000);
 });
 
 describe("TopBarMoreMenu 更多", () => {

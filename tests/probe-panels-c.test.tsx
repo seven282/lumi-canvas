@@ -11,13 +11,6 @@ import { autoProps, el, mount, setProbeFetch } from "./probe-harness";
 import { commonProps, seedQueries } from "./probe-fixtures";
 import { altProps, emptyProps, overridesFor } from "./probe-variants";
 
-import { TimelineDeps } from "../client/src/components/panels/TimelineDeps";
-import { TimelineDialogue } from "../client/src/components/panels/TimelineDialogue";
-import { EmotionCurve, ExportNamingPicker } from "../client/src/components/panels/TimelineInsights";
-import { TimelinePreview } from "../client/src/components/panels/TimelinePreview";
-import { TimelineShotControls } from "../client/src/components/panels/TimelineShotControls";
-import { TimelineSmooth } from "../client/src/components/panels/TimelineSmooth";
-import { TimelineVoice } from "../client/src/components/panels/TimelineVoice";
 import { UiChecklistPanel } from "../client/src/components/panels/UiChecklist";
 import { UiDesignEditor } from "../client/src/components/panels/UiDesign";
 import { UiDesignAiTab } from "../client/src/components/panels/UiDesignAiTab";
@@ -47,17 +40,9 @@ import { ShapeStyleSection } from "../client/src/components/panels/inspector/Sha
 import { ShotFramesSection } from "../client/src/components/panels/inspector/ShotFramesSection";
 import { ShotQcSection } from "../client/src/components/panels/inspector/ShotQcSection";
 import { TextStyleSection } from "../client/src/components/panels/inspector/TextStyleSection";
-import { ExportPreflight } from "../client/src/components/panels/timeline/ExportPreflight";
 
 const CASES: [string, unknown][] = [
-  ["TimelineDeps", TimelineDeps],
-  ["TimelineDialogue", TimelineDialogue],
-  ["EmotionCurve", EmotionCurve],
-  ["ExportNamingPicker", ExportNamingPicker],
-  ["TimelinePreview", TimelinePreview],
-  ["TimelineShotControls", TimelineShotControls],
-  ["TimelineSmooth", TimelineSmooth],
-  ["TimelineVoice", TimelineVoice],
+
   ["UiChecklistPanel", UiChecklistPanel],
   ["UiDesignEditor", UiDesignEditor],
   ["UiDesignAiTab", UiDesignAiTab],
@@ -90,7 +75,6 @@ const CASES: [string, unknown][] = [
   ["ShotFramesSection", ShotFramesSection],
   ["ShotQcSection", ShotQcSection],
   ["TextStyleSection", TextStyleSection],
-  ["ExportPreflight", ExportPreflight],
 ];
 
 describe("probe-panels-c 组件探针", () => {

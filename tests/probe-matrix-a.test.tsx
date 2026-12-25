@@ -50,10 +50,6 @@ import { FormatPicker } from "../client/src/components/panels/PngExportExtras";
 import { PromptScore } from "../client/src/components/panels/PromptScore";
 import { PromptVersionCompare } from "../client/src/components/panels/PromptVersionCompare";
 import { SmartAlbumGrid } from "../client/src/components/panels/SmartAlbumGrid";
-import { TextToFilmDialog } from "../client/src/components/panels/TextToFilmDialog";
-import { TimelineDialogue } from "../client/src/components/panels/TimelineDialogue";
-import { TimelinePreview } from "../client/src/components/panels/TimelinePreview";
-import { TimelineVoice } from "../client/src/components/panels/TimelineVoice";
 import { UiDesignAiTab } from "../client/src/components/panels/UiDesignAiTab";
 import { UiFlowCheck } from "../client/src/components/panels/UiFlowCheck";
 import { UiPreflight } from "../client/src/components/panels/UiPreflight";
@@ -64,7 +60,6 @@ import { AudioMixSection } from "../client/src/components/panels/inspector/Audio
 import { InspectorSection } from "../client/src/components/panels/inspector/InspectorSection";
 import { MoreFieldsSection } from "../client/src/components/panels/inspector/MoreFieldsSection";
 import { ShotFramesSection } from "../client/src/components/panels/inspector/ShotFramesSection";
-import { ExportPreflight } from "../client/src/components/panels/timeline/ExportPreflight";
 import { AppShell } from "../client/src/components/chrome/AppShell";
 import { AssetColumn } from "../client/src/components/chrome/AssetColumn";
 import { BoardDialogs } from "../client/src/components/chrome/BoardDialogs";
@@ -78,7 +73,6 @@ import { RightPanels } from "../client/src/components/chrome/RightPanels";
 import { TailOverlays } from "../client/src/components/chrome/TailOverlays";
 import { TopBarActions } from "../client/src/components/chrome/TopBarActions";
 import { TopBarMoreMenu } from "../client/src/components/chrome/TopBarMoreMenu";
-import { EditorInspector } from "../client/src/components/editor/EditorInspector";
 
 const CASES: [string, unknown][] = [
   ["Button", Button],
@@ -126,10 +120,6 @@ const CASES: [string, unknown][] = [
   ["PromptScore", PromptScore],
   ["PromptVersionCompare", PromptVersionCompare],
   ["SmartAlbumGrid", SmartAlbumGrid],
-  ["TextToFilmDialog", TextToFilmDialog],
-  ["TimelineDialogue", TimelineDialogue],
-  ["TimelinePreview", TimelinePreview],
-  ["TimelineVoice", TimelineVoice],
   ["UiDesignAiTab", UiDesignAiTab],
   ["UiFlowCheck", UiFlowCheck],
   ["UiPreflight", UiPreflight],
@@ -140,7 +130,6 @@ const CASES: [string, unknown][] = [
   ["InspectorSection", InspectorSection],
   ["MoreFieldsSection", MoreFieldsSection],
   ["ShotFramesSection", ShotFramesSection],
-  ["ExportPreflight", ExportPreflight],
   ["AppShell", AppShell],
   ["AssetColumn", AssetColumn],
   ["BoardDialogs", BoardDialogs],
@@ -154,7 +143,6 @@ const CASES: [string, unknown][] = [
   ["TailOverlays", TailOverlays],
   ["TopBarActions", TopBarActions],
   ["TopBarMoreMenu", TopBarMoreMenu],
-  ["EditorInspector", EditorInspector],
 ];
 
 const VARIANTS: [string, () => Record<string, unknown>][] = [

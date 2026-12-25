@@ -251,11 +251,10 @@ describe("演播室动作与退出动画", () => {
       ReturnType<typeof useStudioActions>;
     const nodes = richNodes();
     const shotNode = nodes.find((n) => n.kind === "shot") ?? node;
-    run("open-timeline", shotNode);
-    run("smart-subtitles", shotNode);
-    run("subtitle-style", shotNode);
+    run("video-gen", shotNode);
     run("publish-check", shotNode);
-    run("move-right", shotNode, shotNode);
+    run("script-doctor", shotNode);
+    await flush();
     expect(h.notices.length).toBeGreaterThan(0);
     h.dispose();
   });

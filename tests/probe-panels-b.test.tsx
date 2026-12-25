@@ -37,8 +37,6 @@ import { SkillPickerDialog } from "../client/src/components/panels/SkillPanel";
 import { SmartAlbumGrid } from "../client/src/components/panels/SmartAlbumGrid";
 import { StoryProjectDialog } from "../client/src/components/panels/StoryProjectDialog";
 import { SubjectPanel } from "../client/src/components/panels/SubjectPanel";
-import { TextToFilmDialog } from "../client/src/components/panels/TextToFilmDialog";
-import { TimelineCheck } from "../client/src/components/panels/TimelineCheck";
 
 const CASES: [string, unknown][] = [
   ["HistoryPanel", HistoryPanel],
@@ -70,8 +68,6 @@ const CASES: [string, unknown][] = [
   ["SmartAlbumGrid", SmartAlbumGrid],
   ["StoryProjectDialog", StoryProjectDialog],
   ["SubjectPanel", SubjectPanel],
-  ["TextToFilmDialog", TextToFilmDialog],
-  ["TimelineCheck", TimelineCheck],
 ];
 
 describe("probe-panels-b 组件探针", () => {

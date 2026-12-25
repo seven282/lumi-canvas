@@ -66,7 +66,7 @@ describe("ui primitives batch 1 (Select / ColorInput)", () => {
     // Custom-colour entries moved to SwatchColorInput (focus-
     // visible label); visible ColorInput remains for token tab.
     expect(uses("SwatchColorInput")).toBeGreaterThanOrEqual(5); // review17: card style menus deleted, inspector only
-    expect(uses("ColorInput") + uses("SwatchColorInput")).toBeGreaterThanOrEqual(8);
+    expect(uses("ColorInput") + uses("SwatchColorInput")).toBeGreaterThanOrEqual(6); // v1.7.14: editor colour entries deleted with the workspace
   });
 
   test("remaining native controls stay at or under the lint ratchet", () => {
