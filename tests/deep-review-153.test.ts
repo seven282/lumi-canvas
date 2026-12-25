@@ -99,10 +99,9 @@ describe("1.5.5 非原子/状态", () => {
 });
 
 describe("1.5.6 入口精简", () => {
-  test("时间线导出手机可达；AI 与属性/生成面板互斥", () => {
-    const tl = read("client/src/components/editor/EditorToolsDialog.tsx");
-    expect(tl).not.toContain("hidden shrink-0");
-    expect(tl).toContain("flex-wrap");
+  test("导出菜单手机可达；AI 与属性/生成面板互斥", () => {
+    const menu = read("client/src/components/chrome/TopBarExportMenu.tsx");
+    expect(menu).not.toContain("hidden shrink-0");
     expect(read("client/src/hooks/useWorkspaceData.ts")).toContain(
       "One right-side panel at a time",
     );

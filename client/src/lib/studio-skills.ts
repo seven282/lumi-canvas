@@ -1,10 +1,10 @@
 import { CHAT_TEMPLATES } from "./chat-templates";
 export const ASSISTANT_MODES = [
-  ["create", "创作"], ["drama", "短剧"], ["edit", "剪辑"],
+  ["create", "创作"], ["drama", "短剧"],
   ["assets", "资产"], ["ui", "UI设计"], ["tools", "工具"],
 ] as const;
 export type AssistantMode = (typeof ASSISTANT_MODES)[number][0];
-export const SKILL_CATEGORIES = ["短剧剧本", "画布创作", "分镜编辑", "3D导演", "智能剪辑"] as const;
+export const SKILL_CATEGORIES = ["短剧剧本", "画布创作", "分镜编辑", "3D导演"] as const;
 export interface Skill {
   id: string; mode: AssistantMode; cat: string; name: string;
   desc: string; need: string; prompt: string; status: "可用" | "部分可用";
@@ -18,13 +18,12 @@ const ROWS: [string, AssistantMode, string, string, string, string, string, Skil
   ["voice", "drama", "画布创作", "角色音色定制", "音色描述与参考音频绑定", "角色卡", "为这个角色定制音色：音色描述、参考音频要求、台词试读：", "部分可用"],
   ["viral", "drama", "分镜编辑", "爆款复刻", "只分析结构与节奏，不抄人物台词", "参考结构描述", "只分析参考片的结构与节奏，给原创复刻方案，不复制人物与台词：", "可用"],
   ["director3d", "tools", "3D导演", "3D导演台", "定空间、运动、镜头、节奏", "场景与角色", "规划3D导演台：空间、走位轨迹、关键机位、节奏，回画布导出参考：", "部分可用"],
-  ["smart-cut", "edit", "智能剪辑", "智能剪辑", "多轨粗剪与字幕样式", "时间线镜头", "按时间线做智能剪辑建议：节奏、字幕、音频，逐镜说明：", "可用"],
   ["asset-tag", "assets", "画布创作", "资产整理", "命名、标签与颜色归类", "@资产", "整理引用的资产：命名、标签、颜色标签建议：", "可用"],
   ["ui-review", "ui", "画布创作", "界面品评", "层级、间距与状态检查", "UI画板", "品评这个界面：层级、间距、状态，指出最该改的3处：", "可用"],
   ["toolbox", "tools", "画布创作", "个人工具箱", "把可复用节点存为工具", "选中节点", "把选中的可复用节点整理成工具：输入、参数、输出说明：", "部分可用"],
 ];
 const CTX_MODE: Record<string, [AssistantMode, string]> = {
-  image: ["create", "画布创作"], shot: ["edit", "分镜编辑"],
+  image: ["create", "画布创作"], shot: ["drama", "分镜编辑"],
   ui: ["ui", "画布创作"], prompt: ["create", "画布创作"], general: ["create", "画布创作"],
 };
 export const SKILLS: Skill[] = [

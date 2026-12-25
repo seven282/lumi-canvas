@@ -7,7 +7,7 @@
 import { describe, expect, test } from "bun:test";
 import { renderToString } from "react-dom/server";
 import { useCanvasDerived } from "../client/src/hooks/useCanvasDerived";
-import { useTimelineActions } from "../client/src/hooks/useTimelineActions";
+import { useShotActions } from "../client/src/hooks/useShotActions";
 import { useGenPresets } from "../client/src/hooks/useGenPresets";
 import { useAtMention } from "../client/src/hooks/useAtMention";
 import {
@@ -162,18 +162,16 @@ describe("useCanvasDerived 可见性裁剪与连线几何", () => {
   });
 });
 
-describe("useTimelineActions 分镜顺序与形状样式", () => {
+describe("useShotActions 形状样式与引用", () => {
   const shots = [1, 2, 3].map((i) =>
     node({ id: i, kind: "shot", data: { seq: String(i) } }),
   );
   function setup(activeBoardId: number | null = 1) {
-    const batch: unknown[] = [];
     const updates: unknown[] = [];
     const notices: string[] = [];
     const api = probe(() =>
-      useTimelineActions({
+      useShotActions({
         activeBoardId,
-        batchUpdateNodes: { mutate: (v: unknown) => batch.push(v) } as never,
         edges: [],
         invalidateBoard: () => {},
         patchBoard: () => true,
@@ -182,28 +180,8 @@ describe("useTimelineActions 分镜顺序与形状样式", () => {
         updateNode: { mutate: (v: unknown) => updates.push(v) } as never,
       }),
     );
-    return { api, batch, updates, notices };
+    return { api, updates, notices };
   }
-
-  test("reorderShots writes only the seq values that change", () => {
-    const { api, batch } = setup();
-    api.reorderShots([shots[2]!, shots[1]!, shots[0]!]);
-    expect(batch).toEqual([{
-      updates: [
-        { id: 3, data: { seq: "1" } },
-        { id: 1, data: { seq: "3" } },
-      ],
-    }]);
-    api.reorderShots(shots);
-    expect(batch).toHaveLength(1);
-  });
-
-  test("drag reorder is the only move path (v1.6.67 arrows removed)", () => {
-    const { api, batch } = setup();
-    expect("moveShotInTimeline" in api).toBe(false);
-    api.reorderShots([shots[1]!, shots[0]!, shots[2]!]);
-    expect(batch).toHaveLength(1);
-  });
 
   test("updateShapeStyle merges the patch over current style", () => {
     const { api, updates } = setup();

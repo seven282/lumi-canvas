@@ -2,18 +2,12 @@
 
 const SUB_OFFSET_MIN = -3;
 const SUB_OFFSET_MAX = 3;
-export const SUB_OFFSET_STEPS = [-0.5, -0.1, 0.1, 0.5] as const;
 
 /** Stored offset clamped to ±3s, one decimal; junk reads as 0. */
 export function subOffsetOf(data: Record<string, string>): number {
   const n = Number((data.subOffset ?? "").trim());
   if (!Number.isFinite(n)) return 0;
   return Math.round(Math.min(SUB_OFFSET_MAX, Math.max(SUB_OFFSET_MIN, n)) * 10) / 10;
-}
-
-export function serializeSubOffset(value: number): string {
-  const clamped = Math.round(Math.min(SUB_OFFSET_MAX, Math.max(SUB_OFFSET_MIN, value)) * 10,) / 10;
-  return clamped === 0 ? "" : String(clamped);
 }
 
 /** Shift a cue by the offset: never before 0, never shorter than 0.4s, and the end moves with the start (same
@@ -29,19 +23,3 @@ export function applySubOffset(
   return { start, end: Math.max(end, start + 0.4) };
 }
 
-export function subOffsetLabel(offset: number): string {
-  if (offset === 0) return "与镜头对齐";
-  return offset > 0 ? `晚 ${offset.toFixed(1)}s 出` : `早 ${Math.abs(offset).toFixed(1)}s 出`;
-}
-
-/** How many dialogue shots carry a tweak, for the fold summary. */
-export function subTimingSummary(
-  shots: { data: Record<string, string> }[],
-): string {
-  const withDialogue = shots.filter((s) => (s.data.dialogue ?? "").trim());
-  if (withDialogue.length === 0) return "还没有带台词的镜头，填台词后可微调字幕出入点";
-  const tweaked = withDialogue.filter((s) => subOffsetOf(s.data) !== 0).length;
-  return tweaked === 0
-    ? `${withDialogue.length} 句字幕都与镜头对齐，点 ± 微调出入点`
-    : `${withDialogue.length} 句字幕里 ${tweaked} 句已微调，导出 SRT/ASS 会带上`;
-}

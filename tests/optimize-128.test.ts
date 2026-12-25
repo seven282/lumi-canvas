@@ -32,13 +32,6 @@ import {
   touchTargetIssues,
 } from "../client/src/lib/ui-safe-area";
 import {
-  emotionCurve,
-  emotionLabel,
-  emotionPolyline,
-  emotionSummary,
-  shotEmotionScore,
-} from "../client/src/lib/emotion-curve";
-import {
   EXPORT_NAMING_RULES,
   buildExportFileName,
   exportBaseName,
@@ -256,64 +249,8 @@ describe("UI：安全区预览与触控区检查", () => {
   });
 });
 
-describe("视频：情绪曲线与导出命名", () => {
-  const shot = (title: string, data: Record<string, string> = {}) => ({
-    title,
-    data,
-  });
-  test("情绪分按文案词估算并夹在 ±100", () => {
-    expect(shotEmotionScore(shot("开心挥手", { dialogue: "阳光下拥抱" }))).toBeGreaterThan(45);
-    expect(shotEmotionScore(shot("雨夜迷路", { scene: "黑暗里怕黑" }))).toBeLessThan(-45);
-    expect(shotEmotionScore(shot("普通镜头"))).toBe(0);
-    expect(
-      shotEmotionScore(shot("开心笑温暖治愈拥抱阳光团聚胜利感动希望微笑")),
-    ).toBe(100);
-    expect(emotionLabel(60)).toBe("高光");
-    expect(emotionLabel(20)).toBe("明亮");
-    expect(emotionLabel(0)).toBe("平静");
-    expect(emotionLabel(-20)).toBe("低沉");
-    expect(emotionLabel(-60)).toBe("紧张");
-  });
-  test("曲线汇总：高潮位置、偏平、回落", () => {
-    const arc = emotionCurve([
-      shot("雨夜迷路"),
-      shot("普通"),
-      shot("开心团聚拥抱"),
-    ]);
-    const summary = emotionSummary(arc);
-    expect(summary.peakIndex).toBe(2);
-    expect(summary.valleyIndex).toBe(0);
-    expect(summary.verdict).toContain("最后一镜");
-    expect(emotionSummary(emotionCurve([shot("a"), shot("b")])).verdict).toContain("偏平");
-    expect(
-      emotionSummary(
-        emotionCurve([shot("开心团聚"), shot("普通"), shot("雨夜迷路怕黑")]),
-      ).verdict,
-    ).toContain("回落");
-    expect(emotionSummary([]).verdict).toContain("还没有");
-    expect(emotionSummary(emotionCurve([shot("开心")])).verdict).toContain("只有一镜");
-    expect(
-      emotionSummary(
-        emotionCurve([shot("雨夜"), shot("开心团聚拥抱"), shot("阳光微笑")]),
-      ).verdict,
-    ).toContain("起伏");
-  });
-  test("折线坐标映射与单点居中", () => {
-    expect(emotionPolyline([], 100, 50)).toBe("");
-    const pts = emotionPolyline(
-      [
-        { index: 0, score: 100, label: "高光" },
-        { index: 1, score: -100, label: "紧张" },
-      ],
-      106,
-      56,
-      6,
-    );
-    expect(pts).toBe("6.0,6.0 100.0,50.0");
-    expect(
-      emotionPolyline([{ index: 0, score: 0, label: "平静" }], 100, 50),
-    ).toBe("50.0,25.0");
-  });
+
+describe("视频：导出命名", () => {
   test("命名规则五种形状与未知降级", () => {
     const args = {
       project: "小鹿lumi",

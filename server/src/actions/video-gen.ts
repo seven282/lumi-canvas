@@ -199,7 +199,7 @@ export const videoGenActions = {
   pollShotVideo: defineAction({
     privileged: byokPrivileged,
     description:
-      "轮询单个镜头的图生视频任务；成功时把成片下载进画布存储并记到镜头卡上（合并导出成片优先用它），失败只影响这一镜，可单独重出。",
+      "轮询单个镜头的图生视频任务；成功时把成片下载进画布存储并记到镜头卡上（卡面播放优先用它），失败只影响这一镜，可单独重出。",
     request: z.object({
       modelId: idSchema,
       nodeId: idSchema,
@@ -302,7 +302,7 @@ export const videoGenActions = {
         ctx,
         node.boardId,
         "图生视频完成",
-        `「${node.title || "镜头"}」成片已回画布，合并导出成片会优先用它`,
+        `「${node.title || "镜头"}」成片已回画布，卡面可直接播放下载`,
       );
       return {
         status: "succeeded" as const,

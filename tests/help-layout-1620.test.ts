@@ -20,7 +20,7 @@ describe("使用帮助内容布局", () => {
     // The old first section packed five features into one title.
     expect(titles).not.toContain("图形、层级、音频、时间线、主体");
     expect(titles).toContain("快速上手");
-    expect(titles).toContain("时间线与视频");
+    expect(titles).toContain("分镜与视频");
     // Group ids and item titles are unique (React keys / folds).
     expect(new Set(HELP_GROUPS.map((g) => g.id)).size).toBe(HELP_GROUPS.length);
     for (const group of HELP_GROUPS) {
@@ -54,10 +54,10 @@ describe("使用帮助内容布局", () => {
     expect(filterHelpGroups("抠图 不存在的词xyz").length).toBe(0);
     expect(filterHelpGroups("不存在的词xyz").length).toBe(0);
     // Group-title match keeps the whole group.
-    const timeline = filterHelpGroups("时间线与视频");
+    const timeline = filterHelpGroups("分镜与视频");
     expect(timeline.length).toBe(1);
     expect(timeline[0]?.items.length).toBe(
-      HELP_GROUPS.find((g) => g.id === "timeline")?.items.length,
+      HELP_GROUPS.find((g) => g.id === "video")?.items.length,
     );
     // Keys are searchable too.
     expect(countHelpItems(filterHelpGroups("Ctrl+K"))).toBeGreaterThan(0);

@@ -295,7 +295,7 @@ export const nodeActions = {
     },
   }),
   batchUpdateNodes: defineAction({
-    description: "批量更新多张卡片的位置/大小/层级/字段/颜色标记（框选拖动、对齐、图层排序、时间线调序、颜色标记、尺寸批量调整）。",
+    description: "批量更新多张卡片的位置/大小/层级/字段/颜色标记（框选拖动、对齐、图层排序、颜色标记、尺寸批量调整）。",
     request: z.object({
       updates: z
         .array(

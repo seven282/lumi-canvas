@@ -1,5 +1,4 @@
-// be aligned to their dialogue in one tap.
-import { estimateSpeechSeconds } from "./video-audio";
+// Dialogue cue splitting for subtitle export.
 
 /* ---- Subtitle alignment （智能字幕对齐） --- */
 
@@ -49,25 +48,3 @@ export function splitDialogueCues(text: string): string[] {
   return merged;
 }
 
-/** Shot duration that fits its dialogue with a breath of air,
- *  rounded up to the nearest half second (2s floor, 15s cap). */
-export function alignedDurationSec(dialogue: string): number {
-  const speech = estimateSpeechSeconds(dialogue);
-  if (!speech) return 0;
-  return Math.min(15, Math.max(2, Math.ceil((speech + 0.8) * 2) / 2));
-}
-
-/** Shots whose dialogue cannot fit (or has no duration yet) —
- *  the ones 一键对齐 rewrites; comfortable shots stay untouched. */
-export function misalignedShots<T extends { data: Record<string, string> }>(
-  shots: T[],
-  durationOf: (shot: T) => number,
-): { shot: T; nextSec: number }[] {
-  return shots.flatMap((shot) => {
-    const dialogue = (shot.data.dialogue ?? "").trim();
-    if (!dialogue) return [];
-    const nextSec = alignedDurationSec(dialogue);
-    const current = durationOf(shot);
-    return current > 0 && current >= nextSec - 0.5 ? [] : [{ shot, nextSec }];
-  });
-}

@@ -158,7 +158,6 @@ describe("no duplicated chrome outside the library", () => {
       "client/src/components/panels/AiPanels.tsx",
       "client/src/components/panels/BoardMenu.tsx",
       "client/src/components/panels/LayersPanel.tsx",
-      "client/src/components/editor/EditorToolsDialog.tsx",
       "client/src/components/panels/AssetPanels.tsx",
       "client/src/components/panels/HistoryPanel.tsx",
       "client/src/components/panels/GenerateDialogs.tsx",
@@ -261,7 +260,6 @@ describe("no duplicated chrome outside the library", () => {
       "client/src/lib/constants.ts",
       "client/src/lib/style-presets.ts",
       "client/src/lib/asset-compare.ts",
-      "client/src/lib/video-rhythm.ts",
       "client/src/lib/ui-glyphs.ts",
       "client/src/lib/minimap.ts",
     ]) {

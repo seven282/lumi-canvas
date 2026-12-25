@@ -4,36 +4,15 @@
 // export design, keyframe easing + batch subtitle size, and the
 // ui-design export split (model stays, code export moved).
 import { describe, expect, test } from "bun:test";
-import {
-  alignCards,
-  rememberedGap,
-  smartDistribute,
-  snapGapCandidates,
-} from "../client/src/lib/layout-smart";
+import { alignCards, rememberedGap, smartDistribute, snapGapCandidates } from "../client/src/lib/layout-smart";
 import { alignCards as alignViaCore } from "../client/src/lib/layout-smart";
-import {
-  generationPriorityLabel,
-  prioritizeGenerationTargets,
-} from "../client/src/lib/generation-queue";
+import { generationPriorityLabel, prioritizeGenerationTargets } from "../client/src/lib/generation-queue";
 import { classifyGenerationFailure } from "../client/src/lib/generation-failure";
-import {
-  smartGroupsOf,
-  suggestedBatchTags,
-  type SmartAssetNode,
-} from "../client/src/lib/smart-assets";
-import {
-  applyVariantToSameType,
-  designAtBreakpoint,
-  variantsForType,
-} from "../client/src/lib/ui-variants";
+import { smartGroupsOf, suggestedBatchTags, type SmartAssetNode } from "../client/src/lib/smart-assets";
+import { applyVariantToSameType, designAtBreakpoint, variantsForType } from "../client/src/lib/ui-variants";
 import { defaultDesign, makeElement } from "../client/src/lib/ui-design";
 import { exportHtml } from "../client/src/lib/ui-design-export";
-import {
-  easedProgress,
-  keyframeEasingLabel,
-  keyframeEasingOf,
-  subtitleFontSize,
-} from "../client/src/lib/timeline-keyframes";
+import { keyframeEasingLabel, keyframeEasingOf, subtitleFontSize } from "../client/src/lib/timeline-keyframes";
 import { buildEditList } from "../client/src/lib/video";
 
 describe("smart distribute + gap memory", () => {
@@ -190,14 +169,8 @@ describe("variant apply-all + breakpoint design", () => {
 });
 
 describe("keyframe easing + subtitle size", () => {
-  test("easing curves hit endpoints and bend the right way", () => {
-    for (const easing of ["linear", "ease-in", "ease-out", "ease-in-out"] as const) {
-      expect(easedProgress(0, easing)).toBe(0);
-      expect(easedProgress(1, easing)).toBe(1);
-    }
-    expect(easedProgress(0.5, "ease-in")).toBeLessThan(0.5);
-    expect(easedProgress(0.5, "ease-out")).toBeGreaterThan(0.5);
-    expect(easedProgress(0.5, "ease-in-out")).toBeCloseTo(0.5);
+  test("easing keys resolve with fallback", () => {
+    expect(keyframeEasingOf("ease-out")).toBe("ease-out");
     expect(keyframeEasingOf("bogus")).toBe("ease-in-out");
     expect(keyframeEasingLabel("ease-out")).toBe("缓出");
   });

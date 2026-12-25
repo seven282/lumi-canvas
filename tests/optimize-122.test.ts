@@ -7,23 +7,9 @@
 import { describe, expect, test } from "bun:test";
 import { routeEdge } from "../client/src/lib/edge-routing";
 import { selectionStats } from "../client/src/lib/selection-stats";
-import {
-  NEGATIVE_GROUPS,
-  negativeTermsOf,
-  parsePromptHistory,
-  pushPromptHistory,
-  toggleNegativeTerm,
-} from "../client/src/lib/prompt-history";
-import {
-  assetUsageCounts,
-  sortAssets,
-  type SmartAssetNode,
-} from "../client/src/lib/smart-assets";
-import {
-  resamplePeaks,
-  TRANSITION_PRESETS,
-  transitionPresetOf,
-} from "../client/src/lib/timeline-keyframes";
+import { NEGATIVE_GROUPS, negativeTermsOf, parsePromptHistory, pushPromptHistory, toggleNegativeTerm } from "../client/src/lib/prompt-history";
+import { assetUsageCounts, sortAssets, type SmartAssetNode } from "../client/src/lib/smart-assets";
+
 import { defaultDesign, makeElement } from "../client/src/lib/ui-design";
 import { contrastReport, critiqueDesign } from "../client/src/lib/ui-critique";
 import { applyFindingFix, spacingIssues } from "../client/src/lib/ui-critique-fix";
@@ -185,22 +171,7 @@ describe("ui spacing + contrast", () => {
 });
 
 describe("transitions + waveform", () => {
-  test("presets resolve stored labels, hand-written stays null", () => {
-    expect(TRANSITION_PRESETS[0]?.label).toBe("硬切·动作匹配");
-    expect(transitionPresetOf(undefined)?.key).toBe("cut");
-    expect(transitionPresetOf("圆形扩散")?.key).toBe("circle");
-    expect(TRANSITION_PRESETS.at(-1)?.label).toContain("可选");
-    expect(transitionPresetOf("叠化")?.key).toBe("dissolve");
-    expect(transitionPresetOf("旋转门转场")).toBeNull();
-  });
 
-  test("peaks resample by max-pooling and never vanish", () => {
-    const peaks = [10, 90, 20, 30, 100, 40, 50, 60];
-    expect(resamplePeaks(peaks, 4)).toEqual([90, 30, 100, 60]);
-    expect(resamplePeaks([], 3)).toEqual([8, 8, 8]);
-    expect(resamplePeaks([0, 0], 2)).toEqual([8, 8]);
-    expect(resamplePeaks(peaks, 0)).toEqual([]);
-  });
 });
 
 describe("module splits", () => {

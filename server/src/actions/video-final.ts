@@ -276,7 +276,7 @@ export const videoFinalActions = {
   }),
   getShotVideoUrl: defineAction({
     description:
-      "取镜头卡已生成的视频地址（图生视频成片），没有则返回空；合并导出成片用它优先于图片动画。",
+      "取镜头卡已生成的视频地址（图生视频成片），没有则返回空；卡面播放用它优先于图片动画。",
     request: z.object({ nodeId: idSchema }),
     response: z.object({ url: z.string() }),
     async handler(ctx, args) {

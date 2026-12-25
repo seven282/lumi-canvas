@@ -228,7 +228,6 @@ describe("useLayers 图层顺序/锁定/卡内图层", () => {
         setSelectedId: (id) => selected.push(["card", id]),
         setShowAssets: (v) => selected.push(["assets", v]),
         setShowLayers: (v) => selected.push(["layers", v]),
-        setShowTimeline: (v) => selected.push(["timeline", v]),
         showNotice: (t) => notices.push(t),
         updateNode: { mutate: (v: unknown) => updates.push(v) } as never,
       }),
@@ -350,7 +349,7 @@ describe("useLayers 图层顺序/锁定/卡内图层", () => {
     api.selectCardLayer(a, "ov-2", false);
     expect(selected).toEqual([
       ["card", 2], ["layer", "ov-1"],
-      ["assets", false], ["timeline", false], ["layers", true],
+      ["assets", false], ["layers", true],
       ["card", 2], ["layer", "ov-2"],
     ]);
   });

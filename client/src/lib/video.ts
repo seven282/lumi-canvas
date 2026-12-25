@@ -286,7 +286,7 @@ hint: clean(data.lighting) ? clean(data.lighting) : "没写光线：时间、光
 key: "duration",
 label: "时长",
 status: ctx.durationSec > 0? "ok": "missing",
-hint: ctx.durationSec > 0? `${ctx.durationSec} 秒`: "没定时长，时间线和字幕都排不了",
+hint: ctx.durationSec > 0? `${ctx.durationSec} 秒`: "没定时长，字幕和导出都排不了",
 },
 {
 key: "dialogue",

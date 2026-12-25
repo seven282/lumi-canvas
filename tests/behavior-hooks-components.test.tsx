@@ -220,32 +220,3 @@ describe("ui components render smoke (real output, not source)", () => {
   });
 });
 
-import {
-  AiEditDialog, KeyframePanel, ScriptPanel,
-} from "../client/src/components/editor/EditorPanels";
-import { editorClips } from "../client/src/lib/studio";
-describe("编辑器面板渲染", () => {
-  test("字幕稿/关键帧/AI 弹窗", () => {
-    const shot = {
-      id: 1, boardId: 1, kind: "shot", title: "镜1",
-      x: 0, y: 0, w: 288, h: 300, z: 1, color: "lime",
-      data: { seq: "1", duration: "3 秒", dialogue: "大家好" },
-      imageUrl: null, thumbUrl: null, genVideoUrl: null,
-      imageBlobKey: null, thumbBlobKey: null, updatedAt: "",
-    } as CanvasNode;
-    const clips = editorClips([shot], [shot]);
-    expect(renderToString(
-      <ScriptPanel clips={clips} readOnly={false}
-        onUpdateShotData={() => {}} />,
-    )).toContain("字幕稿");
-    expect(renderToString(
-      <KeyframePanel sel={clips[0] ?? null} readOnly={false}
-        onUpdateShotData={() => {}} />,
-    )).toContain("变速");
-    expect(renderToString(
-      <AiEditDialog text="" busy={false} error=""
-        onText={() => {}} onClose={() => {}}
-        onRun={() => {}} onOpenAi={() => {}} />,
-    )).toContain("AI 剪辑");
-  });
-});

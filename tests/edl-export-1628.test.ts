@@ -134,8 +134,6 @@ describe("剪辑 EDL 导出 v1.6.28", () => {
     expect(labelled).toEqual([
       "client/src/components/chrome/TopBarExportMenu.tsx",
     ]);
-    const timeline = read("client/src/components/editor/EditorToolsDialog.tsx");
-    expect(timeline).not.toContain("exportEdl");
     // FCPXML (v1.6.39) sits right after the EDL, same menu only.
     expect(menu).toContain('title="剪辑 FCPXML"');
     expect(menu).toContain('ext=".fcpxml"');
@@ -152,7 +150,6 @@ describe("剪辑 EDL 导出 v1.6.28", () => {
     expect(fcpxmlLabelled).toEqual([
       "client/src/components/chrome/TopBarExportMenu.tsx",
     ]);
-    expect(timeline).not.toContain("exportFcpxml");
   });
 
   test("新文案双语齐全", () => {

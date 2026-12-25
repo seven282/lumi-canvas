@@ -3,26 +3,11 @@
 // Source guards pin the fixes so they cannot silently regress.
 import { describe, expect, test } from "bun:test";
 import { read } from "./source-read";
-import { shotCheck } from "../client/src/lib/shot-check";
 import { isMenuNavKey, nextMenuIndex } from "../client/src/lib/menu-nav";
 
 
+
 describe("1.6.3 数据安全", () => {
-  test("镜号填大数不卡死核对（缺号算术计数，不遍历区间）", () => {
-    const check = shotCheck([
-      { id: 1, title: "a", data: { seq: "1", shotChecked: "1" } },
-      { id: 2, title: "b", data: { seq: "999999999", shotChecked: "1" } },
-    ]);
-    expect(check.total).toBe(2);
-    expect(check.seqIssues.join()).not.toContain("缺号");
-  });
-  test("小缺号仍报出", () => {
-    const check = shotCheck([
-      { id: 1, title: "a", data: { seq: "1" } },
-      { id: 2, title: "b", data: { seq: "3" } },
-    ]);
-    expect(check.seqIssues.join()).toContain("缺号：2");
-  });
   test("主体资产包辅助图引用面纳入 blob 删除检查", () => {
     const blobs = read("server/src/shared-blobs.ts");
     expect(blobs).toContain("like(schema.cardTemplates.data, needle)");

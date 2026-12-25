@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 85 个 action，按域拆分：
+共 84 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -43,7 +43,7 @@
 | `updateNode` | 更新卡片的位置、大小、标题、颜色或字段内容。 |
 | `duplicateNode` | 复制一张卡片（图片引用同一份，不重复占空间）。 |
 | `deleteNode` | 删除一张卡片和它身上的连线；卡片先进回收站，可恢复。 |
-| `batchUpdateNodes` | 批量更新多张卡片的位置/大小/层级/字段/颜色标记（框选拖动、对齐、图层排序、时间线调序、颜色标记、尺寸批量调整）。 |
+| `batchUpdateNodes` | 批量更新多张卡片的位置/大小/层级/字段/颜色标记（框选拖动、对齐、图层排序、颜色标记、尺寸批量调整）。 |
 | `deleteNodes` | 批量删除多张卡片和它们身上的连线；先进回收站，可恢复。 |
 
 ## 卡片连线（`server/src/actions/nodes-edges.ts`）
@@ -169,7 +169,6 @@
 | `deleteAiModel` | 删除一个自有 AI 模型配置，连同服务端保存的 Key 一起删掉。 |
 | `clearAiModelKeys` | 一键清空全部自有 AI 模型的 Key（配置保留，Key 抹掉）；Key 明文存服务端数据库，怀疑泄露时用它全部作废。 |
 | `testAiModel` | 测试自有 AI 模型连接：用填好的地址/模型名/Key（或已保存配置）发一条最小请求，返回是否连通与耗时。 |
-| `editorSpeech` | Editor speech: ASR/TTS via the owner's own model endpoint; errors without a key, never faked. |
 
 ## 批量导入卡片（`server/src/actions/import-cards.ts`）
 
@@ -182,14 +181,14 @@
 | Action | 说明 |
 | --- | --- |
 | `startShotVideo` | 用所有者自己的视频模型（BYOK：可灵/Seedance/Vidu/通义万相/海螺/Veo/自定义）为单个镜头启动图生视频：请求带首帧图、主体参考图（定妆图）、提示词、负面词与时长，返回任务 ID 供轮询。 |
-| `pollShotVideo` | 轮询单个镜头的图生视频任务；成功时把成片下载进画布存储并记到镜头卡上（合并导出成片优先用它），失败只影响这一镜，可单独重出。 |
+| `pollShotVideo` | 轮询单个镜头的图生视频任务；成功时把成片下载进画布存储并记到镜头卡上（卡面播放优先用它），失败只影响这一镜，可单独重出。 |
 
 ## 成片回填（`server/src/actions/video-final.ts`）
 
 | Action | 说明 |
 | --- | --- |
 | `attachFinalFilm` | 把已生成验收的成片（MP4）回填画布：成片卡挂完整视频可在卡面播放；只有真正挂上逐镜片段（或已有片段）的镜头才标注已生成验收，无片段镜头不标；manifest 逐镜读回 genVideoKey/genVideoUrl/时长供核验。同一 importKey 重跑不重复建卡。 |
-| `getShotVideoUrl` | 取镜头卡已生成的视频地址（图生视频成片），没有则返回空；合并导出成片用它优先于图片动画。 |
+| `getShotVideoUrl` | 取镜头卡已生成的视频地址（图生视频成片），没有则返回空；卡面播放用它优先于图片动画。 |
 
 ## 双语词表（`server/src/actions/i18n.ts`）
 

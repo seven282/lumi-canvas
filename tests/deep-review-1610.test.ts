@@ -240,7 +240,6 @@ describe("v1.6.14/15 touch, keyboard, components", () => {
     for (const file of [
       "client/src/components/panels/UiDesign.tsx",
       "client/src/components/panels/UiGenerate.tsx",
-      "client/src/components/panels/TimelinePreview.tsx",
       "client/src/components/panels/HistoryPanel.tsx",
     ]) {
       expect(read(file)).toContain("useDialogKeyboard");
@@ -269,9 +268,9 @@ describe("v1.6.14/15 touch, keyboard, components", () => {
 });
 
 describe("v1.6.16 perf/docs/pagination", () => {
-  test("API docs cover every action file (85 actions)", () => {
+  test("API docs cover every action file (84 actions)", () => {
     const api = read("docs/API.md");
-    expect(api).toContain("共 85 个 action");
+    expect(api).toContain("共 84 个 action");
     for (const name of ["generateUiDesign", "listBookmarks", "saveSubjectAsset"]) {
       expect(api).toContain(name);
     }

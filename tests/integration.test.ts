@@ -576,18 +576,9 @@ describe("integration: action coverage count (fix 280)", () => {
     const r = await call(Actions.getGlossary, ctx, {});
     expect(r.packed.length).toBe(6);
   });
-  test("editorSpeech without a configured model rejects honestly", async () => {
-    const ctx = makeCtx();
-    await expect(call(Actions.editorSpeech, ctx, {
-      kind: "tts", modelId: 999, text: "你好",
-    })).rejects.toThrow();
-    await expect(call(Actions.editorSpeech, ctx, {
-      kind: "asr", modelId: 999, text: "",
-    })).rejects.toThrow();
-  });
-  test("all 85 of 85 actions exercised through schema + handler (floor only rises)", () => {
+  test("all 84 of 84 actions exercised through schema + handler (floor only rises)", () => {
     const total = Object.keys(Actions).length;
-    expect(total).toBe(85);
-    expect(coveredActions.size).toBeGreaterThanOrEqual(85);
+    expect(total).toBe(84);
+    expect(coveredActions.size).toBeGreaterThanOrEqual(84);
   });
 });

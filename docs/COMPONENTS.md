@@ -233,7 +233,8 @@ tests/                     单元 + 安全 + 组件护栏测试
 | `Inspector` | 右侧属性面板 | `components/panels/Inspector.tsx` |
 | `GeneratePanel` / `AiChatComposer` | 生成面板 / AI 对话输入 | `components/panels/AiPanels.tsx` |
 | `LayersPanel` / `AssetList` | 图层 / 资产列表 | `components/panels/` |
-| `EditorWorkspace` 五区 | 剪辑窗壳（顶栏/媒体池/节目监视器/检查器/全宽时间线）；MediaPool/ProgramMonitor/EditorInspector/EditorTimeline/EditorToolsDialog + usePlayback + lib/editor-model（画幅推导/角色过滤/单一线性几何/吸附/裁剪）；质检配乐字幕流畅导出在工具大弹窗，无内嵌第二时间线 | `components/editor/` + `components/chrome/EditorWorkspace.tsx` |
+| `CanvasDock` | 小地图 + 图生视频弹窗挂载（无剪辑器/预览） | `components/chrome/CanvasDock.tsx` |
+| `BootErrorBoundary` | 启动崩溃兜底（内联样式，样式表损坏也能渲染） | `components/chrome/BootErrorBoundary.tsx` |
 | `ImageEditor` / `PngExportDialog` / `DataPanel` | 图片编辑 / PNG 导出 / 数据面板 | `components/panels/` |
 | `FIELDS` | 表单字段限制（镜像服务端 schema，唯一来源） | `lib/fields.ts` |
 | `TopBar` / `LeftRail` / `ZoomBar` | 顶栏 / 左侧工具栏 / 缩放栏 | `components/chrome/` |
@@ -653,7 +654,7 @@ AnimSections 701 也在列），逐个拆到 700 内，lint 目录上限
   内部滚动不归它管。软键盘被遮条由 `lib/visual-viewport.ts`
   纯逻辑计算、守卫发布 `--kb`，底部槽位统一加该 inset
   （v1.6.97，键盘关闭/桌面为 0）。
-- 顶栏、侧栏、横幅、侧面板、小地图、时间线、底栏与 AI 胶囊
+- 顶栏、侧栏、横幅、侧面板、小地图、底栏与 AI 胶囊
   共用 `tokens.css` 的 `--chrome-*` 几何令牌和 `chrome.css`
   的槽位类；侧栏高度按画布实际高度百分比计算，打开/缩放时
   回到首个工具。

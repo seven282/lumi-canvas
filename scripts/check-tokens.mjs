@@ -85,7 +85,9 @@ for (const file of walk("client/src/components").filter((f) => f.endsWith(".tsx"
   const raw = readFileSync(join(root, file), "utf8");
   inlineStyles += (raw.match(/style=\{\{/g) ?? []).length;
   componentRgba += (raw.match(/\b(?:rgb|hsl)a?\(/g) ?? []).length;
-  if (!/\/(UiPreview|UiTokensTab|UiDesign)\.tsx$/.test(file)) inlineNumeric += (raw.match(/\b(?:fontSize|borderRadius|padding|margin)(?:Top|Bottom|Left|Right|Inline|Block)?\s*:\s*"?-?\d/g) ?? []).length;
+  // BootErrorBoundary whitelisted too: crash fallback must
+  // carry inline styles when the stylesheet itself broke.
+  if (!/\/(UiPreview|UiTokensTab|UiDesign|BootErrorBoundary)\.tsx$/.test(file)) inlineNumeric += (raw.match(/\b(?:fontSize|borderRadius|padding|margin)(?:Top|Bottom|Left|Right|Inline|Block)?\s*:\s*"?-?\d/g) ?? []).length;
   const text = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   const compHex = hexHits(text);
   if (compHex.length > 0) problems.push(`${file}: ${compHex.length} 处原始色值（如 ${compHex[0]}），改用 var(--…) 令牌或 lib/tokens.ts 的 CONTENT_* 常量`);

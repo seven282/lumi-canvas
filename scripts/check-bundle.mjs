@@ -13,13 +13,14 @@ const root = new URL("..", import.meta.url).pathname;
 const assetsDir = join(root, "client/dist/assets");
 // Raw budgets: ratchet down when dedup wins; small steps up only for feature adds with no dead
 // block left to displace, noted in CHANGELOG. Down only from each step.
-const BUDGET = { js: 1_680_000, css: 112_000, total: 1_792_000 };
+// v1.7.14 editor/preview deletion measured JS 1,507,011B, CSS 107,703B.
+const BUDGET = { js: 1_520_000, css: 110_000, total: 1_630_000 };
 // Gzip budgets (review item 18): what the phone actually downloads/parses over the wire, ratcheted
 // like BUDGET — new weight must displace old weight. v1.7.10 small step (js 542->544KB, total
 // 563.5->565KB): fresh platform build after a -6,096B source dedup measures JS gzip 543,301B;
 // audit found no dead block left to displace and bundle composition is platform-owned (single
 // bundle + SDK injection). Raw budgets and the source budget were NOT raised; CSS gzip unchanged.
-const GZIP_BUDGET = { js: 544_000, css: 21_500, total: 565_000 };
+const GZIP_BUDGET = { js: 500_000, css: 21_000, total: 521_000 }; // v1.7.14 measured gzip JS 491,251B, CSS 20,201B
 
 /** @param {number} n */ const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 
@@ -88,7 +89,7 @@ if (!existsSync(assetsDir)) {
     );
     process.exit(1);
   }
-  const SOURCE_BUDGET = 2_985_000; // down only; v1.7.10 dedup round created headroom under it
+  const SOURCE_BUDGET = 2_670_000; // down only; v1.7.14 editor/preview deletion ratcheted it down
   const sourceBytes = dirBytes("client/src");
   if (sourceBytes > SOURCE_BUDGET) {
     console.error(

@@ -41,8 +41,6 @@ import {
   exportTokensTailwind,
   tokenEntries,
 } from "../client/src/lib/ui-tokens-export";
-import { shotDependencyGraph } from "../client/src/lib/shot-deps";
-import { finalChecklist } from "../client/src/lib/final-checklist";
 import { makeElement } from "../client/src/lib/ui-design";
 import { parseDesign } from "../client/src/lib/ui-design-io";
 
@@ -224,45 +222,5 @@ describe("UI：组件使用统计与令牌导出增强", () => {
     const tailwind = exportTokensTailwind(d);
     expect(tailwind).toContain("@theme {");
     expect(tailwind).toContain(`--color-primary: ${d.theme.primary};`);
-  });
-});
-
-describe("视频：镜头依赖图与成片检查清单", () => {
-  const nodes: { id: number; kind: string; title: string; data: Record<string, string> }[] = [
-    { id: 1, kind: "shot", title: "开场", data: { dialogue: "你好呀" } },
-    { id: 2, kind: "shot", title: "特写", data: {} },
-    { id: 3, kind: "character", title: "小鹿", data: {} },
-    { id: 4, kind: "audio", title: "配音", data: {} },
-  ];
-  const edges = [
-    { fromId: 1, toId: 3, label: "" },
-    { fromId: 1, toId: 4, label: "台词" },
-    { fromId: 2, toId: 3, label: "" },
-  ];
-  test("依赖图：共用素材与缺口", () => {
-    const graph = shotDependencyGraph(nodes.slice(0, 2), nodes, edges);
-    expect(graph.rows[0]?.dependsOn).toHaveLength(2);
-    expect(graph.rows[0]?.gaps).toEqual([]);
-    expect(graph.shared[0]).toMatchObject({ title: "小鹿", shotCount: 2 });
-    const orphan = shotDependencyGraph([nodes[1]!], nodes, []);
-    expect(orphan.orphanShotIndexes).toEqual([0]);
-    expect(orphan.rows[0]?.gaps[0]).toContain("孤立镜头");
-  });
-  test("有台词没配音会被点名", () => {
-    const graph = shotDependencyGraph([nodes[0]!], nodes, [edges[0]!]);
-    expect(graph.rows[0]?.gaps).toContain("有台词但没连配音");
-  });
-  test("成片清单：全过与定位首个问题镜", () => {
-    const good = {
-      id: 1, title: "镜1", hasImage: true, durationSec: 5,
-      data: { scene: "森林", action: "挥手", dialogue: "你好", sound: "鸟鸣", qcVerdict: "通过", status: "done" },
-    };
-    const bad = { id: 2, title: "镜2", hasImage: false, durationSec: 0, data: {} };
-    expect(finalChecklist([good]).ready).toBe(true);
-    const list = finalChecklist([good, bad]);
-    expect(list.ready).toBe(false);
-    expect(list.items.find((i) => i.key === "image")?.firstBadShotId).toBe(2);
-    expect(list.verdict).toContain("点条目定位");
-    expect(finalChecklist([]).items).toEqual([]);
   });
 });

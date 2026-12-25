@@ -66,7 +66,6 @@ describe("弹窗固定顶栏 v1.6.28", () => {
       "client/src/components/panels/ImageEditor.tsx",
       "client/src/components/panels/GenerateDialogs.tsx",
       "client/src/components/panels/ImageRefineDialog.tsx",
-      "client/src/components/panels/TextToFilmDialog.tsx",
       "client/src/components/panels/UiGenerate.tsx",
     ];
     for (const file of modalFiles) {
@@ -81,13 +80,11 @@ describe("弹窗固定顶栏 v1.6.28", () => {
   test("role=dialog 只剩全屏面与统一组件本身", () => {
     const allowed = new Set([
       "client/src/components/ui/Dialog.tsx",
-      // Full-screen editor / prototype / previews: flex-col
+      // Full-screen prototype / previews: flex-col
       // with their own pinned top bars, not modal sheets.
       "client/src/components/panels/UiDesign.tsx",
       "client/src/components/panels/UiGenerate.tsx",
-      "client/src/components/panels/TimelinePreview.tsx",
       "client/src/components/panels/HistoryPanel.tsx",
-      "client/src/components/chrome/EditorWorkspace.tsx",
     ]);
     const offenders = walk("client/src/components").filter(
       (f) => f.endsWith(".tsx") && read(f).includes('role="dialog"') && !allowed.has(f),

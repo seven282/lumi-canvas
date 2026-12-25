@@ -28,10 +28,6 @@ import {
   snapToStep,
 } from "../client/src/lib/ui-glyphs";
 import {
-  analyzeShotRhythm,
-  exportPreflight,
-} from "../client/src/lib/video-rhythm";
-import {
   GEN_PRESETS_CAP,
   INSPECTOR_DEFAULT_W,
 } from "../client/src/lib/constants";
@@ -147,34 +143,6 @@ describe("icon library + spacing ruler", () => {
     expect(off.onScale).toBe(false);
     expect(snapToStep(17, 8)).toBe(16);
     expect(snapToStep(21, 8)).toBe(24);
-  });
-});
-
-describe("shot rhythm + export preflight", () => {
-  test("rhythm stats and verdicts", () => {
-    const even = analyzeShotRhythm([3, 3, 3, 3]);
-    expect(even.avgSec).toBe(3);
-    expect(even.variation).toBe(0);
-    expect(even.verdict).toContain("均匀");
-    const jumpy = analyzeShotRhythm([1, 1, 12, 1]);
-    expect(jumpy.longestIndex).toBe(2);
-    expect(jumpy.verdict).toContain("跳跃");
-    expect(analyzeShotRhythm([]).shotCount).toBe(0);
-    expect(analyzeShotRhythm([0, -1]).verdict).toContain("还没有");
-  });
-
-  test("preflight flags real gaps, skips hidden", () => {
-    const report = exportPreflight([
-      { id: 1, kind: "shot", title: "镜1", data: { duration: "3" }, imageBlobKey: null },
-      { id: 2, kind: "character", title: "小鹿", data: {}, imageBlobKey: "k" },
-      { id: 3, kind: "prompt", title: "词", data: { prompt: " " } },
-      { id: 4, kind: "shot", title: "藏", data: { hidden: "1" } },
-      { id: 5, kind: "shot", title: "镜2", data: { firstFrameId: "9" } },
-    ]);
-    expect(report.ok).toBe(false);
-    expect(report.issues.map((i) => i.nodeId)).toEqual([1, 3, 5]);
-    expect(report.summary).toContain("3 处待补");
-    expect(exportPreflight([]).ok).toBe(true);
   });
 });
 

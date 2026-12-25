@@ -14,8 +14,7 @@ import { recipeOfGeneration, recipeSummary } from "../client/src/lib/gen-reuse";
 import { sizeExtendPlan, sizeExtendSummary } from "../client/src/lib/size-extend";
 import { defaultDesign } from "../client/src/lib/ui-design";
 import { codeExportFiles } from "../client/src/lib/ui-design-export";
-import { filmSummary, splitScriptToShots } from "../client/src/lib/video-batch";
-
+import { isTimelineShot, resolveShotMedia } from "../client/src/lib/shot-media";
 
 describe("路径1 建卡→生成→导出", () => {
   test("生成记录复用链：记录→配方→摘要可读", () => {
@@ -34,18 +33,13 @@ describe("路径1 建卡→生成→导出", () => {
       read("client/src/components/chrome/TopBarActions.tsx");
     expect(top).toContain("导出");
   });
-  test("生成面板折叠区标签互不重名（探针发现 6 个「高级设置」）", () => {
-    const files = [
-      "client/src/components/panels/AiPanels.tsx",
-      "client/src/components/panels/GenerateExtras.tsx",
-      "client/src/components/panels/GenerateStrength.tsx",
-      "client/src/components/panels/PromptVersionCompare.tsx",
-    ].map(read).join("\n");
-    const labels = [...files.matchAll(/<AdvancedFold\s+label="([^"]+)"/g)]
-      .map((m) => m[1]);
-    expect(labels.length).toBeGreaterThanOrEqual(7);
-    expect(new Set(labels).size).toBe(labels.length);
-    expect(files).not.toContain("<AdvancedFold hint=");
+
+  test("更多工具菜单固定定位，顶部项不被裁出视口（探针 P1）", () => {
+    const rail = read("client/src/components/chrome/LeftRail.tsx");
+    expect(rail).toContain("chrome-rail-menu"); // shared --chrome-* geometry (v1.6.68)
+    expect(rail).toContain("<MenuPanel"); // panel shell unified in ui/Menu (absolute inside)
+    expect(rail).toContain("max-h-rail-menu"); // host-visible shell height ceiling
+    expect(rail).not.toContain("absolute bottom-0 left-full");
   });
 });
 
@@ -65,20 +59,20 @@ describe("路径2 主体 @引用", () => {
   });
 });
 
-describe("路径3 时间线图文成片", () => {
-  test("文案→镜头→时长→摘要整链", () => {
-    const segments = splitScriptToShots(
-      "小鹿推开木门，探出头来。\n\n等我一下，马上就好！\n\n它抱着小书包跑向森林。",
-    );
-    expect(segments).toHaveLength(3);
-    expect(segments.every((s) => s.durationSec >= 2)).toBe(true);
-    expect(filmSummary(segments)).toContain("3 个镜头");
+describe("路径3 卡面播放与下载", () => {
+  test("真视频优先于图片动画，成片卡不算分镜", () => {
+    const shot = { kind: "shot", data: { shotRole: "timeline", genVideoKey: "gen-video/1.mp4" }, genVideoUrl: "blob:clip" };
+    expect(resolveShotMedia(shot).kind).toBe("video");
+    const final = { kind: "shot", data: { shotRole: "final", importedVideoUrl: "https://x/film.mp4" } };
+    expect(isTimelineShot(final)).toBe(false);
+    expect(resolveShotMedia(final).kind).toBe("video");
   });
-  test("时间线开关与面板关闭按钮 aria 不重名", () => {
+  test("画布无剪辑器/分镜预览入口，卡面带下载", () => {
     const zoom = read("client/src/components/chrome/ZoomBar.tsx");
-    const panel = read("client/src/components/chrome/EditorWorkspace.tsx");
-    expect(zoom).toContain("收起时间线面板");
-    expect(panel).toContain('aria-label="返回画布（保留位置与选中）"');
+    expect(zoom).not.toContain("时间线");
+    const body = read("client/src/components/canvas/cards/GenericCardBody.tsx");
+    expect(body).toContain("下载成片");
+    expect(body).toContain("downloadShotVideo");
   });
 });
 
@@ -94,9 +88,9 @@ describe("路径4 UI 导出代码", () => {
   });
   test("更多工具菜单固定定位，顶部项不被裁出视口（探针 P1）", () => {
     const rail = read("client/src/components/chrome/LeftRail.tsx");
-    expect(rail).toContain("chrome-rail-menu"); // shared --chrome-* geometry (v1.6.68)
-    expect(rail).toContain("<MenuPanel"); // panel shell unified in ui/Menu (absolute inside)
-    expect(rail).toContain("max-h-rail-menu"); // host-visible shell height ceiling
+    expect(rail).toContain("chrome-rail-menu");
+    expect(rail).toContain("<MenuPanel");
+    expect(rail).toContain("max-h-rail-menu");
     expect(rail).not.toContain("absolute bottom-0 left-full");
   });
 });

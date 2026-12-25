@@ -34,13 +34,6 @@ import {
   stateMatrix,
   stateMatrixSummary,
 } from "../client/src/lib/ui-state-matrix";
-import {
-  dialogueChars,
-  dialogueSeconds,
-  dialogueStats,
-} from "../client/src/lib/dialogue-stats";
-import { buildShotListHtml } from "../client/src/lib/shot-list-print";
-import { escapeHtml } from "../client/src/lib/primitives";
 import { makeElement } from "../client/src/lib/ui-design";
 import { parseDesign } from "../client/src/lib/ui-design-io";
 import {
@@ -258,63 +251,6 @@ describe("UI：组件状态矩阵与导出预检", () => {
     ];
     expect(exportPreflight(clean)).toEqual([]);
     expect(preflightVerdict([])).toContain("全部通过");
-  });
-});
-
-describe("视频：镜头清单打印版与台词字数统计", () => {
-  test("字数不含空白，朗读时长按 4.5 字/秒", () => {
-    expect(dialogueChars("你好 世界\n呀")).toBe(5);
-    expect(dialogueSeconds("一二三四五六七八九")).toBe(2);
-    expect(dialogueChars("")).toBe(0);
-  });
-  test("统计汇总：总字数、超时镜、最长镜", () => {
-    const shots: { title: string; data: Record<string, string> }[] = [
-      { title: "开场", data: { dialogue: "早上好呀", duration: "3" } },
-      { title: "长台词", data: { dialogue: "这是一句很长很长的台词需要说很久很久", duration: "2" } },
-      { title: "无台词", data: { duration: "4" } },
-    ];
-    const stats = dialogueStats(shots, (s) => Number(s.data.duration) || 0);
-    expect(stats.totalChars).toBe(4 + 18);
-    expect(stats.shotsWithDialogue).toBe(2);
-    expect(stats.overCount).toBe(1);
-    expect(stats.longestIndex).toBe(1);
-    expect(stats.summary).toContain("超过镜头时长");
-    expect(dialogueStats([], () => 0).summary).toContain("还没有镜头");
-    expect(
-      dialogueStats([{ title: "a", data: {} }], () => 3).summary,
-    ).toContain("还没有台词");
-  });
-  test("打印版 HTML 转义用户文字、带打印样式与字数", () => {
-    const html = buildShotListHtml(
-      "小鹿<lumi>",
-      [
-        {
-          seq: "S01",
-          title: "挥手<script>",
-          scene: "森林",
-          action: "打招呼",
-          camera: "中景",
-          dialogue: "你好呀",
-          sound: "鸟鸣",
-          duration: "3s",
-          status: "已完成",
-          thumbDataUrl: "data:image/png;base64,AAA",
-        },
-        {
-          seq: "S02", title: "", scene: "", action: "", camera: "",
-          dialogue: "", sound: "", duration: "", status: "",
-        },
-      ],
-      "2026/12/19",
-    );
-    expect(html).toContain("@media print");
-    expect(html).toContain("小鹿&lt;lumi&gt;");
-    expect(html).not.toContain("<script>");
-    expect(html).toContain("3 字");
-    expect(html).toContain("无图");
-    expect(html).toContain("已完成");
-    expect(escapeHtml(`a&b<c>"d'`)).toBe("a&amp;b&lt;c&gt;&quot;d&#39;");
-    expect(buildShotListHtml("空项目", [], "今天")).toContain("还没有镜头");
   });
 });
 

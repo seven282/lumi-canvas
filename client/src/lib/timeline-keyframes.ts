@@ -2,26 +2,12 @@ import { applySubOffset, subOffsetOf } from "./subtitle-timing";
 import { splitDialogueCues } from "./subtitle-align";
 import { estimateSpeechSeconds } from "./video-audio";
 
-export const KEYFRAME_STOPS = [0, 25, 50, 75, 100] as const;
-
 export function parseKeyframes(raw: string | undefined): number[] {
   if (!raw) return [];
   const values = raw .split(/[,\s]+/) .map((s) => Number(s))
     .filter((n) => Number.isFinite(n) && n >= 0 && n <= 100)
     .map((n) => Math.round(n));
   return [...new Set(values)].sort((a, b) => a - b);
-}
-
-export function serializeKeyframes(frames: number[]): string {
-  return [...new Set(frames.map((n) => Math.round(n)))] .filter((n) => n >= 0 && n <= 100) .sort((a, b) => a - b)
-    .join(",");
-}
-
-/** Toggle one stop; returns the next serialized value. */
-export function toggleKeyframe(raw: string | undefined, stop: number): string {
-  const frames = parseKeyframes(raw);
-  const next = frames.includes(stop) ? frames.filter((f) => f !== stop) : [...frames, stop];
-  return serializeKeyframes(next);
 }
 
 /** Absolute time of a keyframe inside its shot, for the edit list. */
@@ -193,21 +179,6 @@ export function keyframeEasingLabel(raw: string | undefined): string {
   return KEYFRAME_EASINGS.find((e) => e.key === key)?.label ?? "缓入缓出";
 }
 
-/** Eased progress for a linear t in [0,1] — the curve the preview and the edit list both describe. */
-export function easedProgress(t: number, easing: KeyframeEasing): number {
-  const x = Math.min(1, Math.max(0, t));
-  switch (easing) {
-    case "linear":
-      return x;
-    case "ease-in":
-      return x * x;
-    case "ease-out":
-      return 1 - (1 - x) * (1 - x);
-    case "ease-in-out":
-      return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
-  }
-}
-
 /** Batch subtitle size; ASS honours it over the preset. */
 export const SUBTITLE_SIZES = [
   { key: "small", label: "小字", fontSize: 40 },
@@ -222,31 +193,6 @@ export function subtitleFontSize(
 ): number {
   const size = SUBTITLE_SIZES.find((s) => s.key === raw);
   return size ? size.fontSize : fallback;
-}
-
-/** Transition presets stored as data.transition text; dissolve is the default join (v1.6.62 去翻页感：叠化/圆形
- *  扩散优先，线性擦除降为可选，硬切须明选）。 */
-export const TRANSITION_PRESETS = ([["cut", "硬切·动作匹配"], ["cross", "交叉溶解"], ["dissolve", "叠化"], ["circle", "圆形扩散"], ["fade", "淡入淡出"], ["match", "匹配剪辑"], ["push-in", "推镜转场"], ["pull-out", "拉镜转场"], ["flash", "闪白"], ["black", "黑场"], ["linear", "线性擦除（可选）"]] as const).map(([key, label]) => ({ key, label }));
-
-/** Which preset a stored transition string matches (exact label), or null for a hand-written transition. */
-export function transitionPresetOf(
-  raw: string | undefined,
-): (typeof TRANSITION_PRESETS)[number] | null {
-  const value = (raw ?? "").trim() || "硬切·动作匹配";
-  return TRANSITION_PRESETS.find((p) => p.label === value) ?? null;
-}
-
-/** Resample peaks to fixed bars (max-pooling, clamp 8..100). */
-export function resamplePeaks(peaks: number[], bars: number): number[] {
-  if (bars <= 0) return [];
-  const clean = peaks.filter((p) => Number.isFinite(p));
-  if (clean.length === 0) return Array.from({ length: bars }, () => 8);
-  return Array.from({ length: bars }, (_, i) => {
-    const start = Math.floor((i * clean.length) / bars);
-    const end = Math.max(start + 1, Math.floor(((i + 1) * clean.length) / bars));
-    const peak = Math.max(...clean.slice(start, end));
-    return Math.min(100, Math.max(8, Math.round(peak)));
-  });
 }
 
 /** Translation coverage for export notices. */

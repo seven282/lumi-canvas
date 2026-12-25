@@ -23,8 +23,6 @@ import {
 import { isOwnerViewer } from "../viewer-guard";
 import { byokPrivileged, byokResolveFn } from "../byok-resolve";
 import { isVideoProvider } from "../video-byok";
-import { callByokSpeech, callByokTranscribe, SPEECH_MSG }
-  from "../ai-speech";
 import type { Ctx } from "@hatch/space-sdk";
 
 const MODEL_GONE = "这个模型配置不存在了，刷新后再试。";
@@ -348,48 +346,4 @@ export const aiModelActions = {
     },
   }),
 
-  editorSpeech: defineAction({
-    privileged: byokPrivileged,
-    description:
-      "Editor speech: ASR/TTS via the owner's own model endpoint; errors without a key, never faked.",
-    request: z.object({
-      kind: z.enum(["asr", "tts"]),
-      modelId: idSchema,
-      text: z.string().max(2000).default(""),
-      audioBase64: z.string().max(28_000_000).default(""),
-      audioMime: z.string().max(80).default(""),
-    }),
-    response: z.object({
-      text: z.string(), audioUrl: z.string(),
-    }),
-    async handler(ctx, args) {
-      assertOwner(ctx);
-      await enforceRateLimit(ctx, "ai", "editorSpeech", null);
-      const rows = await ctx.db<typeof schema>().select()
-        .from(schema.aiModels)
-        .where(eq(schema.aiModels.id, args.modelId));
-      const row = rows[0];
-      if (!row) throw new Error(MODEL_GONE);
-      const config = { baseUrl: row.baseUrl, model: row.model,
-        apiKey: row.apiKey };
-      if (args.kind === "tts") {
-        if (!args.text.trim())
-          throw new Error(SPEECH_MSG.noText);
-        const bytes = await callByokSpeech(config, args.text,
-          byokResolveFn(ctx));
-        const key = `tts-${Date.now()}-${args.modelId}.mp3`;
-        await ctx.blobs.put(key, bytes,
-          { contentType: "audio/mpeg" });
-        return { text: "",
-          audioUrl: await ctx.blobs.getUrl(key) };
-      }
-      if (!args.audioBase64)
-        throw new Error(SPEECH_MSG.noAudio);
-      const bytes = Uint8Array.from(
-        atob(args.audioBase64), (c) => c.charCodeAt(0));
-      const text = await callByokTranscribe(config, bytes,
-        args.audioMime, byokResolveFn(ctx));
-      return { text, audioUrl: "" };
-    },
-  }),
 };
