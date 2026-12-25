@@ -63,7 +63,7 @@ describe("keyboard: native keys belong to the focused control", () => {
     expect(hook).toContain("shouldYieldNativeKey(e.key, keyInfo, overlayOpen)");
     expect(hook).toContain('e.code === "Space" && !typing && !yieldNative');
     expect(hook).toContain('e.key === "Tab" && !typing && !yieldNative');
-    expect(hook).toContain('e.key === "Enter" && !typing && !yieldNative');
+    expect(hook).toContain('e.key === "Enter" && !e.repeat && !typing && !yieldNative');
     expect(hook).toContain('e.key.startsWith("Arrow") && !yieldNative');
     expect(hook).toContain("!keyInfo.inDialog && !keyInfo.inMenu");
   });

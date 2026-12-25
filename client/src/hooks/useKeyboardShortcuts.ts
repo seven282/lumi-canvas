@@ -8,7 +8,7 @@ import { useEffect, type RefObject } from "react";
 import type { CanvasNode, NodeMap, Point } from "../lib/types";
 import { isMinimapToggleKey, shortcutActionOf } from "../lib/shortcuts";
 import { type FlipAxis, flipKeyAxis } from "../lib/card-flip";
-import { nextFocusZone, shouldYieldNativeKey, type FocusZone, type KeyTargetInfo } from "../lib/keyboard-yield";
+import { isComposingKey, nextFocusZone, shouldYieldNativeKey, type FocusZone, type KeyTargetInfo } from "../lib/keyboard-yield";
 import { readShortcuts } from "../lib/prefs";
 
 export function useKeyboardShortcuts(props: {
@@ -103,6 +103,9 @@ export function useKeyboardShortcuts(props: {
   // ---- Keyboard shortcuts (Figma-style) ---
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // IME composition owns the key (incl. Ctrl+K / Escape /
+      // Enter): no canvas shortcut, no preventDefault.
+      if (isComposingKey(e)) return;
       const target = e.target as HTMLElement | null;
       const typing =
         target != null &&
@@ -133,8 +136,11 @@ export function useKeyboardShortcuts(props: {
       const yieldNative = shouldYieldNativeKey(e.key, keyInfo, overlayOpen);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        closeMenus();
-        setShowSearch((v) => !v);
+        // Toggle: a held key must not flicker the palette.
+        if (!e.repeat) {
+          closeMenus();
+          setShowSearch((v) => !v);
+        }
         return;
       }
       if (e.code === "Space" && !typing && !yieldNative) {
@@ -146,6 +152,8 @@ export function useKeyboardShortcuts(props: {
         return;
       }
       if (e.key === "Escape") {
+        // Held Escape closes one layer, not every layer in turn.
+        if (e.repeat) return;
         // An in-flight drag/connect cancels first: Escape must not
         // close a panel while the gesture still commits on release.
         // Typing/dialog focus keeps its own Escape meaning.
@@ -180,7 +188,7 @@ export function useKeyboardShortcuts(props: {
       }
       if (e.key === "?" && !typing && !keyInfo.inDialog && !keyInfo.inMenu) {
         e.preventDefault();
-        setShowShortcuts((v) => !v);
+        if (!e.repeat) setShowShortcuts((v) => !v);
         return;
       }
       // from the canvas cycles cards. Once focus is on a chrome button, Tab walks it natively (yield rule).
@@ -223,7 +231,7 @@ export function useKeyboardShortcuts(props: {
         }
         return;
       }
-      if (e.key === "Enter" && !typing && !yieldNative && !readOnly && selectedId != null && previewId == null) {
+      if (e.key === "Enter" && !e.repeat && !typing && !yieldNative && !readOnly && selectedId != null && previewId == null) {
         e.preventDefault();
         setOpenPanel({ kind: "inspector", nodeId: selectedId });
         return;
@@ -237,7 +245,7 @@ export function useKeyboardShortcuts(props: {
       }
       if (isMinimapToggleKey(e)) {
         e.preventDefault();
-        toggleMinimap();
+        if (!e.repeat) toggleMinimap();
         return;
       }
       const mod = e.metaKey || e.ctrlKey;
@@ -290,24 +298,24 @@ export function useKeyboardShortcuts(props: {
       } else if (mod && (key === "y" || (key === "z" && e.shiftKey))) {
         e.preventDefault();
         redo();
-      } else if (mod && key === "c") {
+      } else if (mod && key === "c" && !e.repeat) {
         const textSel = window.getSelection()?.toString() ?? "";
         if (!textSel && copySelectionToClipboard()) {
           e.preventDefault();
           showNotice(`已复制 ${selectedIds.length} 张卡，Ctrl+V 粘贴`);
         }
-      } else if (mod && key === "v") {
+      } else if (mod && key === "v" && !e.repeat) {
         if (clipboardRef.current) {
           e.preventDefault();
           pasteClipboard();
         }
-      } else if (mod && key === "d") {
+      } else if (mod && key === "d" && !e.repeat) {
         e.preventDefault();
         duplicateSelection();
-      } else if (mod && key === "a") {
+      } else if (mod && key === "a" && !e.repeat) {
         e.preventDefault();
         selectAllWhole();
-      } else if ((e.key === "Delete" || e.key === "Backspace") && !keyInfo.inDialog && !keyInfo.inMenu) {
+      } else if ((e.key === "Delete" || e.key === "Backspace") && !e.repeat && !keyInfo.inDialog && !keyInfo.inMenu) {
         if (selectedEdgeId != null) {
           e.preventDefault();
           deleteEdge.mutate(selectedEdgeId);
@@ -315,11 +323,11 @@ export function useKeyboardShortcuts(props: {
           e.preventDefault();
           deleteSelection();
         }
-      } else if (toolAction === "select" && !readOnly) {
+      } else if (toolAction === "select" && !e.repeat && !readOnly) {
         setHandTool(false);
         setTextToolArmed(false);
         setConnectFromId(null);
-      } else if (toolAction === "hand" && !readOnly) {
+      } else if (toolAction === "hand" && !e.repeat && !readOnly) {
         const next = !handTool;
         setHandTool(next);
         if (next) {
@@ -327,10 +335,10 @@ export function useKeyboardShortcuts(props: {
           setConnectFromId(null);
           showNotice("抓手模式：按住任意位置拖动画布");
         }
-      } else if (toolAction === "text" && !readOnly) {
+      } else if (toolAction === "text" && !e.repeat && !readOnly) {
         setHandTool(false);
         setTextToolArmed(true);
-      } else if (toolAction === "frame" && selectedNodes.length > 0) {
+      } else if (toolAction === "frame" && !e.repeat && selectedNodes.length > 0) {
         createFrameAround(selectedNodes);
       } else if (toolAction === "zoomIn") {
         zoomStep(1.25);
@@ -380,7 +388,8 @@ export function useKeyboardShortcuts(props: {
       const target = e.target as HTMLElement | null;
       if (
         target &&
-        (target.tagName === "INPUT" || target.tagName === "TEXTAREA")
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" || target.isContentEditable)
       ) {
         return;
       }

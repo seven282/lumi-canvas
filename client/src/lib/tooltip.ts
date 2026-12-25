@@ -1,5 +1,6 @@
 // Unified tooltips: 450ms hover delay, instant on focus,
 import { browserStorage } from "./compat";
+import { isComposingKey } from "./keyboard-yield";
 
 export const TOOLTIP_DELAY_MS = 450;
 export const TOOLTIP_LONG_PRESS_MS = 500;
@@ -276,7 +277,7 @@ export function installTooltips(): void {
   document.addEventListener("scroll", hideTip, true);
   window.addEventListener("resize", hideTip);
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || isComposingKey(event)) return;
     hideTip();
     tipsSuppressed = true;
     document.documentElement.dataset.tipsSuppressed = "1";

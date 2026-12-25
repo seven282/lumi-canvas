@@ -4,6 +4,7 @@ import { ICON_SIZE } from "../../lib/tokens";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { IconButton } from "./Button";
 import { isTopmostDialog } from "../../lib/polish";
+import { isComposingKey } from "../../lib/keyboard-yield";
 
 // Keyboard contract: Esc closes the topmost dialog only, Tab trapped, focus in on open / back on close.
 const dialogStack: number[] = [];
@@ -40,7 +41,8 @@ export function useDialogKeyboard(
     }
     const onKey = (e: KeyboardEvent) => {
       if (!isTopmostDialog(dialogStack, id)) return;
-      if (e.key === "Escape" && propsRef.current.closeOnEscape !== false) {
+      if (isComposingKey(e)) return;
+      if (e.key === "Escape" && !e.repeat && propsRef.current.closeOnEscape !== false) {
         e.preventDefault();
         e.stopPropagation();
         propsRef.current.onClose();

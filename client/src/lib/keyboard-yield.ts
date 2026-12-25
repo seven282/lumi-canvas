@@ -13,6 +13,18 @@
  * pressing the button. Pure decision logic; the hook gathers
  * the target facts from the DOM. */
 
+/* ---- IME composition (v1.7.11) ---
+ * While an IME composition is active the key belongs to the
+ * candidate window, never to a canvas/dialog shortcut: Enter
+ * confirms the candidate, Escape cancels the composition,
+ * arrows page candidates. Older Android WebViews report
+ * keyCode 229 without isComposing, so both signals count. */
+export function isComposingKey(
+  e: { isComposing?: boolean; keyCode?: number } | null | undefined,
+): boolean {
+  return e?.isComposing === true || e?.keyCode === 229;
+}
+
 export interface KeyTargetInfo {
   tagName?: string;
   role?: string | null;

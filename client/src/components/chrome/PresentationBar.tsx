@@ -4,6 +4,7 @@ import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { presentationLabel, presentationProgress } from "../../lib/presentation";
+import { isComposingKey } from "../../lib/keyboard-yield";
 import { IconButton } from "../ui/Button";
 import { ProgressBar } from "../ui/Feedback";
 
@@ -17,7 +18,8 @@ export const PresentationBar = memo(function PresentationBar(props: {
   const { onStep, onExit } = props;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onExit();
+      if (isComposingKey(e)) return;
+      if (e.key === "Escape" && !e.repeat) onExit();
       else if (e.key === "ArrowRight" || e.key === " ") {
         e.preventDefault();
         onStep(1);

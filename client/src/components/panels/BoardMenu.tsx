@@ -12,6 +12,7 @@ import { nextBoardAfterArchive, partitionBoards, toggleArchivedBoard } from "../
 import { readArchivedBoards, writeArchivedBoards } from "../../lib/prefs";
 import { PROJECT_TEMPLATES, type ProjectTemplateKey } from "../../lib/project-templates";
 import type { ShowNotice, VoidFn, IdFn } from "../../lib/app-shared";
+import { isComposingKey } from "../../lib/keyboard-yield";
 
 /** Project popup, Jimeng-style: just the project list + 新建画布. Rename is inline (pencil beside the name, or
  *  double-click it); creating expands in place (blank / one-sentence AI / project templates). Card templates live
@@ -144,7 +145,7 @@ export function BoardMenu(props: {
                   }}
                 >
                   <Input variant="compact" autoFocus aria-label={`给项目 ${b.name} 改名`} {...FIELDS.renameBoard.name} value={draft} error={renameError || undefined} errorClassName="w-full" onChange={(e) => { setDraft(e.target.value); setRenameError(""); }} onFocus={(e) => e.target.select()} onKeyDown={(e) => {
-                      if (e.key === "Escape") {
+                      if (e.key === "Escape" && !isComposingKey(e.nativeEvent)) {
                         e.stopPropagation();
                         setEditingId(null);
                       }

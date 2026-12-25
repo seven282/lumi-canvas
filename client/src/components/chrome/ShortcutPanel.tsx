@@ -6,6 +6,7 @@ import { Button, Pressable } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { DEFAULT_SHORTCUTS, SHORTCUT_ACTIONS, isDefaultShortcuts, rebindShortcut, type ShortcutAction, type ShortcutBindings } from "../../lib/shortcuts";
 import { readShortcuts, writeShortcuts } from "../../lib/prefs";
+import { isComposingKey } from "../../lib/keyboard-yield";
 import type { ShowNotice } from "../../lib/app-shared";
 
 const FIXED_ROWS: [string, string][] = [
@@ -36,7 +37,10 @@ export function ShortcutPanel(props: {
   useEffect(() => {
     if (!listening) return;
     const onKey = (e: KeyboardEvent) => {
+      // A composition key (229/Process) is not a bindable key.
+      if (isComposingKey(e)) return;
       e.preventDefault();
+      if (e.repeat) { e.stopPropagation(); return; }
       e.stopPropagation();
       if (e.key === "Escape") {
         setListening(null);

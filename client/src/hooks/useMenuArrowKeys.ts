@@ -1,6 +1,7 @@
 // Global menu keyboard behaviour: one listener/observer for
 import { useEffect } from "react";
 import { firstMenuItemIndex, isMenuNavKey, nextMenuIndex, shouldAutoFocusMenu } from "../lib/menu-nav";
+import { isComposingKey } from "../lib/keyboard-yield";
 
 const ITEM_SELECTOR =
   '[role="menuitem"]:not([disabled]), button:not([disabled])';
@@ -22,6 +23,7 @@ export function useMenuArrowKeys(): void {
           e.key.startsWith("Arrow")) {
         lastInputWasKeyboard = true;
       }
+      if (isComposingKey(e)) return;
       if (!isMenuNavKey(e.key) || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       const menu = target?.closest?.('[role="menu"]');

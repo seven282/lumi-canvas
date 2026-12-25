@@ -7,6 +7,7 @@ import { LinkifiedText } from "../../ui/LinkifiedText";
 import { Textarea } from "../../ui/Input";
 import { Pressable } from "../../ui/Button";
 import { parseTaskLine, taskStats, toggleTaskLine } from "../../../lib/task-list";
+import { isComposingKey } from "../../../lib/keyboard-yield";
 import { isLayerLocked } from "../../../lib/node-utils";
 import { Check } from "lucide-react";
 import { CONTENT_PAPER } from "../../../lib/tokens";
@@ -36,6 +37,8 @@ export function TextCardBody(input: {
                 }
                 props.onCommitText(textDraft);
               }} onKeyDown={(e) => {
+                // Composing Escape cancels the IME, not the edit.
+                if (isComposingKey(e.nativeEvent)) { e.stopPropagation(); return; }
                 if (e.key === "Escape") {
                   e.preventDefault();
                   e.stopPropagation();

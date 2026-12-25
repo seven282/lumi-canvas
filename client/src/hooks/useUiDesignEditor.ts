@@ -8,6 +8,7 @@ import { applyFindingFix } from "../lib/ui-critique-fix";
 import { darkPreviewDesign } from "../lib/ui-font";
 import { gridPresetOf } from "../lib/ui-grid";
 import type { ShowNotice } from "../lib/app-shared";
+import { isComposingKey } from "../lib/keyboard-yield";
 export interface UiDesignEditorProps {
   nodeId: number;
   title: string;
@@ -123,7 +124,8 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (isComposingKey(e)) return;
+      if (target && (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable)) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault(); if (e.shiftKey) redo(); else undo(); return;
       }
@@ -131,11 +133,11 @@ export function useUiDesignEditor(props: UiDesignEditorProps) {
       const el = designRef.current.elements.find((x) => x.id === selectedId);
       if (!el || el.locked) return;
       const step = e.shiftKey ? 10 : 1;
-      if (e.key === "Delete" || e.key === "Backspace") {
+      if ((e.key === "Delete" || e.key === "Backspace") && !e.repeat) {
         e.preventDefault();
         commit({ ...designRef.current, elements: designRef.current.elements.filter((x) => x.id !== selectedId) });
         setSelectedId(null);
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "d") {
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "d" && !e.repeat) {
         e.preventDefault();
         const copy = makeElement({ ...el, id: undefined, x: el.x + 16, y: el.y + 16, name: `${el.name} 副本` });
         commit({ ...designRef.current, elements: [...designRef.current.elements, copy] });

@@ -4,6 +4,41 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.7.11] - 2026-12-25
+
+### 键盘快捷键防护：IME 组字 + 长按重复
+
+- 审计结论：tooltip 可见性偏好已存在（lib/tooltip.ts
+  持久化开关，aria-label 保留），命令面板/任务列表/
+  只读 gating 亦已有；真实缺口在全局键盘处理——
+  useKeyboardShortcuts 无任何 IME 组字防护，长按
+  key repeat 仅空格/翻转有防护。
+- IME 组字中（isComposing 或旧 Android WebView 的
+  keyCode 229，统一 isComposingKey）按键归候选窗：
+  全局快捷键（含 Ctrl+K/Esc/Enter/Delete）不再触发
+  也不 preventDefault；对话框 Esc、快捷键改绑捕获、
+  菜单方向键、演示模式、UI 设计编辑器、tooltip Esc、
+  文字卡/项目改名的 Esc 同步守卫，组字 Esc 只取消
+  组字，不关面板/不丢弃编辑。
+- 长按重复：不可重复动作只触发一次——Ctrl+K、
+  ?、Alt+M 等开关不再闪烁，Esc 一次只关一层，
+  Ctrl+C/V/D/A、Delete、工具键（选择/抓手/文字/
+  框选）、Enter、UI 设计器删除/复制不再连发；
+  可重复动作保持：方向键移动、Tab 选卡、撤销/重做、
+  缩放/适应、Shift+2。
+- 输入作用域补齐：粘贴文件不再劫持 SELECT/
+  contentEditable 的粘贴；UI 设计编辑器补
+  contentEditable 作用域。输入框内原有隔离与
+  Ctrl+K 明确例外保持不变。
+- 新增真实行为测试（组字/229、长按一次、可重复
+  保持、输入框隔离）5 项，全量 2941 测试通过，
+  总行覆盖 95.30%（不缩分母）；client/src 源码
+  2,978,353 → 2,980,534 字节，预算 2,985,000 未抬，
+  包预算未抬，无文件超 600 行。
+- 清理脚手架回灌的 recharts/zod 与被剥离的
+  package.json version/license，bun.lock 恢复
+  远端干净版。
+
 ## [1.7.10] - 2026-12-24
 
 ### 去冗余减体积，创造预算余量
