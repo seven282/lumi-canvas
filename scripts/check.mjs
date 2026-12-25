@@ -1,7 +1,7 @@
 // One-command production gate (v1.1.0): version consistency,
 // lint, typecheck, format, dependency hygiene, API-docs
-// freshness, bundle budget and the full test suite with
-// coverage floor. This is what the pre-commit hook and CI run.
+// freshness, bundle budget and the full test suite with coverage
+// floor. This is what the pre-commit hook and CI run.
 // Typecheck is full client+server: real SDK types locally,
 // in-repo React/SDK type shims in CI (SDK is file:-only there)
 // — see scripts/check-typecheck.mjs. On failure in CI the
@@ -26,8 +26,10 @@ for (const [label, args] of steps) {
   process.stdout.write(run.stdout ?? ""); process.stderr.write(run.stderr ?? "");
   if (run.status !== 0) {
     console.error(`\n检查未通过：${label}`);
+    const key = `${run.stdout ?? ""}\n${run.stderr ?? ""}`.split("\n").filter((l) => /\(fail\)|未通过|低于|error/i.test(l)).slice(-30);
     const sum = process.env.GITHUB_STEP_SUMMARY;
-    if (sum) appendFileSync(sum, `\n- 门禁失败步：${label}\n\n\`\`\`\n${`${run.stdout ?? ""}\n${run.stderr ?? ""}`.split("\n").filter((l) => /\(fail\)|未通过|低于|error/i.test(l)).slice(-30).join("\n")}\n\`\`\`\n`);
+    if (sum) appendFileSync(sum, `\n- 门禁失败步：${label}\n\n\`\`\`\n${key.join("\n")}\n\`\`\`\n`);
+    if (process.env.GITHUB_ACTIONS) console.log(`::error title=门禁失败 ${label}::${key.join("%0A").slice(0, 900)}`);
     process.exit(run.status ?? 1);
   }
 }
