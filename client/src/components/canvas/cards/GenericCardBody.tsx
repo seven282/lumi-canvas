@@ -6,9 +6,11 @@ import { shotSeqLabel, isLocked, isPinned } from "../../../lib/node-utils";
 import { videoModelOf } from "../../../lib/video";
 import { resolveShotMedia, shotRoleOf, SHOT_ROLE_LABEL } from "../../../lib/shot-media";
 import { Badge, FavoriteStar, Spinner } from "../../ui/Feedback";
+import { IconButton } from "../../ui/Button";
 import { LinkifiedText } from "../../ui/LinkifiedText";
 import { SafeImage } from "../SafeImage";
-import { Lock, Pin, Play, ImagePlus, PenLine } from "lucide-react";
+import { Lock, Pin, Play, ImagePlus, PenLine, Download } from "lucide-react";
+import { downloadShotVideo } from "../../../lib/video-download";
 import { useRef, type RefObject, type ReactNode } from "react";
 import type { NodeCardProps } from "./NodeCardProps";
 import type { FieldDef, CanvasNode, StringMap } from "../../../lib/types";
@@ -117,6 +119,17 @@ export function GenericCardBody(input: {
             <span className="pointer-events-none absolute left-2 top-2 z-raised rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
               {shotMedia.label === "真视频" ? "真视频" : `${shotMedia.label} · 真视频`}
             </span>
+            <IconButton
+              type="button"
+              variant="toolbar" size={32}
+              aria-label={node.data.finalFilm === "1" || node.data.shotRole === "final" ? "下载成片" : "下载这一镜的视频"}
+              data-tooltip-text={node.data.finalFilm === "1" || node.data.shotRole === "final" ? "下载成片" : "下载视频"}
+              className="absolute right-2 top-2 z-raised justify-center bg-surface shadow"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => void downloadShotVideo(node, shotMedia.url!, props.onNotice)}
+            >
+              <Download size={ICON_SIZE.sm} />
+            </IconButton>
           </div>
         )}
         {(hasImage || props.coverUrl) && !shotMedia?.hasVideo &&

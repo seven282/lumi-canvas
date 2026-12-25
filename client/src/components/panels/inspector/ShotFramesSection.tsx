@@ -113,7 +113,7 @@ export function ShotFramesSection(input: {
                 </div>
               )}
               <p className="mt-3 text-xs font-medium text-dim">
-                音频（点选连到这一镜，导出分镜与时间线预览会带上）
+                音频（点选连到这一镜，导出分镜会带上）
               </p>
               {props.allNodes.filter((n) => n.kind === "audio").length === 0 ? (
                 <EmptyState inline title="还没有音频卡，先上传。" />

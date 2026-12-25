@@ -90,7 +90,7 @@ export const HelpDialog = memo(function HelpDialog(props: {
                   variant="pill"
                   className="w-full pl-9"
                   value={query}
-                  placeholder="搜索帮助，如：抠图、时间线、快捷键…"
+                  placeholder="搜索帮助，如：抠图、图生视频、快捷键…"
                   onChange={(e) => {
                     setQuery(e.target.value);
                     if (!e.target.value.trim()) resetToFirstGroup();

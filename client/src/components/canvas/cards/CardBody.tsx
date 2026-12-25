@@ -11,10 +11,8 @@ import { TextCardBody } from "./TextCardBody";
 import { LottieCardBody } from "./LottieCardBody";
 import { AudioCardBody } from "./AudioCardBody";
 import { ShapeCardBody } from "./ShapeCardBody";
-import { EditorCardBody } from "./EditorCardBody";
 import { ScriptCardBody } from "./ScriptCardBody";
 import { isScriptNode } from "../../../lib/script";
-import { isEditorNode } from "../../../lib/studio";
 import type { FieldDef, CanvasNode, StringMap } from "../../../lib/types";
 import type { Setter, LayerVisFn } from "../../../lib/app-shared";
 
@@ -64,11 +62,7 @@ export function CardBody(input: CardBodyProps) {
   } = input;
   return (
     <>
-        {isEditorNode(node) ? (
-          <EditorCardBody node={node} shots={props.studioShots} nodes={props.studioNodes} readOnly={props.readOnly}
-            onSelectShot={props.onSelectShot}
-            onAction={(a, shot, range) => props.onStudioAction(a, node, shot, range)} />
-        ) : isScriptNode(node) ? (
+        {isScriptNode(node) ? (
           <ScriptCardBody node={node} shots={props.studioShots}
             onStudioAction={(a, n) => props.onStudioAction(a, n)} />
         ) : isShape ? (

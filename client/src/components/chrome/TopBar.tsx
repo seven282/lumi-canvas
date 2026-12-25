@@ -20,7 +20,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
     closePanels, exportPresence, invalidateWorkspace, isOnline, mutating,
     nodes, onOpenHistory, openError, setBoardId, setConnectFromId,
     setSelectedEdgeId, setSelectedId, setShowAssets, setShowBoards,
-    setShowLayers, setShowStory, setShowTimeline, showAssets, showBoards,
+    setShowLayers, setShowStory, showAssets, showBoards,
     showHistory, showNotice, syncConflict, syncQuery, topMorePresence,
     usingCache,
   } = props;
@@ -76,7 +76,6 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
           onClick={() => {
             closeMenus();
             setShowLayers(false);
-            setShowTimeline(false);
             setShowAssets((v) => !v);
           }}
           active={showAssets}
@@ -159,6 +158,8 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
               exportShotPack={props.exportShotPack}
               exportStoryboard={props.exportStoryboard}
               exportSubtitles={props.exportSubtitles}
+              exportSubtitlesAss={props.exportSubtitlesAss}
+              exportStoryboardBatch={props.exportStoryboardBatch}
               exportUiCode={props.exportUiCode}
               exportWorkflow={props.exportWorkflow}
               exportZip={props.exportZip}

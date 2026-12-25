@@ -71,6 +71,8 @@ export type TopBarExportMenuProps = Pick<
   | "exportShotPack"
   | "exportStoryboard"
   | "exportSubtitles"
+  | "exportSubtitlesAss"
+  | "exportStoryboardBatch"
   | "exportUiCode"
   | "exportWorkflow"
   | "exportZip"

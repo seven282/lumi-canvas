@@ -78,7 +78,6 @@ export function waveformPeaks(node: CanvasNode): number[] {
   return Array.from({ length: 40 }, (_, i) => 18 + ((i * 37) % 55));
 }
 
-
 export const SLOT_DEFS = [
   { key: "slotFront", label: "正面", hint: "正脸定稿" },
   { key: "slotSide", label: "侧面", hint: "侧脸轮廓" },
@@ -354,11 +353,6 @@ export function shotImageNode(shot: CanvasNode, nodes: CanvasNode[], edges: Canv
   if (frame && hasCardImage(frame)) return frame;
   const linked = linkedOfKind(nodes, edges, shot.id, ["subject", "character", "image"]);
   return linked.find((n) => hasCardImage(n)) ?? null;
-}
-
-export function shotThumbUrl(shot: CanvasNode, nodes: CanvasNode[], edges: CanvasEdge[]): string | null {
-  const n = shotImageNode(shot, nodes, edges);
-  return n ? (n.thumbUrl ?? n.imageUrl) : null;
 }
 
 /** Timeline: video/subtitle/audio tracks; preview plays shot by shot. */

@@ -4,10 +4,10 @@
 
 为视频生成组织角色资产、并做 App/Web UI 设计的无限画布工作台：
 人物、镜头、提示词、主体、UI 画板、Lottie 等卡片自由排布连线，
-AI 生成、时间线预览、资产包与代码/工作流导出，一处完成。
+AI 生成、卡面播放、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.7.13-blue)
+![版本](https://img.shields.io/badge/version-1.7.14-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -91,41 +91,26 @@ AI 生成、时间线预览、资产包与代码/工作流导出，一处完成�
 
 ### 视频
 
-- 镜头时间线：排序、时长分布、镜头依赖、转场、配音稿与
-  字幕时间轴、成片检查清单；镜头角色（分镜/参考/封面/成片）
-  分开计数，参考与成片不进时间线
-- 导出预检：合并导出先逐镜列明真视频/缺失，只认真视频，
-  缺片段标缺失并拦导出，不用图片顶替；时间线与预览
-  直接播逐镜真视频，字幕无背景条（描边/阴影）
-- 多关键帧镜头：首尾帧/三关键帧/五关键帧预设，每帧可写
-  描述，生成提示词与剪辑清单自动带上
-- 独立剪辑窗五区（媒体池/节目监视器/检查器/全宽时间线）：
-  项目画幅跟随首个真视频片段真实尺寸并存编辑器卡，竖屏完整
-  居中不裁切（完整/填满/模糊背景、安全区）；标尺、播放头、
-  三轨与切点标记共用一套线性几何，播放以视频时间为准；
-  媒体池只收分镜/音频/文本（图片留在画布资产区，不进
-  剪辑、不回填成片段或成片卡），矩形片段左右裁剪、
-  Roll/Ripple、分割、波纹删除、吸附联动，转场在切点
-  编辑；质检/配乐/字幕/流畅/导出收进工具大弹窗，不再
-  内嵌第二套时间线；OTIO/FCPXML/SRT 在「导出」里。
-  v1.7.8 图标化工具栏（悬停/长按看名称）、可调布局与
-  预设、整数 tick 精确时间与命令层（AI 同命令可撤销）、
-  转场片段拖动、动画预设试看、中文分词逐词高亮，
-  自动字幕/配音走自己的模型 Key
-- 流畅工具：属性关键帧（位置/缩放/旋转/透明度/蒙版）、
-  贝塞尔缓动曲线编辑、速度关键帧曲线变速、吸附切点、
-  画中画轨与蒙版转场预设、补帧/运动模糊开关、导出帧率
-  与掉帧质检一键修复，合并导出按同一套数学渲染
+- 分镜卡：镜号排序、景别/机位/动作/台词/时长等字段，
+  镜头角色（分镜/参考/封面/成片）分开计数，参考与成片
+  不计入分镜导出；图片不回填成视频
+- 卡面播放与下载：分镜卡、成片卡在卡面直接播放单条真
+  视频，右上角下载这一条；画布不做剪辑与合并，成片在
+  画布外逐镜生成合并，精剪走外部剪辑工具
+- 图生视频：镜头卡顶栏逐镜生成（自己的视频模型 Key），
+  首尾帧与主体定妆图随镜提交，状态存镜头卡
+- 多关键帧镜头：每帧可写描述，生成提示词与剪辑清单
+  自动带上；转场/关键帧/字幕等已存字段保留并随导出带出
+- 导出交接：剪辑清单、EDL、FCPXML、OTIO、FCP7 XML、
+  SRT/ASS 字幕、视频包与分镜批量 ZIP 都在「导出」里，
+  字幕无背景条（描边/阴影）
 - 代码审查执行：回填/下载安全、快照限流、字段防伪、
   搜索服务端化（详见 CHANGELOG 1.6.61）
-- 图文成片：文案（粘贴或取画布文本卡）拆成镜头卡，台词与
-  时长按朗读速度对齐，接在时间线末尾
 - AI 助手底部抽屉（半屏/全屏/收起拖拽吸附、记住高度、
   键盘只压缩不移位）；Web 端底边与底部栏同一水平线、
   限宽避让左下小地图与底栏，助手打开时左下簇保持可见；
   移动端底栏只留撤销/重做/缩放/适应/AI/更多
-- 智能字幕对齐：长台词导出 SRT/ASS 自动拆条按朗读节奏
-  对齐，台词说不完的镜头一键按台词定时长
+- 字幕拆条：长台词导出 SRT/ASS 自动拆成可读短条
 - 图片动画：12 种预设，导出 GIF/WebP/MP4；Lottie 播放与导出
 - 镜头清单核对、音频响度检查、视频资产包导出
 
@@ -159,7 +144,6 @@ client/src/
   components/chrome/   应用框架（顶栏/左栏/缩放栏/右键菜单/画布层/视图）
   components/canvas/   画布专属组件（cards/ 按 kind 拆卡片）
   components/panels/   面板组件（属性/生成/UI 设计…，inspector/ 按字段组）
-  components/editor/   剪辑窗五区（媒体池/监视器/检查器/时间线/工具弹窗）
   hooks/               状态与逻辑 hooks（拖拽/快捷键/生成队列/导出…）
   lib/                 纯逻辑、设计令牌、类型（可单测，无 DOM 依赖为主）
   styles/              CSS 分层：tokens/base/motion/components/chrome
@@ -168,7 +152,7 @@ server/src/
                        nodes-clone/nodes-edges/media/generation/
                        generation-place/library/ai/ai-ui/bookmarks/
                        subject-assets/subject-aux/ops/ops-trash/
-                       ai-models/import-cards/video-gen/video-final/i18n，共 85 个 action），viewer 角色
+                       ai-models/import-cards/video-gen/video-final/i18n，共 84 个 action），viewer 角色
                        写守卫在此包裹
   schema.ts            Drizzle 数据模型（见下）
   shared*.ts / core.ts 校验、限流、日志脱敏与服务端纯逻辑
@@ -205,7 +189,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 - **文件上限**：全仓源文件 ≤600 行，目录护栏同步收紧
   到 600，棘轮只降不升。
 - **类型安全**：TypeScript strict + noUncheckedIndexedAccess
-  等全开；85 个 action 全部有 Zod 请求/响应 schema，
+  等全开；84 个 action 全部有 Zod 请求/响应 schema，
   客户端经 `client/src/api.ts` 类型化调用。
 - **安全**：上传魔数校验、坐标/blob key 边界校验、导出转义
   与 CSV 公式注入中和、外链打开策略（只允许 http/https/
@@ -235,7 +219,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 | --- | --- |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | 生产工程化总览（规范/类型/覆盖率/预算/安全/可观测） |
 | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | 组件工程化规范（目录、组件库、令牌、护栏、拆分记录） |
-| [`docs/API.md`](docs/API.md) | API 文档（自动生成，85 个 action，勿手改） |
+| [`docs/API.md`](docs/API.md) | API 文档（自动生成，84 个 action，勿手改） |
 | [`docs/I18N.md`](docs/I18N.md) | 中英文双语实现与词表维护 |
 | [`docs/MIGRATIONS.md`](docs/MIGRATIONS.md) | 数据库迁移模型（外键/CHECK/乐观锁） |
 | [`docs/E2E.md`](docs/E2E.md) | 端到端路径与行为测试说明 |

@@ -139,11 +139,11 @@ defaultData: { shotRole: "timeline" },
 fields: [
 { key: "shotRole", label: "镜头角色", placeholder: "", type: "select",
   options: [
-    { value: "timeline", label: "分镜（进时间线）" },
-    { value: "reference", label: "参考（不进时间线）" },
-    { value: "cover", label: "封面（不进时间线）" },
+    { value: "timeline", label: "分镜" },
+    { value: "reference", label: "参考（不计入导出）" },
+    { value: "cover", label: "封面（不计入导出）" },
   ],
-  hint: "参考/封面不计入时长、生成与导出；图片不进剪辑、不回填。" },
+  hint: "参考/封面不计入时长、生成与导出；图片不回填成视频。" },
 F("seq", "镜号（分镜顺序）", "如：1；整理菜单可一键按位置编号", { type: "number", min: 1, step: 1 }),
 {
 key: "shotSize",

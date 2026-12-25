@@ -209,8 +209,8 @@ export function VideoGenDialog(props: {
     setRunning(false);
     props.showNotice(
       total === 0
-        ? "每一镜都已有成片，合并导出成片会直接用它们。"
-        : `图生视频完成 ${done}/${total} 镜；失败的只重出该镜，成片已回时间线，合并导出优先用真视频。`,
+        ? "每一镜都已有真视频，卡面可直接播放下载。"
+        : `图生视频完成 ${done}/${total} 镜；失败的只重出该镜，真视频已回镜头卡面。`,
     );
   };
 

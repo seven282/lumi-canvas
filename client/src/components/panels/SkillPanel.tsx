@@ -6,7 +6,7 @@
 // icon tiles (no copied store artwork or copy).
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { Box, Clapperboard, Film, Plus, Scissors, Search, Shapes, Star, Store, User } from "lucide-react";
+import { Box, Clapperboard, Film, Plus, Search, Shapes, Star, Store, User } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { ASSISTANT_MODES, FEATURE_REGISTRY, SKILLS, SKILL_CATEGORIES, filterSkills, parseCustomSkills, validateCustomSkill, CUSTOM_SKILL_NAME_MAX, CUSTOM_SKILL_PROMPT_MAX, type AssistantMode, type Skill } from "../../lib/studio-skills";
 import { readChatTemplateFavorites, safeGet, toggleChatTemplateFavoriteStored, writeJson } from "../../lib/prefs";
@@ -18,7 +18,7 @@ import { ScrollRow } from "../ui/ScrollRow";
 const CUSTOM_KEY = "canvas-custom-skills";
 const CAT_ICON: Record<string, typeof Shapes> = {
   "短剧剧本": Clapperboard, "画布创作": Shapes, "分镜编辑": Film,
-  "3D导演": Box, "智能剪辑": Scissors,
+  "3D导演": Box,
 };
 const CAT_COLOR = ["text-cat-orange", "text-cat-violet", "text-cat-teal", "text-cat-indigo", "text-cat-rose", "text-cat-green"];
 const coverColor = (s: Skill) => CAT_COLOR[(SKILL_CATEGORIES.findIndex((c) => c === s.cat) + CAT_COLOR.length) % CAT_COLOR.length] ?? "text-cat-orange";

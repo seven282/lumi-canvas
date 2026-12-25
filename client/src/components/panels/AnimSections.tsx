@@ -324,7 +324,7 @@ export function ImageAnimSection(props: {
 
       {shotDur > 0 && s.preset !== "none" && (
         <p className="mt-2.5 text-xs leading-relaxed text-dim">
-          这一镜 {shotDur} 秒，动画单次 {cycleSec(s).toFixed(1)} 秒，时间线预览里和字幕、音频同轨对齐播放。
+          这一镜 {shotDur} 秒，动画单次 {cycleSec(s).toFixed(1)} 秒。
         </p>
       )}
 
@@ -376,7 +376,7 @@ export function ImageAnimSection(props: {
         {s.loop === "once"
           ? "单次模式：GIF / WebP / MP4 / Lottie 都只播一遍。"
           : "GIF / WebP / Lottie 无限循环，MP4 录两遍（本机不支持 MP4 时自动存 WebM）。"}
-        选中卡片时画布上也会动，时间线预览自动带上这张图的动画。
+        选中卡片时画布上也会动。
       </p>
     </div>
   );

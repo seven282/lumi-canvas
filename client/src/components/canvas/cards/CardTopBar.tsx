@@ -5,7 +5,7 @@ import { clamp } from "../../../lib/primitives";
 import { DarkBarButton, DarkBarDivider } from "../../ui/Button";
 import { ScrollRow } from "../../ui/ScrollRow";
 import { Spinner } from "../../ui/Feedback";
-import { RotateCcw, RotateCw, Upload, Download, LayoutDashboard, Play, Sparkles, Rotate3d, Film, ScissorsLineDashed, Scaling, SquarePen, Copy } from "lucide-react";
+import { RotateCcw, RotateCw, Upload, Download, LayoutDashboard, Play, Sparkles, Rotate3d, Film, Clapperboard, ScissorsLineDashed, Scaling, SquarePen, Copy } from "lucide-react";
 import { CardTopBarTail } from "./CardTopBarTail";
 import { CardTopBarTextGroup } from "./CardTopBarTextGroup";
 import type { CardTopBarProps } from "./CardTopBarProps";
@@ -192,6 +192,17 @@ export function CardTopBar(input: CardTopBarProps) {
                   onClick={props.onOpenFrames}
                 >
                   <Film size={ICON_SIZE.md} />
+                </DarkBarButton>
+              )}
+              {node.kind === "shot" && (
+                <DarkBarButton
+                  type="button"
+                  aria-label="图生视频：用自己的视频模型逐镜生成"
+                  data-tooltip-text="图生视频"
+                  iconOnly
+                  onClick={() => props.onStudioAction("video-gen", node)}
+                >
+                  <Clapperboard size={ICON_SIZE.md} />
                 </DarkBarButton>
               )}
               {hasImage && !node.imageUrl && (

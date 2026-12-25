@@ -31,7 +31,7 @@ export function AudioMixSection(props: {
                 </p>
               )}
               <p className="ui-hint-mt">
-                把音频连到镜头，时间线与字幕自动带上{data.startAt ? `（开始偏移 ${data.startAt} 秒）` : ""}。音量等在更多设定里改。
+                把音频连到镜头，导出与字幕自动带上{data.startAt ? `（开始偏移 ${data.startAt} 秒）` : ""}。音量等在更多设定里改。
               </p>
             </InspectorSection>
           );

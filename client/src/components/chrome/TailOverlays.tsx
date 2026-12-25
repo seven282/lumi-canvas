@@ -50,8 +50,7 @@ export const TailOverlays = memo(function TailOverlays(props: {
   setShowMinimap: SetBoolState;
   setShowSearch: SetBoolState;
   setShowShortcuts: SetBoolState;
-  setShowTimeline: SetBoolState;
-  setShowUiGenerate: SetBoolState;
+    setShowUiGenerate: SetBoolState;
   setTextToolArmed: SetBoolState;
   setTheme: Setter<"dark" | "light">;
   showGuide: boolean;
@@ -77,7 +76,7 @@ export const TailOverlays = memo(function TailOverlays(props: {
     readOnly, recentCards, selected, setBoardId, setConnectFromId, setDataPanel,
     setGuideStep, setHandTool, setPrototypeStartId, setSelectedEdgeId, setSelectedId, setShowAssets,
     setShowGuide, setShowHelp, setShowHistory, setShowLayers, setShowMinimap, setShowSearch,
-    setShowShortcuts, setShowTimeline, setShowUiGenerate, setTextToolArmed, setTheme, showGuide,
+    setShowShortcuts, setShowUiGenerate, setTextToolArmed, setTheme, showGuide,
     showMinimap, showNotice, showSearch, showShortcuts, smoothMode, theme, gridDensity, setGridDensity, canvasBg, setCanvasBg,
     tidyLayout, toggleSmoothMode,
   } = props;
@@ -155,8 +154,8 @@ export const TailOverlays = memo(function TailOverlays(props: {
               { mutating: true, label: "新建镜头卡", keywords: "shot jingtou 视频 新建", run: () => addNode("shot") },
               { mutating: true, label: "新建文字卡", keywords: "text wenzi 新建", run: () => addNode("text") },
               { mutating: true, label: "导入 Lottie 动画", keywords: "lottie donghua json bodymovin 动画 导入", run: () => pickLottieFor(null) },
-              { label: "打开图层面板", keywords: "layers tuceng", run: () => { setShowAssets(false); setShowTimeline(false); setShowLayers(true); } },
-              { label: "打开资产管理", keywords: "assets zichan", run: () => { setShowLayers(false); setShowTimeline(false); setShowAssets(true); } },
+              { label: "打开图层面板", keywords: "layers tuceng", run: () => { setShowAssets(false); setShowLayers(true); } },
+              { label: "打开资产管理", keywords: "assets zichan", run: () => { setShowLayers(false); setShowAssets(true); } },
               { label: showMinimap ? "关闭小地图" : "打开小地图", keywords: "minimap xiaoditu", run: () => setShowMinimap((v) => !v) },
               { label: theme === "dark" ? "切换浅色主题" : "切换深色主题", keywords: "theme zhuti dark light", run: () => setTheme((t) => (t === "dark" ? "light" : "dark")) },
               { label: "适应全部卡片", keywords: "fit quanbu 缩放", run: () => fitAll() },
@@ -166,7 +165,6 @@ export const TailOverlays = memo(function TailOverlays(props: {
               { label: handTool ? "切换到选择工具" : "切换到抓手工具（拖动画布）", keywords: "hand grab pan zhuashou tuodong pingyi 抓手 平移", run: () => { const next = !handTool; setHandTool(next); if (next) { setConnectFromId(null); setTextToolArmed(false); } } },
               { mutating: true, label: "批量导入资产（多选图片/音频/Lottie）", keywords: "batch import piliang daoru 批量 导入 上传", run: () => batchInputRef.current?.click() },
               { mutating: true, label: "导入整个文件夹", keywords: "folder import wenjianjia 文件夹 导入", run: () => folderInputRef.current?.click() },
-              { label: "打开时间线", keywords: "timeline shijianxian 时间线 镜头", run: () => { setShowAssets(false); setShowLayers(false); setShowTimeline(true); } },
               { label: "版本历史", keywords: "history versions banben 版本 历史 快照", run: () => setShowHistory(true) },
               { label: "回收站", keywords: "trash huishouzhan 回收站 删除 恢复", run: () => setDataPanel("trash") },
               { label: "运行状态与流畅模式", keywords: "ops perf liuchang 运行 状态 性能 流畅", run: () => setDataPanel("ops") },

@@ -277,9 +277,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   }
                   onNotice={showNotice}
                   studioShots={node.data.cardType ? derived.shots : EMPTY_NODES}
-                  studioNodes={node.data.cardType ? nodes : EMPTY_NODES}
                   onStudioAction={props.onStudioAction}
-                  onSelectShot={(id) => setSelectedId(id)}
                   onPointerDown={(e) => onNodePointerDown(e, node)}
                   onResizePointerDown={(e) => onResizePointerDown(e, node)}
                   onResizeBy={(dw, dh) => props.onResizeBy(node, dw, dh)}

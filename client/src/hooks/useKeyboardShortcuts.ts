@@ -59,8 +59,7 @@ export function useKeyboardShortcuts(props: {
   setShowSearch: SetBoolState;
   setShowShortcuts: SetBoolState;
   setShowTemplates: SetBoolState;
-  setShowTimeline: SetBoolState;
-  setSpaceDown: SetBoolState;
+    setSpaceDown: SetBoolState;
   setTextToolArmed: SetBoolState;
   showAiChat: boolean;
   showAssets: boolean;
@@ -79,8 +78,7 @@ export function useKeyboardShortcuts(props: {
   showShapeMenu: boolean;
   showShortcuts: boolean;
   showTemplates: boolean;
-  showTimeline: boolean;
-  showTopMore: boolean;
+    showTopMore: boolean;
   spaceDownRef: RefObject<boolean>;
   textToolArmed: boolean;
   undo: VoidFn;
@@ -94,10 +92,10 @@ export function useKeyboardShortcuts(props: {
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
     setPreviewId, setSelectedEdgeId, setSelectedId, setSelection, setShowAiChat, setShowAssets,
     setShowHelp, setShowHistory, setShowLayers, setShowSearch, setShowShortcuts, setShowTemplates,
-    setShowTimeline, setSpaceDown, setTextToolArmed, showAiChat, showAssets, showBatchAlign,
+    setSpaceDown, setTextToolArmed, showAiChat, showAssets, showBatchAlign,
     showBatchMore, showBoards, showBookmarks, showExportMenu, showGuide, showHelp,
     showHistory, showLayers, showMoreTools, showNotice, showSearch, showShapeMenu,
-    showShortcuts, showTemplates, showTimeline, showTopMore, spaceDownRef, textToolArmed,
+    showShortcuts, showTemplates, showTopMore, spaceDownRef, textToolArmed,
     undo, zoomStep,
   } = props;
   // ---- Keyboard shortcuts (Figma-style) ---
@@ -129,7 +127,7 @@ export function useKeyboardShortcuts(props: {
       const overlayOpen =
         contextMenu != null || openPanel != null || previewId != null ||
         showSearch || showHistory || showAiChat || showShortcuts ||
-        showHelp || showTemplates || showTimeline || showLayers ||
+        showHelp || showTemplates || showLayers ||
         showAssets || showBookmarks || showShapeMenu || showBoards ||
         showExportMenu || showTopMore || showMoreTools ||
         showBatchMore || showBatchAlign;
@@ -174,7 +172,6 @@ export function useKeyboardShortcuts(props: {
         )
           closeMenus();
         else if (showTemplates) setShowTemplates(false);
-        else if (showTimeline) setShowTimeline(false);
         else if (showLayers) setShowLayers(false);
         else if (showAssets) setShowAssets(false);
         else if (showHelp) setShowHelp(false);
@@ -418,7 +415,7 @@ export function useKeyboardShortcuts(props: {
   }, [
     previewId, contextMenu, showHistory, showSearch, showGuide, finishGuide,
     showBookmarks, showShapeMenu, showBoards, showExportMenu, showTopMore,
-    showMoreTools, showBatchMore, showBatchAlign, showTimeline, showLayers,
+    showMoreTools, showBatchMore, showBatchAlign, showLayers,
     showAssets, showHelp, showTemplates, closeMenus, showAiChat, showShortcuts, selectedId, nodes, revealSpot,
     textToolArmed, readOnly, handTool, setHandTool,
     openPanel,

@@ -39,6 +39,8 @@ export interface TopBarProps extends BoardChromeProps {
   exportShotPack: AsyncVoidFn;
   exportStoryboard: AsyncVoidFn;
   exportSubtitles: AsyncVoidFn;
+  exportSubtitlesAss: AsyncVoidFn;
+  exportStoryboardBatch: AsyncVoidFn;
   exportUiCode: (kind: "html" | "react" | "tokens" | "design" | "package") => Promise<void>;
   exportWorkflow: (scope?: ExportScope | undefined) => Promise<void>;
   exportZip: ExportZipFn;
@@ -80,8 +82,7 @@ export interface TopBarProps extends BoardChromeProps {
   onOpenShortcuts: VoidFn;
   setShowStory: SetBoolState;
   setShowTidyMenu: SetBoolState;
-  setShowTimeline: SetBoolState;
-  setShowTopMore: SetBoolState;
+    setShowTopMore: SetBoolState;
   onToggleTheme: VoidFn;
   showAssets: boolean;
   showBoards: boolean;

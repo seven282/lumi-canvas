@@ -128,7 +128,7 @@ const VIDEO_ERRORS: Record<string, string> = {
   "redirect-unsafe": "视频下载被重定向到内网地址，已拒绝。",
   "too-large": "生成视频超过 96MB，已停止下载。",
   "not-video": "下载到的不是 MP4/WebM 视频，已丢弃。",
-  "no-chat-test": "视频模型没有聊天测试接口，保存后在时间线「图生视频」里逐镜生成验证。",
+  "no-chat-test": "视频模型没有聊天测试接口，保存后在镜头卡「图生视频」里逐镜生成验证。",
   "corrupt-data": "这张卡的存量数据已损坏，为避免清掉字段已暂停视频写回。",
   "submit-unknown": "上次提交结果未知，厂商可能已创建任务。为避免重复付费已暂停；再次点击将作为一次新的明确提交。",
   "duplicate-shot": "画布上有同名镜头卡，无法确定回填哪张，先改名再重试。",

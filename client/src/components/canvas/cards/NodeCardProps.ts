@@ -1,5 +1,4 @@
 // instead of NodeCard, breaking the type SCC.
-import type { IdFn } from "../../../lib/app-shared";
 import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from "react";
 import type { CanvasNode } from "../../../lib/types";
 import type { ShapeStyle } from "../../../lib/card-layers";
@@ -82,7 +81,5 @@ export interface NodeCardProps {
   /** Toast for blocked unsafe links in card text. */
   onNotice: (text: string) => void;
   studioShots: CanvasNode[];
-  studioNodes: CanvasNode[];
   onStudioAction: StudioActionFn;
-  onSelectShot: IdFn;
 }

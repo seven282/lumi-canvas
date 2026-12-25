@@ -11,7 +11,6 @@ import { gridSpacing, type GridDensity } from "../../lib/shortcuts";
 import { canvasBgOf } from "../../lib/canvas-appearance";
 import type { UpdateNodeMutation, CanvasRef, SetBoolState, AsyncVoidFn } from "../../lib/app-shared";
 import type { CanvasNode } from "../../lib/types";
-import { isEditorNode } from "../../lib/studio";
 import { ZoomBar } from "./ZoomBar";
 import { TopBar } from "./TopBar";
 import { LeftRail } from "./LeftRail";
@@ -23,7 +22,7 @@ import { PresentationBar } from "./PresentationBar";
 import { AppOverlays } from "./AppOverlays";
 import { MultiSelectBar } from "./MultiSelectBar";
 import { CanvasWorld } from "./CanvasWorld";
-import { TimelineDock } from "./TimelineDock";
+import { CanvasDock } from "./CanvasDock";
 import { RightPanels } from "./RightPanels";
 import { DotGridLayer } from "./DotGridLayer";
 
@@ -209,7 +208,7 @@ export function CanvasStage(p: StageProps) {
 
 type OverlayProps = Omit<ComponentProps<typeof TopBar>, "onGridDensity" | "onCanvasBg" | "onStartPresentation"> &
   ComponentProps<typeof CanvasBanners> & ComponentProps<typeof LeftRail> &
-  ComponentProps<typeof ZoomBar> & Omit<ComponentProps<typeof TimelineDock>, "onUndo" | "onRedo" | "onOpenAi" | "editorNode" | "boardName"> &
+  ComponentProps<typeof ZoomBar> & ComponentProps<typeof CanvasDock> &
   ComponentProps<typeof RightPanels> & Omit<ComponentProps<typeof AppOverlays>, "lockedGuideCount"> & {
     presenting: boolean; presentIndex: number;
     presentOrder: { title: string }[];
@@ -222,7 +221,6 @@ type OverlayProps = Omit<ComponentProps<typeof TopBar>, "onGridDensity" | "onCan
     stepCardSearch: ComponentProps<typeof SearchNavCapsule>["stepCardSearch"];
     openPanel: ComponentProps<typeof AiChatCapsule>["openPanel"];
     showAiChat: boolean; setShowAiChat: SetBoolState;
-    onStudioAction: ComponentProps<typeof TimelineDock>["onStudioAction"];
     batchImageTool: BatchImageTool;
     setBoardView: Dispatch<SetStateAction<ComponentProps<typeof TopBar>["boardView"]>>;
     setBatchImageTool: Dispatch<SetStateAction<BatchImageTool>>;
@@ -247,7 +245,7 @@ export function OverlayLayer(p: OverlayProps) {
     setContextMenu, setDataPanel, gridDensity, canvasBg, setReadOnly, onOpenKanban,
     onOpenCalendar, onOpenGantt, setSelectedEdgeId, setSelectedId, setShowAssets, setShowBoards,
     setShowExportMenu, setShowExportMore, onOpenHelp, onOpenHistory, setShowLayers, setShowSearch,
-    onOpenShortcuts, setShowStory, setShowTidyMenu, setShowTimeline, setShowTopMore, onToggleTheme,
+    onOpenShortcuts, setShowStory, setShowTidyMenu, setShowTopMore, onToggleTheme,
     showAssets, showBoards, showExportMenu, showExportMore, showHistory, showNotice,
     showSearch, showTidyMenu, showTopMore, syncConflict, syncQuery, theme,
     tidyLayout, topMorePresence, uiFrameNodes, undo, usingCache, bannerNode,
@@ -256,10 +254,10 @@ export function OverlayLayer(p: OverlayProps) {
     pickAudioFor, pickImageFor, pickLottieFor, selected, selectedNodes, setHandTool,
     setShowMoreTools, setShowShapeMenu, setShowTemplates, setShowUiGenerate, showMoreTools, showShapeMenu,
     animateViewport, bookmarksPresence, fitAll, zoomToSelection, setShowBookmarks, showBookmarks,
-    showLayers, showMinimap, showTimeline, toggleMinimap, viewport, zoomStep,
+    showLayers, showMinimap, toggleMinimap, viewport, zoomStep,
     showZoomMenu, setShowZoomMenu, canvasRef, canvasSize, edges, batchUpdateNodes,
-    exportStoryboardBatch, exportSubtitlesAss, focusNode, updateNode, reorderShots, selectedId,
-    selectedIds, setTimelinePreview, timelinePreview, runGenerationQueue, logClient, videoFocus,
+    exportStoryboardBatch, exportSubtitlesAss, focusNode, updateNode, selectedId,
+    selectedIds, runGenerationQueue, logClient, videoFocus,
     generatingId, inspectorFocus, inspectorNode, inspectorWidth, selectedImageRefs, addCommentFor,
     aiPresence, generatePresence, inspectorPresence, renderAiChat, renderGeneratePanel, renderInspector,
     contextMenu, copyNodePack, deleteEdge, deleteSelection, duplicateSelection, exportTransparentZip,
@@ -280,7 +278,7 @@ export function OverlayLayer(p: OverlayProps) {
     opening, recentCards, setShowMinimap, setShowShortcuts, setTheme, showGuide,
     showShortcuts, setGridDensity, setCanvasBg, presenting, presentIndex, presentOrder,
     stepPresentation, setPresenting, startPresentation, assetsPresence, cardSearchNav, setCardSearchNav,
-    stepCardSearch, openPanel, showAiChat, setShowAiChat, onStudioAction, batchImageTool,
+    stepCardSearch, openPanel, showAiChat, setShowAiChat, batchImageTool,
     setBoardView, setBatchImageTool, backupReminderLabel, onOpenBackup, onDismissBackupReminder, cardReminderLabel,
     onDismissCardReminder, syncConflictNodeCount, syncConflictUpdatedAt, onSyncRefresh, onSyncDismiss, lockedGuides,   } = p;
   return (
@@ -291,13 +289,13 @@ export function OverlayLayer(p: OverlayProps) {
     activeBoard, activeBoardId, autoBackup, boards, boardsPresence, closeMenus, closePanels, codeTarget,
     detectDuplicates, duplicateBusy, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportFcpxml,
     exportOtio, exportXmeml, exportLottieCard, exportMarkdown, exportPresence, exportProjectJson, exportJsonCanvas, exportQcReport, exportSelectedImageHtml,
-    exportSelection, exportShotPack, exportStoryboard, exportSubtitles, exportUiCode, exportWorkflow, exportZip, canRedo,
+    exportSelection, exportShotPack, exportStoryboard, exportStoryboardBatch, exportSubtitles, exportSubtitlesAss, exportUiCode, exportWorkflow, exportZip, canRedo,
     canUndo, historyBusy, importInputRef, invalidateWorkspace, isOnline, mutating, nodes, numberShots,
     offlineQueue, openError, openPngExport, perfNow, boardView, lastDataTab, readOnly, readOnlyManual,
     redo, runBatchGenerate, selectedUiFrame, setBoardId, setConnectFromId, setContextMenu, setDataPanel, gridDensity,
     canvasBg, setReadOnly, onOpenKanban, onOpenCalendar, onOpenGantt, setSelectedEdgeId, setSelectedId, setShowAssets,
     setShowBoards, setShowExportMenu, setShowExportMore, onOpenHelp, onOpenHistory, setShowLayers, setShowSearch, onOpenShortcuts,
-    setShowStory, setShowTidyMenu, setShowTimeline, setShowTopMore, onToggleTheme, showAssets, showBoards, showExportMenu,
+    setShowStory, setShowTidyMenu, setShowTopMore, onToggleTheme, showAssets, showBoards, showExportMenu,
     showExportMore, showHistory, showNotice, showSearch, showTidyMenu, showTopMore, syncConflict, syncQuery,
     theme, tidyLayout, topMorePresence, uiFrameNodes, undo, usingCache,
   }}
@@ -330,24 +328,18 @@ export function OverlayLayer(p: OverlayProps) {
   <ZoomBar
     {...{
       activeBoardId, animateViewport, bookmarksPresence, closeMenus, closePanels, fitAll, zoomToSelection, canRedo,
-      canUndo, historyBusy, redo, setShowAssets, setShowBookmarks, setShowLayers, setShowTimeline, showBookmarks,
-      showLayers, showMinimap, showNotice, showTimeline, toggleMinimap, undo, viewport, zoomStep,
+      canUndo, historyBusy, redo, setShowAssets, setShowBookmarks, setShowLayers, showBookmarks,
+      showLayers, showMinimap, showNotice, toggleMinimap, undo, viewport, zoomStep,
       showZoomMenu, setShowZoomMenu, readOnly,
     }}
     aiOpen={showAiChat} onOpenAi={() => setShowAiChat(true)}
   />
-  <TimelineDock
+  <CanvasDock
     {...{
-      addNode, animateViewport, canvasRef, canvasSize, edges, batchUpdateNodes, exportEditList, exportStoryboardBatch,
-      showNotice, exportSubtitles, exportSubtitlesAss, focusNode, nodes, updateNode, readOnly, reorderShots,
-      selectedId, selectedIds, setShowTimeline, setTimelinePreview, showMinimap, toggleMinimap, zoomStep, showTimeline, timelinePreview, viewport,
-      runGenerationQueue, logClient, videoFocus, mutating, canUndo, canRedo, deleteNodes,
+      animateViewport, canvasRef, canvasSize, edges, showNotice, nodes,
+      selectedId, selectedIds, showMinimap, toggleMinimap, zoomStep, viewport, videoFocus,
     }}
-    onUndo={() => void undo()} onRedo={() => void redo()} setSelectedId={setSelectedId}
-    onOpenAi={() => setShowAiChat(true)} onStudioAction={onStudioAction}
     aiOpen={showAiChat}
-    editorNode={nodes.find(isEditorNode) ?? null}
-    boardName={activeBoard?.name ?? ""}
   />
   <RightPanels
     {...{
@@ -377,7 +369,7 @@ export function OverlayLayer(p: OverlayProps) {
     setGuideStep, setShowGuide, setShowHelp, setShowSearch, batchInputRef, boards, dismissNotice, exportMarkdown,
     finishGuide, zoomToSelection, folderInputRef, guideStep, handTool, insertFromLibrary, jumpToCard, notice,
     noticeLeaving, opening, pickLottieFor, recentCards, selected, setHandTool, setShowAssets, setShowLayers,
-    setShowMinimap, setShowShortcuts, setShowTimeline, setTextToolArmed, setTheme, showGuide, showMinimap, showSearch,
+    setShowMinimap, setShowShortcuts, setTextToolArmed, setTheme, showGuide, showMinimap, showSearch,
     showShortcuts, theme, gridDensity, setGridDensity, canvasBg, setCanvasBg,
       lockedGuideCount: lockedGuides.length, aiOpen: showAiChat,
     }}

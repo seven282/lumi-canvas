@@ -11,7 +11,7 @@ import { useExports } from "./hooks/useExports"; import { useReliability } from 
 import { useHistory } from "./hooks/useHistory"; import { useLayers } from "./hooks/useLayers";
 import { useBoardActions } from "./hooks/useBoardActions"; import { useGenerationQueue } from "./hooks/useGenerationQueue";
 import { useBatchGeneration } from "./hooks/useBatchGeneration"; import { useSelectionActions } from "./hooks/useSelectionActions";
-import { useTimelineActions } from "./hooks/useTimelineActions"; import { useAudioUpload } from "./hooks/useAudioUpload";
+import { useShotActions } from "./hooks/useShotActions"; import { useAudioUpload } from "./hooks/useAudioUpload";
 import { useLottieAndImport } from "./hooks/useLottieAndImport"; import { useLibraryActions } from "./hooks/useLibraryActions";
 import { useImageUpload } from "./hooks/useImageUpload"; import { useCanvasDerived } from "./hooks/useCanvasDerived";
 import { useRightPanelRenderers } from "./hooks/useRightPanelRenderers"; import { useAnimatedViewport } from "./hooks/useAnimatedViewport";
@@ -38,7 +38,7 @@ export function App() {
     freshNodeId, setFreshNodeId, freshEdgeId, setFreshEdgeId, draggingId, setDraggingId,
     layoutAnimating, setLayoutAnimating, staggerBoardId, setStaggerBoardId, showAssets, setShowAssets,
     assetsTab, setAssetsTab, cardSearchNav, setCardSearchNav, showLayers, setShowLayers,
-    activeLayerId, setActiveLayerId, showTimeline, setShowTimeline, timelinePreview, setTimelinePreview,
+    activeLayerId, setActiveLayerId,
     showMinimap, setShowMinimap, toggleMinimap, theme, setTheme, gridDensity, setGridDensity, canvasBg, setCanvasBg, edgeInsertId,
     setEdgeInsertId, showTopMore, setShowTopMore, showMoreTools, setShowMoreTools, showShapeMenu,
     setShowShapeMenu, showBatchMore, setShowBatchMore, showBatchAlign, setShowBatchAlign, batchBarRef,
@@ -170,18 +170,18 @@ export function App() {
     selectCardLayer,
   } = useLayers({
     batchUpdateNodes, flushInspector, nodeById, nodes, setActiveLayerId, setSelectedId,
-    setShowAssets, setShowLayers, setShowTimeline, showNotice, updateNode,
+    setShowAssets, setShowLayers, showNotice, updateNode,
   });
   const {
-    reorderShots, toggleShotLink, updateShapeStyle,
-  } = useTimelineActions({
-    activeBoardId, batchUpdateNodes, edges, invalidateBoard, patchBoard, nodes, showNotice,
+    toggleShotLink, updateShapeStyle,
+  } = useShotActions({
+    activeBoardId, edges, invalidateBoard, patchBoard, nodes, showNotice,
     updateNode,
   });
   const [videoFocus, setVideoFocus] = useState<VideoFocus | null>(null);
   const onStudioAction = useStudioActions({
-    nodes, readOnly, batchUpdateNodes, updateNode, invalidateBoard, patchBoard,
-    pickImageFor, setSelectedId, setShowTimeline, setVideoFocus, showNotice,
+    nodes, readOnly, invalidateBoard, patchBoard,
+    setSelectedId, setVideoFocus, showNotice,
   });
   const {
     pickAudioFor, onAudioChosen,
@@ -216,10 +216,10 @@ export function App() {
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
     setPreviewId, setSelectedEdgeId, setSelectedId, setSelection, setShowAiChat, setShowAssets,
     setShowHelp, setShowHistory, setShowLayers, setShowSearch, setShowShortcuts, setShowTemplates,
-    setShowTimeline, setSpaceDown, setTextToolArmed, showAiChat, showAssets, showBatchAlign,
+    setSpaceDown, setTextToolArmed, showAiChat, showAssets, showBatchAlign,
     showBatchMore, showBoards, showBookmarks, showExportMenu, showGuide, showHelp,
     showHistory, showLayers, showMoreTools, showNotice, showSearch, showShapeMenu,
-    showShortcuts, showTemplates, showTimeline, showTopMore, spaceDownRef, textToolArmed,
+    showShortcuts, showTemplates, showTopMore, spaceDownRef, textToolArmed,
     undo, zoomStep,
   });
   const {
@@ -297,7 +297,7 @@ export function App() {
           redo, runBatchGenerate, selectedUiFrame, setBoardId, setConnectFromId, setContextMenu, setDataPanel,
           gridDensity, canvasBg, setReadOnly, onOpenKanban, onOpenCalendar, onOpenGantt, setSelectedEdgeId,
           setSelectedId, setShowAssets, setShowBoards, setShowExportMenu, setShowExportMore, onOpenHelp, onOpenHistory,
-          setShowLayers, setShowSearch, onOpenShortcuts, setShowStory, setShowTidyMenu, setShowTimeline, setShowTopMore,
+          setShowLayers, setShowSearch, onOpenShortcuts, setShowStory, setShowTidyMenu, setShowTopMore,
           onToggleTheme, showAssets, showBoards, showExportMenu, showExportMore, showHistory, showNotice,
           showSearch, showTidyMenu, showTopMore, syncConflict, syncQuery, theme, tidyLayout,
           topMorePresence, uiFrameNodes, undo, usingCache, bannerNode, bannerPresence, replayQueue,
@@ -305,9 +305,9 @@ export function App() {
           folderInputRef, handTool, moreToolsPresence, pickAudioFor, pickImageFor, pickLottieFor, selected,
           selectedNodes, setHandTool, setShowMoreTools, setShowShapeMenu, setShowTemplates, setShowUiGenerate, showMoreTools,
           showShapeMenu, animateViewport, bookmarksPresence, fitAll, zoomToSelection, setShowBookmarks, showBookmarks,
-          showLayers, showMinimap, showTimeline, toggleMinimap, viewport, zoomStep, showZoomMenu,
+          showLayers, showMinimap, toggleMinimap, viewport, zoomStep, showZoomMenu,
           setShowZoomMenu, canvasRef, canvasSize, edges, batchUpdateNodes, exportStoryboardBatch, exportSubtitlesAss,
-          focusNode, updateNode, reorderShots, selectedId, selectedIds, setTimelinePreview, timelinePreview,
+          focusNode, updateNode, selectedId, selectedIds,
           runGenerationQueue, logClient, videoFocus, generatingId, inspectorFocus, inspectorNode, inspectorWidth,
           selectedImageRefs, addCommentFor, aiPresence, generatePresence, inspectorPresence, renderAiChat, renderGeneratePanel,
           renderInspector, contextMenu, copyNodePack, deleteEdge, deleteSelection, duplicateSelection, exportTransparentZip,
@@ -326,7 +326,7 @@ export function App() {
           opening, recentCards, setShowMinimap, setShowShortcuts, setTheme, showGuide, showShortcuts,
           setGridDensity, setCanvasBg, presenting, presentIndex, presentOrder, stepPresentation, setPresenting,
           startPresentation, assetsPresence, cardSearchNav, setCardSearchNav, stepCardSearch, openPanel, showAiChat,
-          setShowAiChat, onStudioAction, batchImageTool, setBoardView, setBatchImageTool, lockedGuides,
+          setShowAiChat, batchImageTool, setBoardView, setBatchImageTool, lockedGuides,
             backupReminderLabel: reminders.backupReminderLabel,
             onOpenBackup: () => setDataPanel("backup"),
             onDismissBackupReminder: reminders.dismissBackupReminder,

@@ -25,8 +25,8 @@ status: ctx.hasNext === false || trans? "ok": "warn",
 hint: ctx.hasNext === false
 ? "最后一镜，无需转场"
 : trans
-? `${trans}到下一镜，合并导出 0.45 秒转场`
-: "没定转场类型，合并导出按默认硬切·动作匹配；要叠化请明说",
+? `${trans}到下一镜，交接清单带转场说明`
+: "没定转场类型，默认硬切·动作匹配；要叠化请明说",
 },
 {
 key: "visual-anchor",

@@ -1,5 +1,6 @@
 import type { CanvasNode } from "./types";
-import { editorClips } from "./studio";
+import { resolveShotMedia } from "./shot-media";
+import { subtitleLine } from "./subtitle-qc";
 export const SCRIPT_NODE = {
   title: "剧本", w: 520, h: 560,
   data: { cardType: "script", scriptSetting: "", scriptOutline: "", scriptBody: "" },
@@ -31,10 +32,9 @@ export function scriptDoctor(body: string): DoctorRow[] {
   ];
 }
 export function publishCheck(shots: CanvasNode[]): DoctorRow[] {
-  const clips = editorClips(shots, shots);
-  const missing = clips.filter((c) => !c.media).length;
-  const noSub = clips.filter((c) => !c.subtitle).length;
-  const noAudio = clips.filter((c) => !c.audio).length;
+  const missing = shots.filter((s) => !resolveShotMedia(s).hasVideo).length;
+  const noSub = shots.filter((s) => !subtitleLine(s.data)).length;
+  const noAudio = shots.filter((s) => !(s.data.sound || s.data.dialogue)).length;
   return [
     { area: "真视频", ok: missing === 0, note: missing ? `${missing} 镜缺真视频` : "全部真视频" },
     { area: "字幕", ok: noSub === 0, note: noSub ? `${noSub} 镜无字幕` : "字幕齐全" },

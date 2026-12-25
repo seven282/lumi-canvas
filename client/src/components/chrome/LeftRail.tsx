@@ -6,10 +6,9 @@ import { SHAPE_TYPES } from "../../lib/card-layers";
 import { CONTENT_BRAND, CONTENT_INK, CONTENT_SHAPE_FILL, ICON_SIZE } from "../../lib/tokens";
 import { IconButton } from "../ui/Button";
 import { MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
-import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRight, Minus, Square, FileText, Image as ImageIcon, PersonStanding, Clapperboard, Film, ScrollText, Link2, Frame, Upload, MoreHorizontal, Fingerprint, LayoutDashboard, Sparkles, AudioLines, CirclePlay, Files, FolderUp, LayoutTemplate, StickyNote, MessageSquarePlus, Blend, ScanFace } from "lucide-react";
+import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRight, Minus, Square, FileText, Image as ImageIcon, PersonStanding, Clapperboard, ScrollText, Link2, Frame, Upload, MoreHorizontal, Fingerprint, LayoutDashboard, Sparkles, AudioLines, CirclePlay, Files, FolderUp, LayoutTemplate, StickyNote, MessageSquarePlus, Blend, ScanFace } from "lucide-react";
 import type { CanvasNode } from "../../lib/types";
 import type { ShowNotice, AddNodeFn, SetIdState, SetBoolState, Presence, CloseMenusFn, PickForFn, NodesFn, FileInputRef, BoolFn } from "../../lib/app-shared";
-import { EDITOR_NODE } from "../../lib/studio";
 import { SCRIPT_NODE } from "../../lib/script";
 
 export const LeftRail = memo(function LeftRail(props: {
@@ -242,10 +241,6 @@ export const LeftRail = memo(function LeftRail(props: {
                     >
                       {/* #544 menu rule: 添加类图标统一 cat-* 分类色（每项一色相），适配器统一 text-dim；每项一行 menu-hint。 */}
                       <MenuGroup>添加</MenuGroup>
-                      <MenuItem type="button" role="menuitem" aria-label="新建多轨剪辑器节点" onClick={() => { setShowMoreTools(false); addNode("frame", undefined, EDITOR_NODE); }}>
-                        <Film size={ICON_SIZE.md} className="shrink-0 text-cat-violet" /> 多轨剪辑器
-                        <span className="menu-hint">预览 · 视频/字幕/音频轨</span>
-                      </MenuItem>
                       <MenuItem type="button" role="menuitem" aria-label="新建剧本节点" onClick={() => { setShowMoreTools(false); addNode("text", undefined, SCRIPT_NODE); }}>
                         <ScrollText size={ICON_SIZE.md} className="shrink-0 text-cat-amber" /> 剧本
                         <span className="menu-hint">设定 · 大纲 · 正文 · AI助手短剧模式生成</span>

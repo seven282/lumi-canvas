@@ -15,13 +15,12 @@ export function useLayers(props: {
   setSelectedId: SetSelectedId;
   setShowAssets: SetBoolState;
   setShowLayers: SetBoolState;
-  setShowTimeline: SetBoolState;
-  showNotice: ShowNotice;
+    showNotice: ShowNotice;
   updateNode: UpdateNodeMutation;
 }) {
   const {
     batchUpdateNodes, flushInspector, nodeById, nodes, setActiveLayerId, setSelectedId,
-    setShowAssets, setShowLayers, setShowTimeline, showNotice, updateNode,
+    setShowAssets, setShowLayers, showNotice, updateNode,
   } = props;
   // ---- Layers （层级） ---
   /** Effective stacking order, bottom first. Pinned cards float above everything; frames sit at the back. */
@@ -201,7 +200,6 @@ export function useLayers(props: {
       setActiveLayerId(layerId);
       if (openPanel) {
         setShowAssets(false);
-        setShowTimeline(false);
         setShowLayers(true);
       }
     },

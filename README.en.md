@@ -5,11 +5,11 @@
 An infinite-canvas workspace for organizing character assets for
 video generation and for App/Web UI design: character, shot,
 prompt, subject, UI artboard, Lottie and other cards arranged and
-linked freely, with AI generation, timeline preview, asset packs
+linked freely, with AI generation, card-face playback, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.7.13-blue)
+![version](https://img.shields.io/badge/version-1.7.14-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -122,61 +122,39 @@ and code/workflow export in one place.
 
 ### Video
 
-- Shot timeline: ordering, duration spread, shot dependencies,
-  transitions, voiceover script and subtitle timeline, final-cut
-  checklist; shot roles (timeline/reference/cover/final) count
-  separately — reference and final cards never enter the timeline
-- Export preflight: merged export lists real video / missing
-  per shot first and accepts real video only; a missing clip
-  is marked missing and blocks export — never swapped for an
-  image. Timeline/preview play the real clips; subtitles have
-  no background bar (outline/shadow only)
-- Multi-keyframe shots: first/last, three- and five-keyframe
-  presets, each frame describable, carried into generation
-  prompts and edit lists automatically
-- Five-zone editing workspace (media pool / program monitor /
-  inspector / full-width timeline): project aspect derives from
-  the first real-video clip's dimensions, persisted on the card,
-  vertical projects centre uncropped (fit/fill/blur, safe
-  areas); ruler, playhead, three tracks and cut marks share one
-  linear geometry and playback follows video time; the pool
-  takes shots/audio/text only (images stay in the canvas asset
-  area — never into the editor, never backfilled as clips or
-  final cards), rectangular clips trim on both edges with
-  roll/ripple, split, ripple-delete, snap and link, transitions
-  edit at the cut; QC/music/subtitle/smooth/export live in one
-  large tools dialog — no second embedded timeline;
-  OTIO/FCPXML/SRT live under Export. v1.7.8 adds icon-only
-  chrome with tooltips, adjustable layout presets, integer-tick
-  time with a command layer (AI edits share it, undoable),
-  draggable transition segments, animation try-preview,
-  Chinese word-highlight subtitles, and BYOK ASR/TTS
-- Smooth tools add
-  property keyframes (position/scale/rotate/opacity/mask),
-  a bezier easing graph editor, speed-curve keyframes,
-  cut snapping, a picture-in-picture track with mask
-  transition presets, frame-interpolation and motion-blur
-  switches, export fps and dropped-frame QC with one-tap
-  fixes — merged export renders the same math
+- Shot cards: sequence order, shot size/camera/action/dialogue/
+  duration fields; shot roles (shot/reference/cover/final) count
+  separately — reference and final cards stay out of storyboard
+  export; images never backfill as video
+- Card-face playback and download: shot and final cards play a
+  single real clip right on the card, with a download button for
+  that clip; the canvas does no editing or merging — films are
+  generated shot by shot and merged outside, fine cuts happen in
+  an external editor
+- Image-to-video: generate per shot from the shot card top bar
+  (your own video-model key); first/last frames and subject
+  reference images ride along, state lives on the shot card
+- Multi-keyframe shots: each frame describable, carried into
+  generation prompts and edit lists; stored transition/keyframe/
+  subtitle fields are kept and exported
+- Export handoff: edit list, EDL, FCPXML, OTIO, FCP7 XML,
+  SRT/ASS subtitles, video pack and storyboard batch ZIP all
+  live under Export; subtitles have no background bar
+  (outline/shadow only)
 - Code-review execution: attach/download safety, snapshot
   rate limits, server-field protection, server-side search
   (see CHANGELOG 1.6.61)
-- Text-to-film: copy (pasted or taken from canvas text cards)
-  split into shot cards, lines and durations aligned to reading
-  speed, appended to the timeline
 - AI assistant bottom sheet (collapsed/half/full drag snap
   with remembered height, keyboard compresses without
   shifting); on Web its bottom edge shares the bottom bar's
   baseline, width-capped clear of the minimap/bottom-bar
   cluster, which stays visible while it is open; the mobile
   bottom bar keeps undo/redo/zoom/fit/AI/more
-- Smart subtitle alignment: long lines export to SRT/ASS split
-  and timed to reading rhythm; shots whose lines cannot fit get
-  one-click duration fitting
-- Image animation: 12 presets, export GIF/WebP/MP4; Lottie
+- Subtitle cue splitting: long lines export to SRT/ASS split
+  into readable short cues
+- Image animation: 12 presets, GIF/WebP/MP4 export; Lottie
   playback and export
-- Shot-list verification, audio loudness checks, video asset
-  pack export
+- Shot-list checks, audio loudness checks, video asset packs
 
 ### Assets
 
@@ -222,7 +200,7 @@ server/src/
                        nodes-clone/nodes-edges/media/generation/
                        generation-place/library/ai/ai-ui/bookmarks/
                        subject-assets/subject-aux/ops/ops-trash/
-                       ai-models/import-cards/video-gen/video-final/i18n, 85 actions), viewer write guard
+                       ai-models/import-cards/video-gen/video-final/i18n, 84 actions), viewer write guard
   schema.ts            Drizzle data model (below)
   shared*.ts / core.ts validation, rate limiting, log redaction, server pure logic
 tests/                 unit + security + component-guard + behavior tests (bun:test)
@@ -264,7 +242,7 @@ in one place, Lucide icons only, one entry point per feature
 - **File cap**: every source file ≤600 lines, directory guards
   tightened to match, ratchets only ever go down.
 - **Type safety**: TypeScript strict with noUncheckedIndexedAccess
-  and friends; all 85 actions carry Zod request/response
+  and friends; all 84 actions carry Zod request/response
   schemas, called type-safely via `client/src/api.ts`.
 - **Security**: upload magic-byte checks, coordinate/blob-key
   boundary validation, export escaping and CSV formula-injection
@@ -298,7 +276,7 @@ in-app UI are bilingual.
 | --- | --- |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Production engineering overview (standards/types/coverage/budgets/security/observability) |
 | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | Component engineering rules (layout, library, tokens, guards, split history) |
-| [`docs/API.md`](docs/API.md) | API reference (generated, 85 actions, do not hand-edit) |
+| [`docs/API.md`](docs/API.md) | API reference (generated, 84 actions, do not hand-edit) |
 | [`docs/I18N.md`](docs/I18N.md) | Bilingual UI implementation and glossary maintenance |
 | [`docs/MIGRATIONS.md`](docs/MIGRATIONS.md) | Database migration model (foreign keys/CHECK/optimistic locking) |
 | [`docs/E2E.md`](docs/E2E.md) | End-to-end paths and behavior-test notes |

@@ -12,7 +12,6 @@ import { normalizeGenStrength, parseGenStrength, type GenStrength } from "./gen-
 import { canvasBgOf } from "./canvas-appearance";
 import { parseArchivedBoards } from "./board-archive";
 import { parseBackupReminderDays } from "./backup-reminder";
-import { exportNamingOf, type ExportNamingKey } from "./export-naming";
 import { parseTemplateIds, toggleTemplateFavorite } from "./chat-templates";
 
 export { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W };
@@ -214,7 +213,6 @@ export function writeGenStrength(strength: GenStrength): void {
 /** Canvas background + prompt favourites + export naming: per-device, parsed defensively in their lib modules. */
 const CANVAS_BG_KEY = "canvas-bg";
 const PROMPT_FAVORITES_KEY = "canvas-prompt-favorites";
-const EXPORT_NAMING_KEY = "canvas-export-naming";
 
 export function readCanvasBg(): string {
   return canvasBgOf(safeGet(CANVAS_BG_KEY)).key;
@@ -246,15 +244,6 @@ export function toggleChatTemplateFavoriteStored(id: string): string[] {
   const next = toggleTemplateFavorite(readChatTemplateFavorites(), id);
   writeJson(CHAT_TEMPLATE_FAVORITES_KEY, next);
   return next;
-}
-
-
-export function readExportNaming(): ExportNamingKey {
-  return exportNamingOf(safeGet(EXPORT_NAMING_KEY));
-}
-
-export function writeExportNaming(rule: ExportNamingKey): void {
-  safeSet(EXPORT_NAMING_KEY, exportNamingOf(rule));
 }
 
 /** Smart-cover choice: the card the user picked as this project's cover, per device and per board. */

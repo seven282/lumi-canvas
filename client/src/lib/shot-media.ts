@@ -137,25 +137,4 @@ export function resolveShotMedia(
   };
 }
 
-interface ShotMediaSummary {
-  total: number; video: number; image: number; missing: number;
-  unresolved: number;
-  running: number; failed: number; totalSec: number;
-}
 
-export function summarizeShotMedia(list: ShotMedia[]): ShotMediaSummary {
-  const out: ShotMediaSummary = {
-    total: list.length, video: 0, image: 0, missing: 0, unresolved: 0,
-    running: 0, failed: 0, totalSec: 0,
-  };
-  for (const m of list) {
-    out.totalSec += m.durationSec;
-    if (m.state === "key-unresolved") out.unresolved++;
-    if (m.hasVideo) out.video++;
-    else if (m.kind === "image") out.image++;
-    else out.missing++;
-    if (m.status === "running") out.running++;
-    if (m.status === "failed") out.failed++;
-  }
-  return out;
-}

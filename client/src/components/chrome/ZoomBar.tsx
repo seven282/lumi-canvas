@@ -7,7 +7,7 @@ import type { Viewport } from "../../lib/types";
 import { BookmarkMenu } from "../panels/BookmarkMenu";
 import { MenuItem, MenuPanel } from "../ui/Menu";
 import { IconButton, ToggleChip } from "../ui/Button";
-import { Undo2, Redo2, Check, Maximize, Focus, Film, Layers, Map as MapIcon, Bookmark, Ellipsis, Sparkles } from "lucide-react";
+import { Undo2, Redo2, Check, Maximize, Focus, Layers, Map as MapIcon, Bookmark, Ellipsis, Sparkles } from "lucide-react";
 
 import type { ShowNotice, SetBoolState, VoidFn, AnimateViewportFn, Presence, CloseMenusFn, FitAllFn, ZoomStepFn } from "../../lib/app-shared";
 
@@ -26,12 +26,10 @@ export const ZoomBar = memo(function ZoomBar(props: {
   setShowAssets: SetBoolState;
   setShowBookmarks: SetBoolState;
   setShowLayers: SetBoolState;
-  setShowTimeline: SetBoolState;
   showBookmarks: boolean;
   showLayers: boolean;
   showMinimap: boolean;
   showNotice: ShowNotice;
-  showTimeline: boolean;
   toggleMinimap: VoidFn;
   undo: VoidFn;
   viewport: Viewport;
@@ -48,8 +46,8 @@ export const ZoomBar = memo(function ZoomBar(props: {
   const {
     activeBoardId, animateViewport, bookmarksPresence, closeMenus, closePanels, fitAll, zoomToSelection,
     canRedo, canUndo, historyBusy, redo, setShowAssets, setShowBookmarks,
-    setShowLayers, setShowTimeline, showBookmarks, showLayers, showMinimap, showNotice,
-    showTimeline, toggleMinimap, undo, viewport, zoomStep, showZoomMenu, setShowZoomMenu,
+    setShowLayers, showBookmarks, showLayers, showMinimap, showNotice,
+    toggleMinimap, undo, viewport, zoomStep, showZoomMenu, setShowZoomMenu,
     aiOpen, onOpenAi, readOnly,
   } = props;
   const [showMore, setShowMore] = useState(false);
@@ -137,19 +135,10 @@ export const ZoomBar = memo(function ZoomBar(props: {
           </IconButton>
           <Divider vertical />
           <IconButton
-            aria-label={showTimeline ? "收起时间线面板" : "打开时间线"}
-            aria-pressed={showTimeline}
-            variant="toolbar" size={32} active={showTimeline} className="relative zoom-tip-btn hidden justify-center min-h-0 sm:flex"
-            onClick={() => { closeMenus(); setShowLayers(false); setShowAssets(false); setShowTimeline((v) => !v); }}
-          >
-            <Film size={ICON_SIZE.xs} />
-            <span className="zoom-tip" aria-hidden="true">时间线</span>
-          </IconButton>
-          <IconButton
             aria-label={showLayers ? "关闭图层面板" : "打开图层面板"}
             aria-pressed={showLayers}
             variant="toolbar" size={32} active={showLayers} className="relative zoom-tip-btn hidden justify-center min-h-0 sm:flex"
-            onClick={() => { closeMenus(); setShowAssets(false); setShowTimeline(false); setShowLayers((v) => !v); }}
+            onClick={() => { closeMenus(); setShowAssets(false); setShowLayers((v) => !v); }}
           >
             <Layers size={ICON_SIZE.xs} />
             <span className="zoom-tip" aria-hidden="true">图层</span>
@@ -200,8 +189,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
               <MenuPanel data-popup role="menu" aria-label="底栏更多菜单"
                 className="bottom-full right-0 mb-2 w-44 origin-bottom-right">
                 {([
-                  ["时间线", () => { setShowLayers(false); setShowAssets(false); setShowTimeline((v) => !v); }],
-                  ["图层", () => { setShowAssets(false); setShowTimeline(false); setShowLayers((v) => !v); }],
+                  ["图层", () => { setShowAssets(false); setShowLayers((v) => !v); }],
                   ["小地图", () => toggleMinimap()],
                   ["缩放至选区", () => zoomToSelection()],
                   ["书签视角", () => { closePanels(); setShowBookmarks(true); }],

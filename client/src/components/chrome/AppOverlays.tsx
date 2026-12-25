@@ -37,7 +37,7 @@ export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
     helpPresence, setGuideStep, setShowGuide, setShowHelp, setShowSearch, batchInputRef, boards, dismissNotice,
     exportMarkdown, finishGuide, zoomToSelection, folderInputRef, guideStep, handTool, insertFromLibrary, jumpToCard,
     notice, noticeLeaving, opening, pickLottieFor, recentCards, selected, setHandTool, setShowAssets,
-    setShowLayers, setShowMinimap, setShowShortcuts, setShowTimeline, setTextToolArmed, setTheme, showGuide, showMinimap,
+    setShowLayers, setShowMinimap, setShowShortcuts, setTextToolArmed, setTheme, showGuide, showMinimap,
     showSearch, showShortcuts, theme, gridDensity, setGridDensity, canvasBg, setCanvasBg, aiOpen,
   } = p;
   return (
@@ -88,7 +88,7 @@ export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
         selected={selected} setBoardId={setBoardId} setConnectFromId={setConnectFromId} setDataPanel={setDataPanel} setGuideStep={setGuideStep}
         setHandTool={setHandTool} setPrototypeStartId={setPrototypeStartId} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setShowAssets={setShowAssets}
         setShowGuide={setShowGuide} setShowHelp={setShowHelp} setShowHistory={setShowHistory} setShowLayers={setShowLayers} setShowMinimap={setShowMinimap}
-        setShowSearch={setShowSearch} setShowShortcuts={setShowShortcuts} setShowTimeline={setShowTimeline} setShowUiGenerate={setShowUiGenerate} setTextToolArmed={setTextToolArmed}
+        setShowSearch={setShowSearch} setShowShortcuts={setShowShortcuts} setShowUiGenerate={setShowUiGenerate} setTextToolArmed={setTextToolArmed}
         setTheme={setTheme} showGuide={showGuide} showMinimap={showMinimap} showNotice={showNotice} showSearch={showSearch}
         showShortcuts={showShortcuts} smoothMode={smoothMode} theme={theme} gridDensity={gridDensity} setGridDensity={setGridDensity} canvasBg={canvasBg} setCanvasBg={setCanvasBg} tidyLayout={tidyLayout} toggleSmoothMode={toggleSmoothMode} aiOpen={aiOpen}
       />

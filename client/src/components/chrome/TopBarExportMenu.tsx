@@ -1,4 +1,3 @@
-import { exportPreflight } from "../../lib/video-rhythm";
 import { ICON_SIZE } from "../../lib/tokens";
 import { ExportMenuItem } from "../panels/ExportMenuItem";
 import { Button, RowButton } from "../ui/Button";
@@ -11,7 +10,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
   const {
     activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportFcpxml, exportOtio, exportXmeml,
     exportMarkdown, exportPresence, exportProjectJson, exportJsonCanvas, exportQcReport,
-    exportSelection, exportShotPack, exportStoryboard, exportSubtitles, exportUiCode,
+    exportSelection, exportShotPack, exportStoryboard, exportStoryboardBatch, exportSubtitles, exportSubtitlesAss, exportUiCode,
     exportZip, importInputRef, nodes, selectedUiFrame, setSelectedId, setShowExportMenu,
     setShowExportMore, showExportMore, showNotice, uiFrameNodes,
   } = props;
@@ -50,18 +49,6 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       ? `已选中「${exportSelection[0]?.title || "未命名"}」· 单卡导出在卡片工具条，这里导整项目`
                       : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`}
                 </p>
-                {(() => {
-                  const preflight = exportPreflight(nodes);
-                  return (
-                    <p
-                      aria-label="导出预检结果"
-                      role="status"
-                      className={`mx-2.5 mb-1.5 rounded-xl px-2.5 py-1.5 text-xs leading-relaxed ${preflight.ok ? "bg-surface-2 text-dim" : "bg-warning-soft text-warning"}`}
-                    >
-                      {preflight.summary}
-                    </p>
-                  );
-                })()}
                 <ExportMenuItem
                   icon={<Archive size={ICON_SIZE.md} />}
                   iconBg="var(--accent-soft)"
@@ -272,6 +259,30 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       onClick={() => {
                         setShowExportMenu(false);
                         void exportSubtitles();
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<FileText size={ICON_SIZE.md} />}
+                      iconBg="var(--cat-sky-soft)"
+                      iconColor="var(--cat-sky)"
+                      title="字幕 ASS（带样式）"
+                      ext=".ass"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        void exportSubtitlesAss();
+                      }}
+                    />
+                    <ExportMenuItem
+                      icon={<Archive size={ICON_SIZE.md} />}
+                      iconBg="var(--cat-green-soft)"
+                      iconColor="var(--cat-green)"
+                      title="分镜批量导出 ZIP"
+                      ext=".zip"
+                      disabled={exportBusy != null}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        void exportStoryboardBatch();
                       }}
                     />
                     <ExportMenuItem
