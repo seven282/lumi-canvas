@@ -57,3 +57,37 @@ export function shouldAutoRetryGeneration(message: string, attempt: number): boo
   const m = message.toLowerCase();
   return m === "" || /network|fetch|timeout|timed out|连接|网络|超时|繁忙|稍后|503|502|504|429|econn|socket|aborted|overloaded|try again/.test(m);
 }
+
+/** Queue copy, single source (v1.7.19): every batch entry used
+ *  to repeat these two notices and the same guard sequence. */
+export const QUEUE_BUSY_NOTICE = "生成队列正在跑，等这一批跑完";
+export const NO_GENERATABLE_NOTICE = "选中的卡里没有可生成的（人物/镜头/参考图/提示词）";
+
+/** Shared batch-entry guard: filter to generatable kinds (plus an
+ *  optional extra predicate), refuse empty / busy with the shared
+ *  notices, else return the prioritised queue. Null = refused. */
+export function batchQueue<T extends PrioritizableNode>(
+  targets: T[],
+  kinds: readonly string[],
+  busy: boolean,
+  showNotice: (text: string) => void,
+  emptyNotice: string = NO_GENERATABLE_NOTICE,
+  extra?: (node: T) => boolean,
+): T[] | null {
+  const queue = prioritizeGenerationTargets(
+    targets.filter((n) => kinds.includes(n.kind) && (extra?.(n) ?? true)),
+  );
+  if (queue.length === 0) { showNotice(emptyNotice); return null; }
+  if (busy) { showNotice(QUEUE_BUSY_NOTICE); return null; }
+  return queue;
+}
+
+/** Shared batch-completion notice (cancelled / partial / done). */
+export function batchDoneNotice(
+  label: string, total: number, done: number, cancelled: boolean,
+  unit: string, doneSuffix: string,
+): string {
+  if (cancelled) return `${label}已取消，完成 ${done}/${total}`;
+  if (done < total) return `${label}完成，${total - done} ${unit}失败可在队列里重试`;
+  return `${label}完成，${done} ${doneSuffix}`;
+}

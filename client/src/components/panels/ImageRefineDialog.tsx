@@ -1,6 +1,7 @@
 // 图片精修： one dialog, four tools for a card with a picture
 import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
+import { IMAGE_READ_FAILED } from "../../lib/constants";
 import { fetchRequired } from "../../lib/export-fetch";
 import { copyText as copyTextCompat, type ShowNotice, type VoidFn, type InvalidateBoard, type IdFn } from "../../lib/app-shared";
 import { CUTOUT_DEFAULTS } from "../../lib/cutout";
@@ -25,7 +26,7 @@ const TABS: { key: RefineTab; label: string; icon: typeof ScanSearch }[] = [
 ];
 async function loadSourceImage(node: CanvasNode): Promise<HTMLImageElement> {
   const res = await fetchRequired(node.imageUrl ?? "");
-  if (!res.ok) throw new Error("图片读取失败，确认这张卡的图片能打开");
+  if (!res.ok) throw new Error(IMAGE_READ_FAILED);
   const url = URL.createObjectURL(await res.blob());
   try {
     return await loadImageElement(url);
@@ -102,7 +103,7 @@ export function ImageRefineDialog(props: {
     setBusy("reverse");
     try {
       const image = await referencePayloadFor(node);
-      if (!image) throw new Error("图片读取失败，确认这张卡的图片能打开");
+      if (!image) throw new Error(IMAGE_READ_FAILED);
       const r = await api.reversePrompt({ nodeId: node.id, image: { ...image, annotations: "" }, });
       setResult(cleanReversePrompt(r));
     } catch (e) {

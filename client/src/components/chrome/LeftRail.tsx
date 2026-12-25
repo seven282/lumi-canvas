@@ -10,6 +10,7 @@ import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRig
 import type { CanvasNode } from "../../lib/types";
 import type { ShowNotice, AddNodeFn, SetIdState, SetBoolState, Presence, CloseMenusFn, PickForFn, NodesFn, FileInputRef, BoolFn } from "../../lib/app-shared";
 import { SCRIPT_NODE } from "../../lib/script";
+import { CONNECT_HINT_NOTICE } from "../../lib/constants";
 
 export const LeftRail = memo(function LeftRail(props: {
   addNode: AddNodeFn;
@@ -188,7 +189,7 @@ export const LeftRail = memo(function LeftRail(props: {
               else if (selected) {
                 setHandTool(false);
                 setConnectFromId(selected.id);
-                showNotice("再点一张卡片，就把它们连起来");
+                showNotice(CONNECT_HINT_NOTICE);
               } else showNotice("先点选一张卡片，再点连线");
             }}
           >

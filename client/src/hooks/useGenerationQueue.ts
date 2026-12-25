@@ -1,7 +1,7 @@
 // Generation queue hook — see docs/COMPONENTS.md.
 import { api } from "../api";
 import { type GenJob, type BatchGenState, GENERATABLE_KINDS, type ShowNotice, type InvalidateBoard, type LogClient, type SetBoolState, type SetIdState, type Setter, type IdFn } from "../lib/app-shared";
-import { shouldAutoRetryGeneration, generationPriorityLabel, prioritizeGenerationTargets } from "../lib/generation-queue";
+import { shouldAutoRetryGeneration, generationPriorityLabel, batchQueue, batchDoneNotice, QUEUE_BUSY_NOTICE } from "../lib/generation-queue";
 import { classifyGenerationFailure } from "../lib/generation-failure";
 import { batchVariantJobs } from "../lib/style-presets";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
@@ -33,7 +33,7 @@ export function useGenerationQueue(props: {
     async (label: string, jobs: GenJob[]): Promise<Map<string, number> | null> => {
       const results = new Map<string, number>();
       if (jobs.length === 0) return results;
-      if (queueRunningRef.current) { showNotice("生成队列正在跑，等这一批跑完"); return null; }
+      if (queueRunningRef.current) { showNotice(QUEUE_BUSY_NOTICE); return null; }
       queueRunningRef.current = true;
       try { return await runQueueInner(label, jobs, results); }
       finally { queueRunningRef.current = false; }
@@ -131,15 +131,8 @@ export function useGenerationQueue(props: {
 
   const runBatchGenerate = useCallback(
     async (targets: CanvasNode[]) => {
-      const queue = prioritizeGenerationTargets(targets.filter((n) => GENERATABLE_KINDS.includes(n.kind)),);
-      if (queue.length === 0) {
-        showNotice("选中的卡里没有可生成的（人物/镜头/参考图/提示词）");
-        return;
-      }
-      if (batchGen && !batchGen.finished) {
-        showNotice("生成队列正在跑，等这一批跑完");
-        return;
-      }
+      const queue = batchQueue(targets, GENERATABLE_KINDS, !!batchGen && !batchGen.finished, showNotice);
+      if (!queue) return;
       const results = await runGenerationQueue(
         "批量出图",
         queue.map((n) => ({
@@ -152,13 +145,7 @@ export function useGenerationQueue(props: {
       );
       if (!results) return;
       logClient("批量出图", `${queue.length} 张卡，成功 ${results.size}`);
-      showNotice(
-        batchCancelRef.current
-          ? `批量出图已取消，完成 ${results.size}/${queue.length}`
-          : results.size < queue.length
-            ? `批量出图完成，${queue.length - results.size} 张失败可在队列里重试`
-            : `批量出图完成，${results.size} 张新图已落到画布`,
-      );
+      showNotice(batchDoneNotice("批量出图", queue.length, results.size, batchCancelRef.current, "张", "张新图已落到画布"));
     },
     [batchGen, runGenerationQueue, logClient, showNotice],
   );
@@ -166,15 +153,8 @@ export function useGenerationQueue(props: {
   // queue.
   const runBatchVariants = useCallback(
     async (targets: CanvasNode[]) => {
-      const queue = prioritizeGenerationTargets(targets.filter((n) => GENERATABLE_KINDS.includes(n.kind)),);
-      if (queue.length === 0) {
-        showNotice("选中的卡里没有可生成的（人物/镜头/参考图/提示词）");
-        return;
-      }
-      if (batchGen && !batchGen.finished) {
-        showNotice("生成队列正在跑，等这一批跑完");
-        return;
-      }
+      const queue = batchQueue(targets, GENERATABLE_KINDS, !!batchGen && !batchGen.finished, showNotice);
+      if (!queue) return;
       const jobs = batchVariantJobs(queue.map((n) => ({ id: n.id, title: n.title || KIND_META[n.kind].label })),);
       const results = await runGenerationQueue(
         "批量变体",
@@ -188,13 +168,7 @@ export function useGenerationQueue(props: {
       );
       if (!results) return;
       logClient("批量变体", `${queue.length} 张卡 ${jobs.length} 版，成功 ${results.size}`);
-      showNotice(
-        batchCancelRef.current
-          ? `批量变体已取消，完成 ${results.size}/${jobs.length}`
-          : results.size < jobs.length
-            ? `批量变体完成，${jobs.length - results.size} 版失败可在队列里重试`
-            : `批量变体完成，${results.size} 版新图已落到画布`,
-      );
+      showNotice(batchDoneNotice("批量变体", jobs.length, results.size, batchCancelRef.current, "版", "版新图已落到画布"));
     },
     [batchGen, runGenerationQueue, logClient, showNotice],
   );

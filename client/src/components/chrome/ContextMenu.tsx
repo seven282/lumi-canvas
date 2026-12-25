@@ -3,6 +3,7 @@ import { Divider } from "../ui/Feedback";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { type ContextMenuState, type ExportScope, type ShowNotice, type AddNodeFn, type SetSelectedId, type SetIdState, type ExportZipFn, type SetBoolState, type SetStringState, type NodeFn, type Setter, type VoidFn, type SetSelectionFn, type OpenPngExportFn, type OpenImageEditorFn, type SetContextMenuFn, type DataPanelKind, type CanvasRef, type MoveLayerFn, type DeleteEdgeMutation, type TidyLayoutFn, type RunBatchGenerateFn, type CopyNodePackFn, type PickForFn, type NodesFn, type SetCardStatusFn, type SetCardDueFn, type FitAllFn, type AsyncVoidFn } from "../../lib/app-shared";
 import { clamp } from "../../lib/primitives";
+import { CONNECT_HINT_NOTICE } from "../../lib/constants";
 import { hasCardImage } from "../../lib/card-layers";
 import { referencePayloadFor, referenceNodeFor } from "../../lib/image-tools";
 import { KIND_META } from "../../lib/kind-meta";
@@ -255,7 +256,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                           onClick={() => {
                             setConnectFromId(targetNode.id);
                             setSelectedId(targetNode.id);
-                            showNotice("再点一张卡片，就把它们连起来");
+                            showNotice(CONNECT_HINT_NOTICE);
                             close();
                           }}
                         />

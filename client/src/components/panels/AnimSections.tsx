@@ -3,6 +3,7 @@ import { flipStateOf } from "../../lib/card-flip";
 import { fetchRequired } from "../../lib/export-fetch";
 import { ANIM_PRESETS, ANIM_SIZES, ANIM_SPEEDS, type AnimBg, type AnimEasing, type AnimLoop, type AnimSettings, STICKER_SETTINGS, animCssTransform, animLabel, animPresetOf, animProgressAt, animSettingsOf, animSettingsToData, animTransform, cycleSec, exportDurationSec } from "../../lib/animation";
 import { clipSeconds } from "../../lib/primitives";
+import { IMAGE_READ_FAILED } from "../../lib/constants";
 import { prefersReducedMotion } from "../../lib/motion";
 import { CONTENT_BLACK, CONTENT_PAPER, ICON_SIZE } from "../../lib/tokens";
 import { loadImageElement } from "../../lib/image-hash-annotations";
@@ -143,7 +144,7 @@ export function ImageAnimSection(props: {
     setExporting("lottie");
     try {
       const res = await fetchRequired(props.node.imageUrl);
-      if (!res.ok) throw new Error("图片读取失败，确认这张卡的图片能打开");
+      if (!res.ok) throw new Error(IMAGE_READ_FAILED);
       const objectUrl = URL.createObjectURL(await res.blob());
       try {
         const img = await loadImageElement(objectUrl);

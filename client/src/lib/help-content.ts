@@ -91,10 +91,7 @@ const HELP_TUPLES: HelpTuple[] = [
   ["export", "导出与导入", [
     ["常用导出", "资产包备份，PNG 整图，代码包导选中。"],
     ["更多格式", "低频格式收在更多格式。"],
-    ["剪辑 EDL", "更多格式里导出，导入剪辑软件对齐镜头。"],
-    ["剪辑 FCPXML", "更多格式导出，FCP/Resolve 对齐镜头。"],
-    ["剪辑 OTIO", "更多格式导出，Resolve/Premiere 对齐镜头。"],
-    ["剪辑 FCP7 XML", "更多格式导出，Premiere/Resolve 对齐镜头。"],
+    ["剪辑交换格式", "更多格式导 EDL/FCPXML/OTIO/FCP7，对齐镜头。"],
     ["项目数据", "JSON 备份恢复，图片另传。"],
     ["JSON Canvas", "更多格式导出 .canvas，导入新建画布。"],
   ]],

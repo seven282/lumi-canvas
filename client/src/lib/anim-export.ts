@@ -2,6 +2,7 @@ import { type AnimSettings, animFramePlan, animPresetOf, animProgressAt, animTra
 import { fetchRequired } from "./export-fetch";
 import { createGifWorkerEncoder } from "./gif-worker";
 import { sanitizeFileBase } from "./primitives";
+import { IMAGE_READ_FAILED } from "./constants";
 import { blobArrayBuffer } from "./compat";
 import { loadImageElement } from "./image-hash-annotations";
 import type { Kind } from "./types";
@@ -73,7 +74,7 @@ export async function renderAnimatedBlob(
     let img = preloaded;
     if (!img) {
       const res = await fetchRequired(imageUrl);
-      if (!res.ok) throw new Error("图片读取失败，确认这张卡的图片能打开");
+      if (!res.ok) throw new Error(IMAGE_READ_FAILED);
       objectUrl = URL.createObjectURL(await res.blob());
       img = await loadImageElement(objectUrl);
     }

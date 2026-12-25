@@ -9,6 +9,7 @@ import { NodeCard } from "../canvas/NodeCard";
 import { CanvasEdgeLayer } from "./CanvasEdgeLayer";
 import type { CanvasWorldProps } from "./canvas-world-props";
 import { Trash2 } from "lucide-react";
+import { CONNECT_HINT_NOTICE } from "../../lib/constants";
 import { Button } from "../ui/Button";
 import { Input, Select } from "../ui/Input";
 const EMPTY_REFS: string[] = [];
@@ -298,7 +299,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   onConnect={() => {
                     setConnectFromId(node.id);
                     setSelectedId(node.id);
-                    showNotice("再点一张卡片，就把它们连起来");
+                    showNotice(CONNECT_HINT_NOTICE);
                   }}
                   onDelete={() => deleteNode.mutate(node.id)}
                   onToggleFavorite={() => toggleFavorite([node])}

@@ -4,6 +4,38 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.7.19] - 2026-12-25
+
+### 去冗余减体积：重复入口/文案审计
+
+- 审计结论：演示模式（桌面图标/手机菜单）、版本历史
+  （桌面图标/手机菜单）、搜索导航（资产栏/浮动胶囊）
+  均为响应式或状态互斥，非重复入口，保留；客户端/
+  服务端同名净化函数为双束防御，保留。
+- 真实冗余合并：批量生成五处入口（批量出图/变体/
+  扩图/风格统一/A/B）重复的队列守卫与完成文案合并
+  到 `lib/generation-queue.ts` 的 `batchQueue` /
+  `batchDoneNotice`，空队列先于忙碌拒绝的顺序与
+  文案逐字不变。
+- 重复文案单源：空画布导出、连线提示、图片读取
+  失败、队列忙碌/无可生成五句提示各只留一处定义
+  （`lib/constants.ts` / `lib/generation-queue.ts`），
+  回归测试守单源。
+- 帮助里四条近重复的剪辑格式条目合并为一条
+  「剪辑交换格式」，仍点名 EDL/FCPXML/OTIO/FCP7。
+- 死代码清理：无调用的 `.u-fl0` 工具类、6 个仅
+  内部使用的冗余 `export`、与 ui-layout 同名的
+  ui-design 包装函数。不删功能、不新增入口。
+- 脚手架残留清理：package.json 去 recharts/zod 与
+  /home file: 路径，lucide/lottie 回 npm 精确版本，
+  version/license 齐全；bun.lock 同步干净版。
+- `attachFinalFilm` 新增可选落点 x/y：回填成片可
+  定点落在关键帧旁，不必点名镜头（点名会改其
+  时间线标记）；不传保持旧落点。
+- 2,757 个测试通过（194 文件），总行覆盖 95.45%
+  （不缩分母）；JS 1475/1484KB、CSS 105/107KB，
+  预算未抬。旧 Android/Windows 真机待检查。
+
 ## [1.7.18] - 2026-12-25
 
 ### 公开版保留 BYOK 配置（过审改造）

@@ -270,6 +270,17 @@ export function registerVideoGenCases({ call, makeCtx, PNG_1PX }: Deps) {
       expect(freshShots.map(
         (n: { data: Record<string, string> }) => n.data.genStatus))
         .toEqual(["已生成验收", ""]);
+      // v1.7.19: explicit landing spot, no shots named/marked.
+      const placed = await call(Actions.attachFinalFilm, ctx, {
+        boardId: fresh.id, importKey: "placed-final", title: "定点成片",
+        durationSec: 10, note: "", shotTitles: [], shotClips: [],
+        videoBase64, x: 1234, y: 567,
+      });
+      const placedBoard = await call(Actions.getBoard, ctx,
+        { boardId: fresh.id });
+      const placedCard = placedBoard.nodes.find(
+        (n: { id: number }) => n.id === placed.finalNodeId);
+      expect([placedCard.x, placedCard.y]).toEqual([1234, 567]);
       await expect(call(Actions.attachFinalFilm, ctx, {
         ...args, importKey: "ref-guard",
         shotTitles: ["周末短片 · 分镜参考"], shotClips: [],

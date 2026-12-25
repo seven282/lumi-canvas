@@ -180,16 +180,12 @@ export function defaultDesign(presetKey = "phone", themeKey = "ios-light"): UiDe
     makeElement(E("button", "主按钮", margin, top + 288, cw, IOS_LAYOUT.buttonH, { text: "开始使用", radius: IOS_LAYOUT.radiusButton })),
   ];
   if (phone) {
-    els.push(...iosTabBarElements(W, preset.h - IOS_LAYOUT.tabBarTotalH));
+    els.push(...tabBarPartials(W, preset.h - IOS_LAYOUT.tabBarTotalH).map((part) => makeElement(part)));
   }
   return { version: 1, name: "UI 设计", frame: { preset: preset.key, w: preset.w, h: preset.h }, theme: { ...theme }, elements: els };
 }
 
 /** iOS tab bar element group at a given y: partials from lib/ui-layout.ts completed with makeElement defaults. */
-export function iosTabBarElements(W: number, y0: number): UiElement[] {
-  return tabBarPartials(W, y0).map((part) => makeElement(part));
-}
-
 /** Insert a component group below existing content (or at y). */
 export function insertComponent(design: UiDesign, key: string, atY?: number): UiDesign {
   const def = UI_COMPONENTS.find((c) => c.key === key);

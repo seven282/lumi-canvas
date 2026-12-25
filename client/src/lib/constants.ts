@@ -45,11 +45,17 @@ export const AVERAGE_HASH_BITS = 64;
 /** Batch variants: versions generated per selected card. */
 export const BATCH_VARIANT_COUNT = 2;
 
+/** Shared one-line notices: one source for copy several
+ *  surfaces used to repeat verbatim (v1.7.19 dedup). */
+export const EMPTY_CANVAS_EXPORT_NOTICE = "画布还是空的，先建一张卡再导出";
+export const CONNECT_HINT_NOTICE = "再点一张卡片，就把它们连起来";
+export const IMAGE_READ_FAILED = "图片读取失败，确认这张卡的图片能打开";
+
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.7.18";
+export const APP_VERSION = "1.7.19";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "公开版恢复 BYOK 配置：预设厂商官方固定地址、无自定义接口";
+  "去冗余减体积：重复入口/文案审计，共享守卫与提示单源";

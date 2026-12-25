@@ -1,6 +1,6 @@
 // generation channel.
 import { GENERATABLE_KINDS, type BatchGenState, type ShowNotice, type LogClient, type RunGenerationQueueFn } from "../lib/app-shared";
-import { prioritizeGenerationTargets } from "../lib/generation-queue";
+import { batchQueue, batchDoneNotice, QUEUE_BUSY_NOTICE } from "../lib/generation-queue";
 import { hasCardImage } from "../lib/card-layers";
 import { outpaintJobs, outpaintPresetOf } from "../lib/outpaint";
 import { promptAbJobs } from "../lib/prompt-ab";
@@ -22,17 +22,9 @@ export function useBatchGeneration(props: {
     async (targets: CanvasNode[], presetKey: string) => {
       const preset = outpaintPresetOf(presetKey);
       if (!preset) return;
-      const queue = prioritizeGenerationTargets(
-        targets.filter((n) => GENERATABLE_KINDS.includes(n.kind) && hasCardImage(n),),
-      );
-      if (queue.length === 0) {
-        showNotice("扩图要选有图的卡（人物/主体/图片，或已生成图的镜头）");
-        return;
-      }
-      if (batchGen && !batchGen.finished) {
-        showNotice("生成队列正在跑，等这一批跑完");
-        return;
-      }
+      const queue = batchQueue(targets, GENERATABLE_KINDS, !!batchGen && !batchGen.finished, showNotice,
+        "扩图要选有图的卡（人物/主体/图片，或已生成图的镜头）", hasCardImage);
+      if (!queue) return;
       const jobs = outpaintJobs(
         queue.map((n) => ({ id: n.id, title: n.title || KIND_META[n.kind].label })),
         presetKey,
@@ -40,13 +32,7 @@ export function useBatchGeneration(props: {
       const results = await runGenerationQueue(`批量扩图 · ${preset.label}`, jobs);
       if (!results) return;
       logClient("批量扩图", `${preset.label} ${queue.length} 张卡，成功 ${results.size}`);
-      showNotice(
-        batchCancelRef.current
-          ? `批量扩图已取消，完成 ${results.size}/${jobs.length}`
-          : results.size < jobs.length
-            ? `批量扩图完成，${jobs.length - results.size} 张失败可在队列里重试`
-            : `批量扩图完成，${results.size} 张扩好的图已落到画布`,
-      );
+      showNotice(batchDoneNotice("批量扩图", jobs.length, results.size, batchCancelRef.current, "张", "张扩好的图已落到画布"));
     },
     [batchGen, runGenerationQueue, logClient, showNotice],
   );
@@ -58,10 +44,7 @@ export function useBatchGeneration(props: {
       instructionB: string,
       orientation: "portrait" | "square" | "landscape",
     ) => {
-      if (batchGen && !batchGen.finished) {
-        showNotice("生成队列正在跑，等这一批跑完");
-        return;
-      }
+      if (batchGen && !batchGen.finished) { showNotice(QUEUE_BUSY_NOTICE); return; }
       const jobs = promptAbJobs(
         { id: node.id, title: node.title || KIND_META[node.kind].label },
         instructionA,
@@ -83,15 +66,8 @@ export function useBatchGeneration(props: {
     async (targets: CanvasNode[], presetKey: string) => {
       const preset = styleUnifyPresetOf(presetKey);
       if (!preset) return;
-      const queue = prioritizeGenerationTargets(targets.filter((n) => GENERATABLE_KINDS.includes(n.kind)),);
-      if (queue.length === 0) {
-        showNotice("选中的卡里没有可生成的（人物/镜头/参考图/提示词）");
-        return;
-      }
-      if (batchGen && !batchGen.finished) {
-        showNotice("生成队列正在跑，等这一批跑完");
-        return;
-      }
+      const queue = batchQueue(targets, GENERATABLE_KINDS, !!batchGen && !batchGen.finished, showNotice);
+      if (!queue) return;
       const jobs = styleUnifyJobs(
         queue.map((n) => ({ id: n.id, title: n.title || KIND_META[n.kind].label })),
         presetKey,
@@ -99,13 +75,7 @@ export function useBatchGeneration(props: {
       const results = await runGenerationQueue(`批量风格统一 · ${preset.label}`, jobs);
       if (!results) return;
       logClient("批量风格统一", `${preset.label} ${queue.length} 张卡，成功 ${results.size}`);
-      showNotice(
-        batchCancelRef.current
-          ? `批量风格统一已取消，完成 ${results.size}/${jobs.length}`
-          : results.size < jobs.length
-            ? `批量风格统一完成，${jobs.length - results.size} 张失败可在队列里重试`
-            : `批量风格统一完成，${results.size} 张统一版已落到画布`,
-      );
+      showNotice(batchDoneNotice("批量风格统一", jobs.length, results.size, batchCancelRef.current, "张", "张统一版已落到画布"));
     },
     [batchGen, runGenerationQueue, logClient, showNotice],
   );

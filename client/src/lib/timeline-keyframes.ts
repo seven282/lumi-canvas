@@ -33,7 +33,7 @@ interface SubtitleStyle {
   marginV: number;
 }
 
-export const SUBTITLE_STYLES: SubtitleStyle[] = [
+const SUBTITLE_STYLES: SubtitleStyle[] = [
   {
     key: "classic",
     label: "经典白字黑边",
@@ -166,7 +166,7 @@ export function subtitleCuesOf(
 }
 
 /** Keyframe easing, stored per shot, written to edit list. */
-export const KEYFRAME_EASINGS = ([["linear", "线性"], ["ease-in", "缓入"], ["ease-out", "缓出"], ["ease-in-out", "缓入缓出"]] as const).map(([key, label]) => ({ key, label }));
+const KEYFRAME_EASINGS = ([["linear", "线性"], ["ease-in", "缓入"], ["ease-out", "缓出"], ["ease-in-out", "缓入缓出"]] as const).map(([key, label]) => ({ key, label }));
 
 type KeyframeEasing = (typeof KEYFRAME_EASINGS)[number]["key"];
 
@@ -180,7 +180,7 @@ export function keyframeEasingLabel(raw: string | undefined): string {
 }
 
 /** Batch subtitle size; ASS honours it over the preset. */
-export const SUBTITLE_SIZES = [
+const SUBTITLE_SIZES = [
   { key: "small", label: "小字", fontSize: 40 },
   { key: "standard", label: "标准", fontSize: 48 },
   { key: "large", label: "大字", fontSize: 56 },

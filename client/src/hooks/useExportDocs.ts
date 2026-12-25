@@ -5,6 +5,7 @@
 // requested first, inside the click gesture, so Windows keeps
 // the folder picker after the (possibly slow) pull/pack.
 import { exportBaseName } from "../lib/export-naming";
+import { EMPTY_CANVAS_EXPORT_NOTICE } from "../lib/constants";
 import { copyText, type ExportScope } from "../lib/app-shared";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
 import { clipSeconds } from "../lib/primitives";
@@ -72,7 +73,7 @@ export function useExportDocs(props: ExportsProps) {
     async (scope?: ExportScope) => {
       if (!activeBoard) return;
       if ((scope?.nodes.length ?? activeBoard.nodeCount) === 0) {
-        showNotice("画布还是空的，先建一张卡再导出");
+        showNotice(EMPTY_CANVAS_EXPORT_NOTICE);
         return;
       }
       const baseName = scope
@@ -121,7 +122,7 @@ export function useExportDocs(props: ExportsProps) {
   const exportCsv = useCallback(async (scope?: ExportScope) => {
     if (!activeBoard) return;
     if ((scope?.nodes.length ?? activeBoard.nodeCount) === 0) {
-      showNotice("画布还是空的，先建一张卡再导出");
+      showNotice(EMPTY_CANVAS_EXPORT_NOTICE);
       return;
     }
     const baseName = exportBaseName(activeBoard, scope);
@@ -302,7 +303,7 @@ export function useExportDocs(props: ExportsProps) {
   const exportProjectJson = useCallback(async (scope?: ExportScope) => {
     if (!activeBoard) return;
     if ((scope?.nodes.length ?? activeBoard.nodeCount) === 0) {
-      showNotice("画布还是空的，先建一张卡再导出");
+      showNotice(EMPTY_CANVAS_EXPORT_NOTICE);
       return;
     }
     const baseName = exportBaseName(activeBoard, scope);
@@ -319,7 +320,7 @@ export function useExportDocs(props: ExportsProps) {
   }, [activeBoard, prepare, showNotice]);
   const exportJsonCanvas = useCallback(async () => {
     if (!activeBoard) return;
-    if (activeBoard.nodeCount === 0) { showNotice("画布还是空的，先建一张卡再导出"); return; }
+    if (activeBoard.nodeCount === 0) { showNotice(EMPTY_CANVAS_EXPORT_NOTICE); return; }
     const filename = exportFileName(activeBoard.name, "JSONCanvas", "canvas", "project-label");
     const prep = await prepare(filename);
     if (!prep) return;

@@ -1,4 +1,5 @@
 import { exportBaseName } from "../lib/export-naming";
+import { EMPTY_CANVAS_EXPORT_NOTICE } from "../lib/constants";
 import { api } from "../api";
 import { renderAnimatedBlob } from "../lib/anim-export";
 import { animSettingsOf, STICKER_SETTINGS, animPresetOf } from "../lib/animation";
@@ -48,7 +49,7 @@ export function useExports(props: ExportsProps) {
     const useNodes = scope?.nodes ?? nodes;
     const baseName = exportBaseName(activeBoard, scope);
     if (useNodes.length === 0) {
-      showNotice("画布还是空的，先建一张卡再导出");
+      showNotice(EMPTY_CANVAS_EXPORT_NOTICE);
       return;
     }
     const filename = exportFileName(baseName, "画布", "png");
@@ -85,7 +86,7 @@ export function useExports(props: ExportsProps) {
     let useEdges = scope?.edges ?? edges;
     const baseName = exportBaseName(activeBoard, scope);
     if (useNodes.length === 0) {
-      showNotice("画布还是空的，先建一张卡再导出");
+      showNotice(EMPTY_CANVAS_EXPORT_NOTICE);
       return false;
     }
     const filename = exportFileName(baseName, "资产包", "zip");

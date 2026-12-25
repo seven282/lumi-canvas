@@ -35,6 +35,11 @@ export const videoFinalActions = {
         videoBase64: z.string().min(16).max(28_000_000),
       })).max(50).default([]),
       videoBase64: z.string().min(16).max(28_000_000),
+      // Optional landing spot (v1.7.19): caller places the new
+      // card beside its keyframes without naming shots (which
+      // would mark them timeline). Absent = right of shot row.
+      x: z.number().min(-100000).max(100000).optional(),
+      y: z.number().min(-100000).max(100000).optional(),
     }).refine(
       (v) => v.videoBase64.length +
         v.shotClips.reduce((n, c) => n + c.videoBase64.length, 0) <= 64_000_000,
@@ -167,9 +172,9 @@ export const videoFinalActions = {
         } else {
           // Land right of the shot row, tops aligned, never covering it.
           const anchor = shots[0];
-          const x = shots.length
-            ? Math.max(...shots.map((s) => s.x + s.w)) + 48 : 0;
-          const y = anchor ? anchor.y : 0;
+          const x = args.x ?? (shots.length
+            ? Math.max(...shots.map((s) => s.x + s.w)) + 48 : 0);
+          const y = args.y ?? (anchor ? anchor.y : 0);
           const z = rows.reduce((m, r) => Math.max(m, r.z), 0) + 1;
           statements.push(db.insert(schema.nodes).values({
             id: finalId, boardId: args.boardId, kind: "shot",

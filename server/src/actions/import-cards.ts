@@ -37,7 +37,7 @@ export interface ImportSize { w: number; h: number }
 /** Row placement: tops aligned, 48 apart, the whole row 96
  *  above the highest existing card (origin on an empty board),
  *  so imported cards never overlap what is already there. */
-export function planImportRow(
+function planImportRow(
   bounds: ImportBounds | null,
   sizes: ImportSize[],
 ): { x: number; y: number }[] {

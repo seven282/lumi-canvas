@@ -35,7 +35,7 @@ export function officialBaseUrl(provider: string): string | null {
   return OFFICIAL_PROVIDER_BASE_URLS[provider] ?? null;
 }
 
-export const PUBLIC_CUSTOM_MESSAGE =
+const PUBLIC_CUSTOM_MESSAGE =
   "公开版只支持预设厂商的官方固定地址，不支持自定义接口地址。选一个预设厂商，填你自己的 Key。";
 
 /** Save/test gate: in the public edition the provider must be

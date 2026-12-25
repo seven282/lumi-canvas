@@ -23,7 +23,7 @@ export interface LottieAnimHandle {
   addEventListener: (name: string, cb: VoidFn) => void;
 }
 const LOTTIE_CACHE_MAX = 24;
-export const lottieTextCache = new Map<string, Promise<string>>();
+const lottieTextCache = new Map<string, Promise<string>>();
 export function fetchLottieText(url: string): Promise<string> {
   let p = lottieTextCache.get(url);
   if (p) { // LRU touch (#485): unbounded cache pinned every JSON.
