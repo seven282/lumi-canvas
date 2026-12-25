@@ -5,7 +5,7 @@
 > 每个 action 的请求/响应 schema 以源码为准（Zod 校验在服务端
 > 边界执行）；客户端经 `client/src/api.ts` 类型化调用。
 
-共 84 个 action，按域拆分：
+共 87 个 action，按域拆分：
 
 ## 项目与版本（`server/src/actions/boards.ts`）
 
@@ -54,6 +54,14 @@
 | `deleteEdge` | 删除一条连线。 |
 | `updateEdgeLabel` | 修改一条连线的标签文字（说明引用关系）。 |
 
+## 节点分离与连线改指向（`server/src/actions/nodes-flow.ts`）
+
+| Action | 说明 |
+| --- | --- |
+| `retargetEdge` | Retarget a link to another card (tap the link, pick a new target; direction stays type-checked). |
+| `separatePromptNodes` | Node-separation migration for one board: extract embedded prompts into prompt cards, auto-link prompt/subject to shots and clips to the final; idempotent, returns node/edge counts before and after. |
+| `separateAllPromptNodes` | Node-separation migration for every board at once (stock projects); idempotent, returns summed node/edge counts before and after. |
+
 ## 卡片复制与连线插入（`server/src/actions/nodes-clone.ts`）
 
 | Action | 说明 |
@@ -86,7 +94,7 @@
 
 | Action | 说明 |
 | --- | --- |
-| `placeGeneration` | 把生成历史里的一张图重新放回画布成卡片。 |
+| `placeGeneration` | Place a generation-history image back on the canvas as a card. |
 | `applyGeneration` | 把生成历史里的一张图设为某张卡的参考图。 |
 | `deleteGeneration` | 删除一条生成历史记录（画布上的卡片不受影响）。 |
 | `generateVariant` | 同一张卡多版本生成：只生成一张候选图记入生成历史，不落卡，供九宫格挑选后再放回画布或设为参考图。 |

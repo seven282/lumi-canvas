@@ -10,7 +10,7 @@ const DOMAINS = [
   ["boards", "项目与版本"], ["boards-viewport", "视口切片"],
   ["boards-snapshots", "版本快照"],
   ["nodes", "卡片"],
-  ["nodes-edges", "卡片连线"],
+  ["nodes-edges", "卡片连线"], ["nodes-flow", "节点分离与连线改指向"],
   ["nodes-clone", "卡片复制与连线插入"],
   ["media", "图片与媒体"],
   ["generation", "AI 生成"],

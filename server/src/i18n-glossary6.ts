@@ -303,4 +303,13 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 镜头卡顶栏逐镜生成，状态存镜头卡。=Generate per shot from the shot card top bar; state lives on the card.
 参考/封面/成片不计入分镜导出。=Reference/cover/final excluded from storyboard export.
 每一镜都已有真视频，卡面可直接播放下载。=Every shot already has real video; play or download it on the card face.
+节点分离：提示词独立成卡并自动连线=Node separation: prompts as own cards, auto-linked
+节点分离 · 提示词成卡自动连线=Node separation · prompt cards + auto-links
+连线改指向=Retarget link|连线已改指向=Link retargeted|改指向失败=Retarget failed
+已是分离状态，无需迁移=Already separated, nothing to migrate|节点分离失败=Node separation failed
+节点分离完成：提示词卡=Node separation done: prompt cards|，连线=, links
+这条连线不存在了，可能已被删除。=This link no longer exists.
+不能把卡片连到它自己。=A card cannot link to itself.
+这两张卡不在同一个项目里，不能连线。=These cards are in different projects.
+这两张卡之间已经有一条连线了。=These cards are already linked.
 `;

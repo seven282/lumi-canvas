@@ -9,7 +9,7 @@ linked freely, with AI generation, card-face playback, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.7.14-blue)
+![version](https://img.shields.io/badge/version-1.7.15-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -98,6 +98,15 @@ and code/workflow export in one place.
   referenced card type (image edit/shot/UI/prompt/general);
   picking one fills the composer for editing before sending,
   with favorites and recents stored locally
+- Node separation & auto-linking: prompts live on their own
+  cards (single source) across five node roles — prompt /
+  subject reference / storyboard image / video clip / final
+  film; generation backfill auto-links prompt/subject →
+  still → clip → final (idempotent), manual links are
+  type-checked with bilingual rejection, tap a link to delete
+  or retarget it; Smart tidy → Node separation migrates
+  existing boards idempotently, and regenerating after a
+  prompt edit lands a new branch card, never overwriting
 - Subject asset packs: a subject card's main image, up to 3
   auxiliary images, voice and @name saved as one pack in the
   subject library and placed whole into any project (auxiliary
@@ -196,11 +205,11 @@ client/src/
   lib/                 pure logic, design tokens, types (unit-testable, mostly DOM-free)
   styles/              CSS layers: tokens/base/motion/components/chrome
 server/src/
-  actions.ts           entry: merges the twenty-one domain files in actions/ (boards/boards-viewport/boards-snapshots/nodes/
-                       nodes-clone/nodes-edges/media/generation/
+  actions.ts           entry: merges the twenty-two domain files in actions/ (boards/boards-viewport/boards-snapshots/nodes/
+                       nodes-clone/nodes-edges/nodes-flow/media/generation/
                        generation-place/library/ai/ai-ui/bookmarks/
                        subject-assets/subject-aux/ops/ops-trash/
-                       ai-models/import-cards/video-gen/video-final/i18n, 84 actions), viewer write guard
+                       ai-models/import-cards/video-gen/video-final/i18n, 87 actions), viewer write guard
   schema.ts            Drizzle data model (below)
   shared*.ts / core.ts validation, rate limiting, log redaction, server pure logic
 tests/                 unit + security + component-guard + behavior tests (bun:test)
@@ -242,7 +251,7 @@ in one place, Lucide icons only, one entry point per feature
 - **File cap**: every source file ≤600 lines, directory guards
   tightened to match, ratchets only ever go down.
 - **Type safety**: TypeScript strict with noUncheckedIndexedAccess
-  and friends; all 84 actions carry Zod request/response
+  and friends; all 87 actions carry Zod request/response
   schemas, called type-safely via `client/src/api.ts`.
 - **Security**: upload magic-byte checks, coordinate/blob-key
   boundary validation, export escaping and CSV formula-injection
@@ -276,7 +285,7 @@ in-app UI are bilingual.
 | --- | --- |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Production engineering overview (standards/types/coverage/budgets/security/observability) |
 | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | Component engineering rules (layout, library, tokens, guards, split history) |
-| [`docs/API.md`](docs/API.md) | API reference (generated, 84 actions, do not hand-edit) |
+| [`docs/API.md`](docs/API.md) | API reference (generated, 87 actions, do not hand-edit) |
 | [`docs/I18N.md`](docs/I18N.md) | Bilingual UI implementation and glossary maintenance |
 | [`docs/MIGRATIONS.md`](docs/MIGRATIONS.md) | Database migration model (foreign keys/CHECK/optimistic locking) |
 | [`docs/E2E.md`](docs/E2E.md) | End-to-end paths and behavior-test notes |

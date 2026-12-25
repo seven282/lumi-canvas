@@ -15,7 +15,7 @@ import type { NodeRow } from "./node-row";
 import { resolveBlobUrls } from "./shared-blobs";
 
 export {
-  composeGeneration,
+  composeGeneration, inheritedEdgeInserts,
   referenceDescCache,
   referencePromptSuffix,
 } from "./shared-generation";

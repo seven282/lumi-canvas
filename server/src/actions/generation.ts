@@ -5,7 +5,7 @@ import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampCoord, clampData, clampTitle, parseDataStrict, referenceImageSchema } from "../core";
-import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextGenerationId, nextNodeId, nodeOut, nodeToOut, getNodeRow, getNodeRowOrNull, composeGeneration, referencePromptSuffix, stylePromptSuffix, logActivity, recordOps, touchBoardStatement, enforceRateLimit, resolveBlobUrls, pruneRetention, discardBlob, batchWithBoardCapacity } from "../shared";
+import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextGenerationId, nextNodeId, nodeOut, nodeToOut, getNodeRow, getNodeRowOrNull, composeGeneration, inheritedEdgeInserts, referencePromptSuffix, stylePromptSuffix, logActivity, recordOps, touchBoardStatement, enforceRateLimit, resolveBlobUrls, pruneRetention, discardBlob, batchWithBoardCapacity } from "../shared";
 import { idSchema, instructionSchema, orientationSchema } from "../validation";
 import { assembleGenerationStats } from "../generation-stats";
 
@@ -253,13 +253,16 @@ export const generationActions = {
         imageBlobKey: media.blobKey, thumbBlobKey: null,
         createdAt: now, updatedAt: now,
       };
+      // v1.7.15: prompt/subject upstreams inherit to the branch.
+      const inherited = await inheritedEdgeInserts(ctx, freshSource.boardId, freshSource.id, resultId, edgeId + 1);
       try {
-        await batchWithBoardCapacity(ctx, freshSource.boardId, 1, 1, [
+        await batchWithBoardCapacity(ctx, freshSource.boardId, 1, 1 + inherited.length, [
           db.insert(schema.nodes).values(result) as BatchItem<"sqlite">,
           db.insert(schema.edges).values({
             id: edgeId, boardId: freshSource.boardId,
             fromId: freshSource.id, toId: resultId, label: "生成结果",
           }),
+          ...inherited as BatchItem<"sqlite">[],
           db.insert(schema.generations).values({
             id: genId, boardId: freshSource.boardId,
             sourceNodeId: freshSource.id, resultNodeId: resultId,

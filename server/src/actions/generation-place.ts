@@ -1,15 +1,14 @@
-// Generation placement actions (review 163 split): place/apply/delete history results.
 import { defineAction, z } from "@hatch/space-sdk";
 import { and, eq } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
 import { clampData, coordSchema, referenceImageSchema } from "../core";
-import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextNodeId, nodeOut, nodeToOut, getNodeRow, getNodeRowOrNull, okResponse, composeGeneration, referencePromptSuffix, logActivity, touchBoardStatement, enforceRateLimit, pruneRetention, discardBlob, reclaimBlobs, batchWithBoardCapacity } from "../shared";
+import { assertBoardExists, MAX_BOARD_NODES, nextEdgeId, nextNodeId, nodeOut, nodeToOut, getNodeRow, getNodeRowOrNull, okResponse, composeGeneration, inheritedEdgeInserts, referencePromptSuffix, logActivity, touchBoardStatement, enforceRateLimit, pruneRetention, discardBlob, reclaimBlobs, batchWithBoardCapacity } from "../shared";
 import { idSchema, instructionSchema } from "../validation";
 
 export const generationPlaceActions = {
   placeGeneration: defineAction({
-    description: "把生成历史里的一张图重新放回画布成卡片。",
+    description: "Place a generation-history image back on the canvas as a card.",
     request: z.object({
       generationId: idSchema,
       x: coordSchema,
@@ -64,18 +63,19 @@ export const generationPlaceActions = {
         ? await getNodeRowOrNull(ctx, gen.sourceNodeId)
         : null;
       const statements: BatchItem<"sqlite">[] = [db.insert(schema.nodes).values(row)];
-      let placedEdge: { id: number; fromId: number; toId: number; label: string } | null = null;
+      let placedEdge: { id: number; fromId: number; toId: number; label: string } | null = null; let edgeCount = 0;
       if (sourceRow && sourceRow.boardId === genBoardId) {
         placedEdge = {
           id: await nextEdgeId(ctx), fromId: sourceRow.id,
           toId: nodeId, label: "生成结果",
         };
-        statements.push(db.insert(schema.edges).values({
-          ...placedEdge, boardId: genBoardId,
-        }));
+        statements.push(db.insert(schema.edges).values({ ...placedEdge, boardId: genBoardId }));
+        edgeCount = 1;
+        const inherited = await inheritedEdgeInserts(ctx, genBoardId, sourceRow.id, nodeId, placedEdge.id + 1);
+        statements.push(...inherited); edgeCount += inherited.length;
       }
       statements.push(touchBoardStatement(ctx, genBoardId)); // rev in-batch (267)
-      await batchWithBoardCapacity(ctx, genBoardId, 1, placedEdge ? 1 : 0, statements);
+      await batchWithBoardCapacity(ctx, genBoardId, 1, edgeCount, statements);
       await logActivity(ctx, genBoardId, "生成图放回画布", `「${row.title}」`);
       ctx.invalidateQueries({ queryKeys: [["board"], ["workspace"], ["sync"], ["generations"], ["board-generations"], ["generation-stats"], ["activity"]] });
       return { node: await nodeToOut(ctx, row), edge: placedEdge };

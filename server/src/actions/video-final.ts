@@ -12,11 +12,12 @@ import {
   assertBoardExists, batchWithBoardCapacity,
   boardRevGuardStatement, deleteBlobIfUnreferenced, discardBlob,
   enforceRateLimit, getNodeRow, MAX_BOARD_NODES, logActivity,
-  nextNodeId, touchBoardStatement,
+  nextEdgeId, nextNodeId, touchBoardStatement,
 } from "../shared";
 import { idSchema } from "../validation";
 import { decodeBase64Strict } from "../media-sniff";
 import { assertOwner, VERIFIED } from "./video-gen";
+import { FLOW_ROLE_LABEL } from "../node-flow";
 
 export const videoFinalActions = {
   attachFinalFilm: defineAction({
@@ -214,13 +215,30 @@ export const videoFinalActions = {
             updatedAt: now,
           }).where(eq(schema.nodes.id, shot.id)) as BatchItem<"sqlite">);
         });
+        // Node separation (v1.7.15): clips auto-link to the
+        // final film, idempotent on re-attach.
+        const existingEdges = await db.select().from(schema.edges)
+          .where(eq(schema.edges.boardId, args.boardId));
+        const linkedPairs = new Set(
+          existingEdges.map((e) => `${e.fromId}->${e.toId}`),
+        );
+        let nextEdge = await nextEdgeId(ctx);
+        let newEdges = 0;
+        for (const shot of shots) {
+          if (linkedPairs.has(`${shot.id}->${finalId}`)) continue;
+          statements.push(db.insert(schema.edges).values({
+            id: nextEdge++, boardId: args.boardId,
+            fromId: shot.id, toId: finalId, label: FLOW_ROLE_LABEL.final,
+          }) as BatchItem<"sqlite">);
+          newEdges++;
+        }
         statements.push(touchBoardStatement(ctx, args.boardId) as BatchItem<"sqlite">);
         statements.unshift(boardRevGuardStatement(
           ctx, args.boardId, board.rev,
         ) as BatchItem<"sqlite">);
         // #527 insert path rides the atomic capacity guard.
         await batchWithBoardCapacity(
-          ctx, args.boardId, existing ? 0 : 1, 0, statements);
+          ctx, args.boardId, existing ? 0 : 1, newEdges, statements);
       } catch (err) {
         for (const k of newKeys) await discardBlob(ctx, k);
         throw err;

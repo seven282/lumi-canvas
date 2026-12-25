@@ -18,7 +18,7 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
   const {
     autoBackup, boardView, canvasBg,
     duplicateBusy, gridDensity, lastDataTab, nodes,
-    numberShots, offlineQueue, onCanvasBg, onGridDensity,
+    numberShots, onSeparateNodes, activeBoardId, offlineQueue, onCanvasBg, onGridDensity,
     onOpenCalendar, onOpenGantt, onOpenHelp, onOpenHistory,
     onOpenKanban, onOpenShortcuts, onStartPresentation, onToggleTheme,
     perfNow, readOnly, readOnlyManual, runBatchGenerate,
@@ -150,6 +150,18 @@ export function TopBarMoreMenu(props: TopBarMoreMenuProps) {
                 }}
               >
                 镜头一键编号
+              </MenuItem>
+              <MenuItem
+                type="button"
+                role="menuitem"
+                aria-label="节点分离：提示词独立成卡并自动连线"
+                sub
+                onClick={() => {
+                  setShowTopMore(false);
+                  if (activeBoardId != null) onSeparateNodes(activeBoardId);
+                }}
+              >
+                节点分离 · 提示词成卡自动连线
               </MenuItem>
               {NUMBERING_PRESETS.map((preset) => (
                 <MenuItem

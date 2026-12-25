@@ -190,6 +190,7 @@ export const TopBar = memo(function TopBar(props: TopBarProps) {
               lastDataTab={props.lastDataTab}
               nodes={nodes}
               numberShots={props.numberShots}
+              onSeparateNodes={props.onSeparateNodes} activeBoardId={activeBoardId}
               offlineQueue={props.offlineQueue}
               onCanvasBg={props.onCanvasBg}
               onGridDensity={props.onGridDensity}

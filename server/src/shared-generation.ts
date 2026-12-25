@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import * as schema from "./schema";
 import { parseData, withReferenceAnnotations, withReferenceDescription } from "./core";
 import type { NodeRow } from "./node-row";
+import { inheritedFlowSources } from "./node-flow";
 
 /**
  * Compose the generation prompt for a card (character consistency /
@@ -236,4 +237,13 @@ export async function referencePromptSuffix(
       referenceDesc: "",
     };
   }
+}
+
+export async function inheritedEdgeInserts(ctx: Ctx, boardId: number, sourceId: number, resultId: number, startEdgeId: number) {
+  const db = ctx.db<typeof schema>();
+  const rows = await db.select().from(schema.nodes).where(eq(schema.nodes.boardId, boardId));
+  const edges = await db.select().from(schema.edges).where(eq(schema.edges.boardId, boardId));
+  const inherited = inheritedFlowSources(sourceId, rows.map((n) => ({ id: n.id, kind: n.kind, title: n.title, x: n.x, y: n.y, w: n.w, data: parseData(n.data) })), edges).filter((s) => s.fromId !== sourceId);
+  let next = startEdgeId;
+  return inherited.map((s) => db.insert(schema.edges).values({ id: next++, boardId, fromId: s.fromId, toId: resultId, label: s.label }));
 }

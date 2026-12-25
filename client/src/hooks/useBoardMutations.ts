@@ -5,6 +5,7 @@ import type { CanvasNode } from "../lib/types";
 import { findFreeSpotNear } from "../lib/layout-smart"; import { attachGeneratedThumbnail } from "../lib/generated-thumbnail";
 import { useMutation } from "@tanstack/react-query";
 import { useSnapshotMutations } from "./useSnapshotMutations";
+import { useFlowMutations } from "./useFlowMutations";
 import { useCallback } from "react";
 import type { BoardActionsProps } from "./board-actions-props";
 export function useBoardMutations(props: BoardActionsProps) {
@@ -143,6 +144,7 @@ export function useBoardMutations(props: BoardActionsProps) {
     },
     [flushInspector, showNotice],
   );
+  const { retargetEdge, separatePromptNodes } = useFlowMutations({ applyBoardPatch, invalidateBoard, showError, showNotice });
   const createEdge = useMutation({
     mutationFn: (args: Parameters<typeof api.createEdge>[0]) =>
       runEdit(
@@ -163,7 +165,10 @@ export function useBoardMutations(props: BoardActionsProps) {
         applyBoardPatch((old) => upsertBoardEdges(old, [edge]), created ? 1 : 0,);
       if (!patched) invalidateBoard("no-cache-fallback");
     },
-    onError: (_e, args) => showError("连线失败", () => createEdge.mutate(args)),
+    // Typed-link rejection (v1.7.15) names the legal flow in
+    // both languages — show the server message, not a generic.
+    onError: (e, args) =>
+      showError(e instanceof Error ? e.message : "连线失败", () => createEdge.mutate(args)),
   });
   const deleteEdge = useMutation({
     mutationFn: (id: number) =>
@@ -352,5 +357,5 @@ export function useBoardMutations(props: BoardActionsProps) {
     [viewport, animateViewport],
   );
 
-  return { snapshotsQuery, createNode, updateNode, deleteNode, duplicateNode, removeNodeImage, saveNodeTemplate, createEdge, deleteEdge, uploadImage, generateFromCard, batchUpdateNodes, deleteNodes, cloneNodes, updateEdgeLabel, createSnapshot, restoreSnapshot, deleteSnapshot, centerWorld, findFreeSpot, revealSpot };
+  return { snapshotsQuery, createNode, updateNode, deleteNode, duplicateNode, removeNodeImage, saveNodeTemplate, createEdge, deleteEdge, retargetEdge, separatePromptNodes, uploadImage, generateFromCard, batchUpdateNodes, deleteNodes, cloneNodes, updateEdgeLabel, createSnapshot, restoreSnapshot, deleteSnapshot, centerWorld, findFreeSpot, revealSpot };
 }

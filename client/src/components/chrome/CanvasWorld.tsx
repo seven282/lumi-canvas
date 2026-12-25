@@ -10,7 +10,7 @@ import { CanvasEdgeLayer } from "./CanvasEdgeLayer";
 import type { CanvasWorldProps } from "./canvas-world-props";
 import { Trash2 } from "lucide-react";
 import { Button } from "../ui/Button";
-import { Input } from "../ui/Input";
+import { Input, Select } from "../ui/Input";
 const EMPTY_REFS: string[] = [];
 const EMPTY_NODES: CanvasNode[] = [];
 export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
@@ -26,7 +26,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
     setConnectFromId, setContextMenu, setEdgeLabelDraft, setEditingTextId, setInspectorFocus,
     setOpenPanel, setPreviewId, setPrototypeStartId, setSelectedEdgeId, setSelectedId, setSelectedIdState,
     setUiEditorId, showNotice, snapGuides, staggerBoardId, toggleFavorite,
-    toggleLayerLock, toggleLock, togglePin, flipSelection, updateEdgeLabel, updateShapeStyle, updateTextStyle,
+    toggleLayerLock, toggleLock, togglePin, flipSelection, updateEdgeLabel, retargetEdge, updateShapeStyle, updateTextStyle,
     viewport, visibleNodes,
   } = props;
   // #533 drag frames: freeze shots/slot/subject derivation until
@@ -228,6 +228,16 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                 >
                   保存
                 </Button>
+                <Select
+                  aria-label="连线改指向"
+                  value={selectedEdge.toId}
+                  onChange={(e) => retargetEdge.mutate({ id: selectedEdge.id, toId: Number(e.target.value) })}
+                  className="w-24 text-xs"
+                >
+                  {nodes.filter((n) => n.id !== selectedEdge.fromId).map((n) => (
+                    <option key={n.id} value={n.id}>{n.title || "未命名"}</option>
+                  ))}
+                </Select>
                 <Button
                   aria-label="删除这条连线"
                   onClick={() => deleteEdge.mutate(selectedEdge.id)}

@@ -236,6 +236,9 @@ describe("151 invalidateBoard 剩余调用点审计", () => {
       "insert-on-edge-reconcile": 1,
       "merge-partial-failure": 1,
       "ai-upload": 1,
+      // v1.7.15 node-separation migration: structural, counts
+      // come back but new cards/edges refetch whole-board.
+      "separate-prompt-nodes": 1,
     });
     // Ratchet, only ever lowered: 48 at v1.6.44, 9 at
     // v1.6.55 (patchOrRefetch owns the fallback for 40 call

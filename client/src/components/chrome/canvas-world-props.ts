@@ -86,6 +86,7 @@ export interface CanvasWorldProps extends BoardChromeProps {
   togglePin: NodesFn;
   flipSelection: (axis: FlipAxis, targets?: CanvasNode[]) => void;
   updateEdgeLabel: UseMutationResult<{ ok: true; }, Error, { id: number; label: string; }, unknown>;
+  retargetEdge: UseMutationResult<{ ok: true; edge: CanvasEdge; }, Error, { id: number; toId: number; }, unknown>;
   updateShapeStyle: (node: CanvasNode, patch: Partial<ShapeStyle>) => void;
   updateTextStyle: (node: CanvasNode, patch: Partial<TextStyle>) => void;
   viewport: Viewport;

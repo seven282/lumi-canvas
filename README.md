@@ -7,7 +7,7 @@
 AI 生成、卡面播放、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.7.14-blue)
+![版本](https://img.shields.io/badge/version-1.7.15-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -94,6 +94,12 @@ AI 生成、卡面播放、资产包与代码/工作流导出，一处完成。
 - 分镜卡：镜号排序、景别/机位/动作/台词/时长等字段，
   镜头角色（分镜/参考/封面/成片）分开计数，参考与成片
   不计入分镜导出；图片不回填成视频
+- 节点分离与自动连线：提示词独立成卡（单一数据源）、
+  主体参考图/分镜图/视频片段/成片五类节点；生成回填自动
+  建链 提示词/主体→分镜图→视频片段→成片（幂等），手动
+  连线按类型校验方向、非法双语拒绝，点选连线可删/改指向；
+  「智能整理→节点分离」幂等迁移存量项目，改提示词重生成
+  落新卡成分支、不覆盖旧图
 - 卡面播放与下载：分镜卡、成片卡在卡面直接播放单条真
   视频，右上角下载这一条；画布不做剪辑与合并，成片在
   画布外逐镜生成合并，精剪走外部剪辑工具
@@ -148,11 +154,11 @@ client/src/
   lib/                 纯逻辑、设计令牌、类型（可单测，无 DOM 依赖为主）
   styles/              CSS 分层：tokens/base/motion/components/chrome
 server/src/
-  actions.ts           入口：合并 actions/ 二十一个域文件（boards/boards-viewport/boards-snapshots/nodes/
-                       nodes-clone/nodes-edges/media/generation/
+  actions.ts           入口：合并 actions/ 二十二个域文件（boards/boards-viewport/boards-snapshots/nodes/
+                       nodes-clone/nodes-edges/nodes-flow/media/generation/
                        generation-place/library/ai/ai-ui/bookmarks/
                        subject-assets/subject-aux/ops/ops-trash/
-                       ai-models/import-cards/video-gen/video-final/i18n，共 84 个 action），viewer 角色
+                       ai-models/import-cards/video-gen/video-final/i18n，共 87 个 action），viewer 角色
                        写守卫在此包裹
   schema.ts            Drizzle 数据模型（见下）
   shared*.ts / core.ts 校验、限流、日志脱敏与服务端纯逻辑
@@ -189,7 +195,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 - **文件上限**：全仓源文件 ≤600 行，目录护栏同步收紧
   到 600，棘轮只降不升。
 - **类型安全**：TypeScript strict + noUncheckedIndexedAccess
-  等全开；84 个 action 全部有 Zod 请求/响应 schema，
+  等全开；87 个 action 全部有 Zod 请求/响应 schema，
   客户端经 `client/src/api.ts` 类型化调用。
 - **安全**：上传魔数校验、坐标/blob key 边界校验、导出转义
   与 CSV 公式注入中和、外链打开策略（只允许 http/https/
@@ -219,7 +225,7 @@ Lucide、一个功能一个入口（Figma/即梦标准）、纯逻辑进 `lib/`
 | --- | --- |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | 生产工程化总览（规范/类型/覆盖率/预算/安全/可观测） |
 | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | 组件工程化规范（目录、组件库、令牌、护栏、拆分记录） |
-| [`docs/API.md`](docs/API.md) | API 文档（自动生成，84 个 action，勿手改） |
+| [`docs/API.md`](docs/API.md) | API 文档（自动生成，87 个 action，勿手改） |
 | [`docs/I18N.md`](docs/I18N.md) | 中英文双语实现与词表维护 |
 | [`docs/MIGRATIONS.md`](docs/MIGRATIONS.md) | 数据库迁移模型（外键/CHECK/乐观锁） |
 | [`docs/E2E.md`](docs/E2E.md) | 端到端路径与行为测试说明 |

@@ -52,6 +52,7 @@ export interface TopBarProps extends BoardChromeProps {
   isOnline: boolean;
   mutating: number;
   numberShots: VoidFn;
+  onSeparateNodes: (boardId: number) => void;
   offlineQueue: OfflineQueueEntry[];
   openError: boolean;
   openPngExport: OpenPngExportFn;

@@ -1,13 +1,11 @@
-// Edge actions (review 163 split from nodes.ts): create /
-// delete / relabel card connections. Behaviour unchanged.
 import { defineAction, z } from "@hatch/space-sdk";
 import { and, eq, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import * as schema from "../schema";
-import { defaultEdgeLabel } from "../core";
+import { defaultEdgeLabel, parseData } from "../core";
+import { flowLinkError, isLegalFlowLink } from "../node-flow";
 import { assertBoardExists, touchBoardStatement, getNodeRow, okResponse, logActivity, assertBoardCapacity, batchWithBoardCapacity } from "../shared";
 import { idSchema } from "../validation";
-
 export const nodeEdgeActions = {
   createEdge: defineAction({
     description: "在两张卡片之间连一条线（例如人物 → 镜头）。",
@@ -35,6 +33,13 @@ export const nodeEdgeActions = {
         .select()
         .from(schema.edges)
         .where(eq(schema.edges.boardId, args.boardId));
+      const from = await getNodeRow(ctx, args.fromId);
+      const to = await getNodeRow(ctx, args.toId);
+      if (from.boardId !== args.boardId || to.boardId !== args.boardId) throw new Error("这两张卡不在同一个项目里，不能连线。");
+      // Typed flow (v1.7.15) checked before the dup shortcut:
+      // reversing an existing legal link is still illegal.
+      if (!isLegalFlowLink(from.kind, parseData(from.data), to.kind, parseData(to.data)))
+        throw new Error(flowLinkError(from.kind, parseData(from.data), to.kind, parseData(to.data)));
       const dup = existing.find(
         (e) =>
           (e.fromId === args.fromId && e.toId === args.toId) ||
@@ -46,11 +51,6 @@ export const nodeEdgeActions = {
           edge: { id: dup.id, fromId: dup.fromId, toId: dup.toId, label: dup.label },
         };
       }
-      const from = await getNodeRow(ctx, args.fromId);
-      const to = await getNodeRow(ctx, args.toId);
-      // Both cards must live on this board (v1.6.3): cross-project
-      // edges render nowhere and clean up nowhere.
-      if (from.boardId !== args.boardId || to.boardId !== args.boardId) throw new Error("这两张卡不在同一个项目里，不能连线。");
       await assertBoardCapacity(ctx, args.boardId, 0, 1);
       const label =
         args.label?.trim() || defaultEdgeLabel(from.kind, to.kind);

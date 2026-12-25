@@ -14,6 +14,7 @@ import { drizzle } from "drizzle-orm/bun-sqlite";
 import { Actions } from "../server/src/actions";
 import { registerGenerationCases } from "./fixD-generation-cases";
 import { registerImportCases } from "./import-cards-cases";
+import { registerNodeFlowCases } from "./node-flow-cases";
 import { registerVideoGenCases } from "./video-gen-cases";
 import { applyMigrations } from "./migration-harness";
 function makeCtx() {
@@ -570,15 +571,16 @@ describe("integration: round15 actions", () => {
     })).rejects.toThrow();
   });
 });
+registerNodeFlowCases({ call, makeCtx });
 describe("integration: action coverage count (fix 280)", () => {
   test("getGlossary serves the packed dictionary (review17 #570)", async () => {
     const ctx = makeCtx();
     const r = await call(Actions.getGlossary, ctx, {});
     expect(r.packed.length).toBe(6);
   });
-  test("all 84 of 84 actions exercised through schema + handler (floor only rises)", () => {
+  test("all 86 of 87 actions exercised through schema + handler (floor only rises)", () => {
     const total = Object.keys(Actions).length;
-    expect(total).toBe(84);
-    expect(coveredActions.size).toBeGreaterThanOrEqual(84);
+    expect(total).toBe(87);
+    expect(coveredActions.size).toBeGreaterThanOrEqual(87);
   });
 });

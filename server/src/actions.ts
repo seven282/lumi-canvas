@@ -1,4 +1,4 @@
-// Server actions split by domain under ./actions/ (84 actions;
+// Server actions split by domain under ./actions/ (87 actions;
 // review 163 split out nodes-edges / generation-place /
 // ops-trash). This entry only merges them — docs/COMPONENTS.md.
 import type { ActionsModule } from "@hatch/space-sdk";
@@ -7,6 +7,7 @@ import { boardViewportActions } from "./actions/boards-viewport";
 import { boardSnapshotActions } from "./actions/boards-snapshots";
 import { nodeActions } from "./actions/nodes";
 import { nodeEdgeActions } from "./actions/nodes-edges";
+import { nodeFlowActions } from "./actions/nodes-flow";
 import { nodeCloneActions } from "./actions/nodes-clone";
 import { mediaActions } from "./actions/media";
 import { generationActions } from "./actions/generation";
@@ -28,7 +29,7 @@ import { guardActions } from "./viewer-guard";
 // refused write actions server-side; see viewer-guard.ts.
 export const Actions = guardActions({
   ...boardActions, ...boardViewportActions, ...boardSnapshotActions, ...nodeActions, ...nodeEdgeActions,
-  ...nodeCloneActions, ...mediaActions, ...generationActions,
+  ...nodeCloneActions, ...nodeFlowActions, ...mediaActions, ...generationActions,
   ...generationPlaceActions, ...libraryActions, ...aiActions,
   ...opsActions, ...opsTrashActions, ...bookmarkActions,
   ...subjectAssetActions, ...aiModelActions, ...importCardActions,

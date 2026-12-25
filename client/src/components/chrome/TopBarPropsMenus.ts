@@ -16,6 +16,8 @@ export type TopBarMoreMenuProps = Pick<
   | "lastDataTab"
   | "nodes"
   | "numberShots"
+  | "onSeparateNodes"
+  | "activeBoardId"
   | "offlineQueue"
   | "onCanvasBg"
   | "onGridDensity"
