@@ -8,7 +8,7 @@ import type { CanvasNode, CanvasEdge } from "../lib/types";
 
 /** Consecutive failures before the user is told (one transient
  *  network blip retries silently next cycle instead of alarming). */
-export const AUTO_SNAPSHOT_FAIL_NOTICE_AT = 3;
+const AUTO_SNAPSHOT_FAIL_NOTICE_AT = 3;
 
 export function useAutoSnapshots(props: {
   activeBoardId: number | null;

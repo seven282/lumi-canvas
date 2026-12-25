@@ -7,7 +7,7 @@ export interface FlowBoard {
   design: UiDesign;
 }
 
-export interface FlowLink {
+interface FlowLink {
   fromNodeId: number;
   fromTitle: string;
   elementId: string;
@@ -19,7 +19,7 @@ export interface FlowLink {
   selfLoop: boolean;
 }
 
-export interface UiFlowReport {
+interface UiFlowReport {
   links: FlowLink[];
   /** BFS depth from the start board; -1 = unreachable. */
   depthOf: Map<number, number>;

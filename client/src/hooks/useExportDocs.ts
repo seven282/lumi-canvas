@@ -4,6 +4,7 @@
 // complete is worse than no file. #600: the save target is
 // requested first, inside the click gesture, so Windows keeps
 // the folder picker after the (possibly slow) pull/pack.
+import { exportBaseName } from "../lib/export-naming";
 import { copyText, type ExportScope } from "../lib/app-shared";
 import { buildComfyWorkflow } from "../lib/comfy-workflow";
 import { clipSeconds } from "../lib/primitives";
@@ -13,7 +14,7 @@ import { linkedOfKind, sortedShots } from "../lib/node-utils";
 import { linkedIn, nodePackText } from "../lib/export-linked";
 import { buildStoryboardBatchZip } from "../lib/storyboard-export";
 import { editShotsOf } from "../lib/prompt-pack";
-import { exportFileName, requestSaveTarget, saveTextFile, saveNoticeText, saveBlob, type SaveTarget } from "../lib/save-file";
+import { exportFileName, requestSaveTarget, saveTextFile, saveNoticeText, saveBlob, type SaveTarget, JSON_MIME, TEXT_MIME, MARKDOWN_MIME, CSV_MIME, XML_MIME, cancelledNotice } from "../lib/save-file";
 import type { CanvasNode } from "../lib/types";
 import { shotTimeRanges, buildSrt, buildEditList, buildEdl, buildFcpxml, buildOtio, buildXmeml, buildQcReport, qcSummary } from "../lib/video";
 import { buildAss, subtitleCuesOf, subtitleFontSize, subtitleStyleOf, translationCoverage } from "../lib/timeline-keyframes";
@@ -46,7 +47,7 @@ export function useExportDocs(props: ExportsProps) {
   ): Promise<{ whole: WholeBoard; target: SaveTarget } | null> => {
     const target = await requestSaveTarget(filename);
     if (target.kind === "cancelled") {
-      showNotice(saveNoticeText({ status: "cancelled", filename }));
+      showNotice(cancelledNotice(filename));
       return null;
     }
     const whole = await ensureWholeBoard(scope);
@@ -86,7 +87,7 @@ export function useExportDocs(props: ExportsProps) {
           (id) => linkedIn(useNodes, useEdges, id, ["character", "subject"]),
           undefined, useEdges),
         filename,
-        "text/markdown;charset=utf-8",
+        MARKDOWN_MIME,
         prep.target,
       );
       showNotice(saveNoticeText(result));
@@ -95,7 +96,7 @@ export function useExportDocs(props: ExportsProps) {
   );
   const exportWorkflow = useCallback(async (scope?: ExportScope) => {
     if (!activeBoard) return;
-    const baseName = scope ? `${activeBoard.name}-${scope.label}` : activeBoard.name;
+    const baseName = exportBaseName(activeBoard, scope);
     const filename = exportFileName(baseName, "ComfyUI工作流", "json");
     const prep = await prepare(filename, scope);
     if (!prep) return;
@@ -104,7 +105,7 @@ export function useExportDocs(props: ExportsProps) {
     const result = await saveTextFile(
       JSON.stringify(workflow, null, 2),
       filename,
-      "application/json;charset=utf-8",
+      JSON_MIME,
       prep.target,
     );
     const adapterCount = useNodes.filter((n) => n.kind === "ipadapter" || n.kind === "instantid",).length;
@@ -123,7 +124,7 @@ export function useExportDocs(props: ExportsProps) {
       showNotice("画布还是空的，先建一张卡再导出");
       return;
     }
-    const baseName = scope ? `${activeBoard.name}-${scope.label}` : activeBoard.name;
+    const baseName = exportBaseName(activeBoard, scope);
     const filename = exportFileName(baseName, "资产清单", "csv");
     const prep = await prepare(filename, scope);
     if (!prep) return;
@@ -131,7 +132,7 @@ export function useExportDocs(props: ExportsProps) {
     const result = await saveTextFile(
       buildCsv(useNodes,
         (id) => linkedIn(useNodes, prep.whole.edges, id, ["character", "subject"])),
-      filename, "text/csv;charset=utf-8", prep.target);
+      filename, CSV_MIME, prep.target);
     showNotice(saveNoticeText(result, `共 ${useNodes.length} 张卡`));
   }, [activeBoard, prepare, showNotice]);
   const exportStoryboard = useCallback(async () => {
@@ -151,7 +152,7 @@ export function useExportDocs(props: ExportsProps) {
         (id) => linkedIn(useNodes, useEdges, id, ["prompt"]),
         useEdges),
       filename,
-      "text/csv;charset=utf-8",
+      CSV_MIME,
       prep.target,
     );
     const totalSec = shots.reduce((sum, s) => sum + clipSeconds(s.data), 0,);
@@ -179,7 +180,7 @@ export function useExportDocs(props: ExportsProps) {
         (id) => linkedIn(useNodes, useEdges, id, ["prompt"]),
         useEdges),
       filename,
-      "text/plain;charset=utf-8",
+      TEXT_MIME,
       prep.target,
     );
     showNotice(saveNoticeText(result, "按镜号逐段粘贴到视频工具"));
@@ -234,7 +235,7 @@ export function useExportDocs(props: ExportsProps) {
         showNotice("还没有带台词的镜头，先给镜头填台词再导出字幕");
         return;
       }
-      const result = await saveTextFile(buildSrt(cues), filename, "text/plain;charset=utf-8", target);
+      const result = await saveTextFile(buildSrt(cues), filename, TEXT_MIME, target);
       const cov = translationCoverage(shots);
       showNotice(saveNoticeText(result, `${cues.length} 条字幕，按镜头时长对齐${cov.translated ? `，${cov.translated}/${cov.total} 条带英文双语` : ""}`));
     }, "还没有带台词的镜头，先给镜头填台词再导出字幕");
@@ -250,7 +251,7 @@ export function useExportDocs(props: ExportsProps) {
       }
       const baseStyle = subtitleStyleOf(shots[0]?.data.subtitleStyle);
       const style = { ...baseStyle, fontSize: subtitleFontSize(shots[0]?.data.subtitleSize, baseStyle.fontSize) };
-      const result = await saveTextFile(buildAss(cues, style), filename, "text/plain;charset=utf-8", target);
+      const result = await saveTextFile(buildAss(cues, style), filename, TEXT_MIME, target);
       const cov = translationCoverage(shots);
       showNotice(saveNoticeText(result, `${cues.length} 条字幕 · ${style.label}，导入剪辑软件即带样式${cov.translated ? `，${cov.translated}/${cov.total} 条带英文双语` : ""}`));
     }, "还没有带台词的镜头，先给镜头填台词再导出字幕");
@@ -259,7 +260,7 @@ export function useExportDocs(props: ExportsProps) {
     if (!activeBoard) return;
     const filename = exportFileName(activeBoard.name, "剪辑清单", "txt");
     await withShots(filename, async (shots, target) => {
-      const result = await saveTextFile(buildEditList(activeBoard.name, shots), filename, "text/plain;charset=utf-8", target);
+      const result = await saveTextFile(buildEditList(activeBoard.name, shots), filename, TEXT_MIME, target);
       showNotice(saveNoticeText(result, "视频/字幕/音频三轨，按时间码在剪映里对齐"));
     }, "还没有镜头卡，先建镜头再导出剪辑清单");
   }, [activeBoard, withShots, showNotice]);
@@ -277,11 +278,11 @@ export function useExportDocs(props: ExportsProps) {
     [activeBoard, withShots, showNotice],
   );
   const exportEdl = useCallback(() => exportEditDoc("EDL", "edl",
-    "text/plain;charset=utf-8", buildEdl, "可导入 DaVinci Resolve / Premiere 对齐镜头"), [exportEditDoc]);
+    TEXT_MIME, buildEdl, "可导入 DaVinci Resolve / Premiere 对齐镜头"), [exportEditDoc]);
   const exportFcpxml = useCallback(() => exportEditDoc("FCPXML", "fcpxml",
-    "application/xml;charset=utf-8", buildFcpxml, "可导入 Final Cut Pro / DaVinci Resolve 对齐镜头"), [exportEditDoc]);
-  const exportOtio = useCallback(() => exportEditDoc("OTIO", "otio", "application/json;charset=utf-8", buildOtio, "可导入 Resolve / Premiere 对齐镜头"), [exportEditDoc]);
-  const exportXmeml = useCallback(() => exportEditDoc("FCP7 XML", "xml", "application/xml;charset=utf-8", buildXmeml, "可导入 Premiere / Resolve 对齐镜头"), [exportEditDoc]);
+    XML_MIME, buildFcpxml, "可导入 Final Cut Pro / DaVinci Resolve 对齐镜头"), [exportEditDoc]);
+  const exportOtio = useCallback(() => exportEditDoc("OTIO", "otio", JSON_MIME, buildOtio, "可导入 Resolve / Premiere 对齐镜头"), [exportEditDoc]);
+  const exportXmeml = useCallback(() => exportEditDoc("FCP7 XML", "xml", XML_MIME, buildXmeml, "可导入 Premiere / Resolve 对齐镜头"), [exportEditDoc]);
   const exportQcReport = useCallback(async () => {
     if (!activeBoard) return;
     const filename = exportFileName(activeBoard.name, "质检报告", "md");
@@ -289,7 +290,7 @@ export function useExportDocs(props: ExportsProps) {
       const result = await saveTextFile(
         buildQcReport(activeBoard.name, shots),
         filename,
-        "text/markdown;charset=utf-8",
+        MARKDOWN_MIME,
         target,
       );
       const missing = shots.reduce((sum, x) => sum + qcSummary(x.checks).missing, 0);
@@ -304,14 +305,14 @@ export function useExportDocs(props: ExportsProps) {
       showNotice("画布还是空的，先建一张卡再导出");
       return;
     }
-    const baseName = scope ? `${activeBoard.name}-${scope.label}` : activeBoard.name;
+    const baseName = exportBaseName(activeBoard, scope);
     const filename = exportFileName(baseName, "项目数据", "json");
     const prep = await prepare(filename, scope);
     if (!prep) return;
     const result = await saveTextFile(
       JSON.stringify(buildProjectData(baseName, prep.whole.nodes, prep.whole.edges), null, 2),
       filename,
-      "application/json;charset=utf-8",
+      JSON_MIME,
       prep.target,
     );
     showNotice(saveNoticeText(result, "在导出菜单里选「导入项目 / .canvas」可恢复"),);
@@ -322,7 +323,7 @@ export function useExportDocs(props: ExportsProps) {
     const filename = exportFileName(activeBoard.name, "JSONCanvas", "canvas", "project-label");
     const prep = await prepare(filename);
     if (!prep) return;
-    const result = await saveTextFile(JSON.stringify(buildJsonCanvas(prep.whole.nodes, prep.whole.edges), null, 2), filename, "application/json;charset=utf-8", prep.target);
+    const result = await saveTextFile(JSON.stringify(buildJsonCanvas(prep.whole.nodes, prep.whole.edges), null, 2), filename, JSON_MIME, prep.target);
     showNotice(saveNoticeText(result, "可在 Obsidian 打开；媒体卡只引用文件名"));
   }, [activeBoard, prepare, showNotice]);
   return { linkedCharactersOf, linkedAudioOf, linkedPromptsOf, copyNodePack, exportMarkdown, exportWorkflow, exportCsv, exportStoryboard, exportShotPack, exportStoryboardBatch, exportSubtitles, exportSubtitlesAss, exportEditList, exportEdl, exportFcpxml, exportOtio, exportXmeml, exportQcReport, exportProjectJson, exportJsonCanvas };

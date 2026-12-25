@@ -31,7 +31,7 @@ import {
 import {
   anchorDownload, currentExportNaming, exportFileName,
   exportStamp, openSaveWriter, requestSaveTarget, saveBlob,
-  saveNoticeText, saveTextFile,
+  cancelledNotice, saveNoticeText, saveTextFile,
 } from "../client/src/lib/save-file";
 import {
   exportBatchWatermark, watermarkEntryNames, watermarkTargets,
@@ -278,6 +278,9 @@ describe("save-file 保存", () => {
       expect(exportFileName("小鹿", "主图", "png")).toContain("小鹿");
       expect(saveNoticeText({ ok: true, via: "download", filename: "a.txt" } as never))
         .toContain("已下载");
+      expect(cancelledNotice("a.txt")).toBe(
+        saveNoticeText({ status: "cancelled", filename: "a.txt" }),
+      );
       anchorDownload(new Blob(["x"]), "a.txt");
       const target = await requestSaveTarget("a.txt").catch(() => null);
       if (target) {

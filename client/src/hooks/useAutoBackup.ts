@@ -1,6 +1,6 @@
 // Automatic backup, split from useExports
 import { useEffect, useRef } from "react";
-import { boardStateKey } from "../lib/app-shared";
+import { boardStateKey, type LogClient } from "../lib/app-shared";
 import type { AutoBackupPrefs } from "../lib/prefs";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
 
@@ -14,7 +14,7 @@ export function useAutoBackup(props: {
     scope?: undefined,
     opts?: { directDownload?: boolean; maxImageBytes?: number },
   ) => Promise<boolean>;
-  logClient: (action: string, detail: string) => void;
+  logClient: LogClient;
   nodes: CanvasNode[];
   readOnly: boolean;
   saveAutoBackup: (next: AutoBackupPrefs) => void;

@@ -1,7 +1,7 @@
 // Voice-over alignment + shot duration suggestion （配音对齐 /
 import { estimateSpeechSeconds } from "./video";
 
-export interface VoiceAlignment {
+interface VoiceAlignment {
   /** aligned | audio-longer | audio-shorter | no-audio | no-shot */
   level: "aligned" | "audio-longer" | "audio-shorter" | "no-audio" | "no-shot";
   /** Signed seconds the audio overruns (+) or leaves spare (-). */
@@ -53,7 +53,7 @@ export function voiceAlignment(
   };
 }
 
-export interface DurationSuggestion {
+interface DurationSuggestion {
   /** Suggested shot duration in whole seconds (0 = no basis). */
   sec: number;
   /** Which witness the suggestion came from. */

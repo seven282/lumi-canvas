@@ -2,7 +2,7 @@
 // line breaking + karaoke highlight timing. Segmenter
 import { wordSegments } from "./compat";
 
-export interface SubWord { text: string; start: number; end: number }
+interface SubWord { text: string; start: number; end: number }
 
 /** Split subtitle text into words (CJK words / latin runs /
  *  punctuation kept with the previous word). */

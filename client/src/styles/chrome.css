@@ -137,9 +137,9 @@
 .asset-column-out {
   animation: asset-column-out var(--dur-exit) var(--ease-exit) both;
 }
-@media (prefers-reduced-motion: reduce) {
-  .asset-column-in, .asset-column-out { animation: none; }
-}
+@media (prefers-reduced-motion: reduce) { .asset-column-in, .asset-column-out { animation: none; } }
+.asset-column { position: relative; z-index: var(--z-panel); display: flex; height: 100%; width: 100%; flex-shrink: 0; flex-direction: column; border-right: 1px solid var(--border); background: var(--surface); }
+@media (min-width: 640px) { .asset-column { width: var(--asset-col-w, calc(var(--spacing)*85)); } .asset-column-80 { --asset-col-w: calc(var(--spacing)*80); } }
 
 /* ---- Round 12: slim dialogs ---
    Every dialog/panel: preview + necessary options + one primary

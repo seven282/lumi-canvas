@@ -2,7 +2,6 @@ import { IOS_LAYOUT, IOS_TYPE_SCALE, safeHex, TOKEN_KEYS, type ThemeColorKey, ty
 import { toSkillDesignJson } from "./ui-design-io";
 import { LOTTIE_PLAYER_CDN, placeholderLottie } from "./lottie";
 import { UI_ICON_NODES, uiIconName } from "./ui-export-glyphs";
-export { UI_ICON_NODES, uiIconName } from "./ui-export-glyphs";
 
 /* ---- Export: editable HTML / React+Tailwind / tokens ----
    Exported code is meant to be opened and edited, not just previewed:
@@ -10,10 +9,9 @@ export { UI_ICON_NODES, uiIconName } from "./ui-export-glyphs";
    variables in :root (change one variable, the whole screen follows),
    one named CSS class per element with a comment, and a header that
    explains how to edit. */
-export { escapeHtml as escapeHtmlText } from "./primitives";
 import { escapeHtml as escapeHtmlText } from "./primitives";
 /** Names in exported comments must not break out: strip angle brackets, newlines, comment terminators. */
-export function commentSafeText(s: string): string {
+function commentSafeText(s: string): string {
   return s.replace(/[<>\r\n]/g, " ").replace(/--+/g, "-").replace(/\*\//g, "* /").trim();
 }
 const TOKEN_VAR: Record<ThemeColorKey, string> = {
@@ -69,7 +67,7 @@ function elementStyle(design: UiDesign, e: UiElement): Record<string, string> {
   return style;
 }
 /** Semantic tag per element type so exported markup reads like real code. */
-export function semanticTag(e: UiElement): string {
+function semanticTag(e: UiElement): string {
   switch (e.type) {
     case "button": case "toggle": return "button";
     case "input": return "input";
@@ -363,7 +361,7 @@ function elementInnerJsx(design: UiDesign, e: UiElement): string {
   }
 }
 /** PascalCase name from the frame name; Chinese-only falls back to Screen, short names get a Screen suffix. */
-export function componentName(design: UiDesign): string {
+function componentName(design: UiDesign): string {
   const raw = design.name.replace(/[^a-zA-Z0-9]/g, "");
   if (!raw) return "Screen";
   const pascal = raw.replace(/^./, (c) => c.toUpperCase()).replace(/([A-Z]+)(?=[A-Z][a-z]|$)/g, (m) => m.charAt(0) + m.slice(1).toLowerCase());
@@ -451,7 +449,7 @@ ${els}
 
 /** One frame's editable code package: file name + content pairs.
  *  `base` is the sanitised frame name used for index/component files. */
-export interface CodeExportFile { name: string; content: string }
+interface CodeExportFile { name: string; content: string }
 export function codeExportFiles(design: UiDesign, base: string): CodeExportFile[] {
   const safeBase = base.replace(/[\\/:*?"<>|]/g, "-").trim() || "screen";
   const comp = componentName(design);

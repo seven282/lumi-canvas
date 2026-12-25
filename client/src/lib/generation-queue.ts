@@ -1,6 +1,6 @@
 // Batch generation queue priority: pinned cards generate
 
-export interface PrioritizableNode {
+interface PrioritizableNode {
   kind: string;
   data: Record<string, string>;
 }
@@ -8,7 +8,7 @@ export interface PrioritizableNode {
 const KIND_RANK: Record<string, number> = { character: 0, subject: 1, shot: 2, prompt: 3, image: 4, };
 
 /** Priority tier: 0 pinned, 1 favourite, 2 the rest. */
-export function generationTier(node: PrioritizableNode): number {
+function generationTier(node: PrioritizableNode): number {
   if (node.data.pinned === "1") return 0;
   if (node.data.favorite === "1") return 1;
   return 2;

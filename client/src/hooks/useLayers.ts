@@ -4,11 +4,11 @@ import { clamp } from "../lib/primitives";
 import { isPinned, isLayerLocked } from "../lib/node-utils";
 import type { CanvasNode, StringMap, NodeMap } from "../lib/types";
 import { useCallback } from "react";
-import type { ShowNotice, UpdateNodeMutation, BatchUpdateNodesMutation, SetSelectedId, SetBoolState, Setter } from "../lib/app-shared";
+import type { ShowNotice, UpdateNodeMutation, BatchUpdateNodesMutation, SetSelectedId, SetBoolState, Setter, FlushInspectorFn } from "../lib/app-shared";
 
 export function useLayers(props: {
   batchUpdateNodes: BatchUpdateNodesMutation;
-  flushInspector: () => Promise<boolean>;
+  flushInspector: FlushInspectorFn;
   nodeById: NodeMap;
   nodes: CanvasNode[];
   setActiveLayerId: Setter<string | null>;

@@ -1,6 +1,6 @@
 import { lzwEncode, medianCutPalette, type Rgb } from "./anim-encode";
 
-export interface GifStreamEncoder {
+interface GifStreamEncoder {
   addFrame: (rgba: Uint8ClampedArray | Uint8Array, delayMs: number) => void;
   finish: () => Uint8Array;
 }

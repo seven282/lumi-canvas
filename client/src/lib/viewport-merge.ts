@@ -154,7 +154,7 @@ export function mergeViewportSlice(
   };
 }
 
-export const BIG_BOARD_NODES = 400;
+const BIG_BOARD_NODES = 400;
 export const isBigBoard = (nodeCount: number | null | undefined): boolean =>
   (nodeCount ?? 0) > BIG_BOARD_NODES;
 
@@ -177,7 +177,7 @@ export function estimateNodesBytes(nodes: readonly CanvasNode[]): number {
   return bytes;
 }
 
-export interface PagedBoardResult {
+interface PagedBoardResult {
   data: BoardData;
   /** Every card+edge read at one rev. */
   complete: boolean;
@@ -256,7 +256,7 @@ export async function fetchBoardPaged(
 }
 
 /** Resident cap in viewport mode. */
-export const VIEWPORT_RESIDENT_CAP = 900;
+const VIEWPORT_RESIDENT_CAP = 900;
 
 /** Drop resident cards far outside `rect` (expanded 1.5x) when
  *  over cap; keepIds (selected/editing/dragging/connecting)
@@ -286,13 +286,13 @@ export function evictFarNodes(
 }
 
 /** Whole-pull plan: page in, or say too-big past cap. */
-export const WHOLE_PULL_MAX_NODES = 10000;
+const WHOLE_PULL_MAX_NODES = 10000;
 export const wholePullPlan = (totalNodes: number): "resident" | "page" | "too-big" =>
   totalNodes <= BIG_BOARD_NODES ? "resident"
     : totalNodes <= WHOLE_PULL_MAX_NODES ? "page" : "too-big";
 
 /** Viewport metrics for 运行状态 + tests. */
-export interface ViewportPerf {
+interface ViewportPerf {
   firstScreenCards: number; panCards: number; evicted: number;
   wholePages: number; cancels: number;
 }

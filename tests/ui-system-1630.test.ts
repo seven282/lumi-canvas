@@ -25,8 +25,9 @@ describe("UI 系统补齐 v1.6.30", () => {
       expect(src).not.toMatch(/\b[a-z-]+-\[-?\d+(?:\.\d+)?px\]/);
     }
     // Panel widths / chrome offsets are spacing steps now.
+    // v1.7.10: panel width lives in .asset-column (chrome.css).
     expect(read("client/src/components/panels/AssetPanels.tsx")).toContain(
-      "sm:w-85",
+      "asset-column",
     );
     // v1.6.68: rail position/ceiling live in the shared
     // --chrome-* geometry (styles/chrome.css), not utilities.

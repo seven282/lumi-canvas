@@ -7,7 +7,7 @@ import { clipSeconds } from "../../lib/primitives";
 import { shotSeqLabel } from "../../lib/node-utils";
 import { durationDistribution } from "../../lib/shot-duration";
 import { buildVoiceScript } from "../../lib/voice-script";
-import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
+import { exportFileName, saveNoticeText, saveTextFile, TEXT_MIME, MARKDOWN_MIME } from "../../lib/save-file";
 import type { CanvasNode } from "../../lib/types";
 import { Button } from "../ui/Button";
 import type { ShowNotice } from "../../lib/app-shared";
@@ -42,7 +42,7 @@ export function TimelineVoice(props: {
       const result = await saveTextFile(
         format === "md" ? script.markdown : script.text,
         exportFileName(props.boardName || "未命名项目", "配音稿", format),
-        format === "md" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8",
+        format === "md" ? MARKDOWN_MIME : TEXT_MIME,
       );
       props.showNotice(
         saveNoticeText(

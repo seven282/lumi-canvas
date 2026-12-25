@@ -65,7 +65,7 @@ const MESSAGES = {
   },
 } as const;
 
-export type MessageKey = keyof typeof MESSAGES;
+type MessageKey = keyof typeof MESSAGES;
 
 export function t(key: MessageKey, locale: Locale = getLocale()): string {
   return MESSAGES[key][locale];

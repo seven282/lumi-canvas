@@ -1,19 +1,21 @@
-import { memo, type RefObject } from "react";
+import type { FileInputRef } from "../../lib/app-shared";
+import type { Point } from "../../lib/types";
+import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { FileInput } from "../ui/Input";
 
 export const FileInputs = memo(function FileInputs(props: {
-  audioInputRef: RefObject<HTMLInputElement | null>;
-  batchInputRef: RefObject<HTMLInputElement | null>;
-  fileInputRef: RefObject<HTMLInputElement | null>;
-  folderInputRef: RefObject<HTMLInputElement | null>;
-  importFiles: (files: File[], origin?: { x: number; y: number; } | undefined) => Promise<void>;
-  importInputRef: RefObject<HTMLInputElement | null>;
-  lottieInputRef: RefObject<HTMLInputElement | null>;
-  onAudioChosen: (file: File, opts?: { spot?: { x: number; y: number; } | undefined; quiet?: boolean | undefined; } | undefined) => Promise<boolean>;
-  onFileChosen: (file: File, opts?: { spot?: { x: number; y: number; } | undefined; quiet?: boolean | undefined; } | undefined) => Promise<boolean>;
+  audioInputRef: FileInputRef;
+  batchInputRef: FileInputRef;
+  fileInputRef: FileInputRef;
+  folderInputRef: FileInputRef;
+  importFiles: (files: File[], origin?: Point | undefined) => Promise<void>;
+  importInputRef: FileInputRef;
+  lottieInputRef: FileInputRef;
+  onAudioChosen: (file: File, opts?: { spot?: Point | undefined; quiet?: boolean | undefined; } | undefined) => Promise<boolean>;
+  onFileChosen: (file: File, opts?: { spot?: Point | undefined; quiet?: boolean | undefined; } | undefined) => Promise<boolean>;
   onImportFile: (file: File) => Promise<void>;
-  onLottieChosen: (file: File, opts?: { spot?: { x: number; y: number; } | undefined; quiet?: boolean | undefined; } | undefined) => Promise<boolean>;
+  onLottieChosen: (file: File, opts?: { spot?: Point | undefined; quiet?: boolean | undefined; } | undefined) => Promise<boolean>;
 }) {
   const {
     audioInputRef, batchInputRef, fileInputRef, folderInputRef, importFiles, importInputRef,

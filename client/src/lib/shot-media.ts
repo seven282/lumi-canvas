@@ -1,17 +1,17 @@
 // card is never a timeline shot; a generated clip always beats the first-frame image animation, never the reverse.
 import { clipSeconds } from "./primitives";
 
-export type ShotRole = "timeline" | "reference" | "cover" | "final";
-export type ShotMediaKind = "video" | "image" | "missing";
+type ShotRole = "timeline" | "reference" | "cover" | "final";
+type ShotMediaKind = "video" | "image" | "missing";
 /** Playability, split from the persisted gen status (v1.6.82):
  *  a clip key whose URL never resolved is NOT a playable video. */
-export type ShotMediaState = "video-ready" | "key-unresolved"
+type ShotMediaState = "video-ready" | "key-unresolved"
   | "image-animation" | "missing";
-export type ShotMediaSource = "generated" | "imported" | "image" | "none";
-export type ShotGenStatus =
+type ShotMediaSource = "generated" | "imported" | "image" | "none";
+type ShotGenStatus =
   | "verified" | "ready" | "running" | "failed" | "pending";
 
-export interface ShotLike {
+interface ShotLike {
   kind?: string;
   title?: string;
   data: Record<string, string>;
@@ -137,7 +137,7 @@ export function resolveShotMedia(
   };
 }
 
-export interface ShotMediaSummary {
+interface ShotMediaSummary {
   total: number; video: number; image: number; missing: number;
   unresolved: number;
   running: number; failed: number; totalSec: number;

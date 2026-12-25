@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import { makeElement, type UiDesign, type UiElement } from "../lib/ui-design"; import { parseDesign, serializeDesign } from "../lib/ui-design-io";
 import { UI_BREAKPOINTS, breakpointOverflow } from "../lib/ui-variants";
 import { capturePointer } from "../lib/compat";
-import { applyFindingFix, critiqueDesign, type UiFinding } from "../lib/ui-critique";
+import { critiqueDesign, type UiFinding } from "../lib/ui-critique";
+import { applyFindingFix } from "../lib/ui-critique-fix";
 import { darkPreviewDesign } from "../lib/ui-font";
 import { gridPresetOf } from "../lib/ui-grid";
 import type { ShowNotice } from "../lib/app-shared";

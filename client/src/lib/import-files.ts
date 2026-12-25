@@ -1,7 +1,7 @@
 // Batch-import file classification and placement .
 import { IMPORT_BATCH_CAP } from "./constants";
 
-export type ImportFileKind = "image" | "audio" | "lottie";
+type ImportFileKind = "image" | "audio" | "lottie";
 
 /** dotLottie (.lottie) is a zipped package, not Lottie JSON: recognized
  *  read-only so import paths can explain instead of mis-parsing it. */
@@ -130,7 +130,7 @@ export function audioUploadProblem(head: Uint8Array, mimeType: string): string |
 /** One batch import is capped so a whole photo library dropped by accident cannot flood the board / upload queue.
  */
 
-export interface ImportPlan<T> {
+interface ImportPlan<T> {
   accepted: { file: T; kind: ImportFileKind }[];
   dotLottie: number;
   skipped: number;

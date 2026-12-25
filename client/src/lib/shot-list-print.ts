@@ -1,9 +1,8 @@
 // Printable shot list （镜头清单打印版): a standalone HTML
 import { dialogueChars } from "./dialogue-stats";
 import { escapeHtml } from "./primitives";
-export { escapeHtml } from "./primitives";
 
-export interface PrintShot {
+interface PrintShot {
   seq: string;
   title: string;
   scene: string;

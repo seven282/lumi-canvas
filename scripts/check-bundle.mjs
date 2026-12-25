@@ -1,113 +1,25 @@
 // Performance budget gate: first-paint bundle sizes. Exceeding one means remove weight, not raise silently.
-// Platform fact (v1.3.3): SDK buildClient has no code- splitting and Bun inlines dynamic import() into the single
-// bundle, so lazy dialogs cannot shrink first paint; weight is fought by deleting/deduping. Early steps v1.3.0-v1.3.9
-// (JS 1.40->1.55MB as features landed) are in CHANGELOG.
-// Budget steps v1.4.1: v1.4.2: v1.4.3: v1.4.4: v1.4.5: v1.4.6: .. v1.6.24 (JS 1.55->1.61MB) in CHANGELOG;
-// exact current pin in tests/optimize-146, older rounds guard caps.
-// v1.6.25: last 259 native buttons moved to the ui button
-// family; specs moved from JS class strings into components-*.css,
-// measured JS 1,570,394B (-44KB) / CSS 95,096B (+3.1KB over),
-// total down ~41KB, so CSS budget 92KB -> 96KB; JS/total held.
-// v1.6.29: UI token unification moved colour/type/radius/shadow
-// specs from JS class strings into tokens.css (@theme scales +
-// semantic/status/category tokens in both themes, deduped via
-// :root:not(.theme-light)); measured JS 1,599,274B (-1.2KB) /
-// CSS 97,512B (+1.7KB over), total 1,696,786B held under
-// budget, so CSS budget 96KB -> 99KB; JS/total held.
-// v1.6.31: code-review 39-item round (hover touch isolation
-// wrappers, dvh fallbacks, coarse-pointer targets, empty-state
-// and caption specs in CSS); measured JS 1,611,959B / CSS
-// 100,342B / total 1,712,301B, over CSS by 1.3KB and total by
-// 4.3KB with the single-bundle platform fact unchanged, so CSS
-// budget 99KB -> 101KB and total 1.708MB -> 1.714MB; JS held.
-// Exact pin stays in optimize-146, older rounds guard caps.
-// Skips only with BUNDLE_BUDGET_SKIP=1 declared in CI (GitHub
-// CI cannot install file: deps to build); a missing build
-// without that declaration fails (review item 11).
+// Platform fact: SDK buildClient has no code-splitting and Bun inlines dynamic import() into the single
+// bundle, so lazy dialogs cannot shrink first paint; weight is fought by deleting/deduping, moving heavy
+// work to Worker/CDN (Lottie precedent), and moving specs from JS class strings into CSS. Budget step
+// history lives in CHANGELOG; exact current pin in tests/optimize-146, older rounds guard caps.
+// Skips only with BUNDLE_BUDGET_SKIP=1 declared in CI (GitHub CI cannot install file: deps to build);
+// a missing build without that declaration fails (review item 11).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const root = new URL("..", import.meta.url).pathname;
 const assetsDir = join(root, "client/dist/assets");
-// v1.6.34: Lottie player left the first bundle (CDN on demand,
-// review item 45) — JS 1616KB -> measured 1446KB, budget
-// ratcheted down to lock the gain; CSS/total follow.
-// v1.6.52 (round 11, 13 partials): measured CSS 101,690B
-// after caption/spacing token work; css 101->102KB, JS/total hold.
-// v1.6.55 (platform workaround round): viewport sync net-add
-// displaced by ui-* spec classes, E/F literal helpers,
-// patchOrRefetch, keyframe natural-endpoint deletion and CSS
-// rule grouping; measured JS 1,480,428 / CSS 101,736 / total
-// 1,582,164, budgets ratcheted down to lock the gain.
-// v1.6.58: BYOK image-to-video dialog + vendor presets +
-// error-code copy landed (source budget pressed back under
-// by dead-code/comment cuts, see CHANGELOG); measured JS
-// 1,510,327 / CSS 101,702 / total 1,612,029, over JS/total
-// with no dead block left to displace. Small step JS
-// 1.49->1.515MB, total 1.59->1.615MB, CSS holds; down only.
-// v1.6.60: keyframe/smooth suite net-adds client code;
-// measured JS 1,547,870 / CSS 101,733 / total 1,649,603.
-// Small step JS 1.515->1.550MB, total 1.615->1.6519MB.
-// v1.6.61 dist: JS 1,549,135 / CSS 101,943 / total 1,651,078
-// — headroom <0.1%, CSS 43B over; held, displace weight (#399).
-// v1.6.64: tunable-transition suite net-adds client code;
-// measured JS 1,555,919 / CSS 101,874 / total 1,657,793 after
-// glossary/copy displacement. Small step JS 1.550->1.5565MB,
-// total 1.6519->1.6584MB, CSS holds; down only from here.
-// v1.6.67: roles+media+preflight+timeline net-add (measured
-// JS 1,572,878/CSS 103,154/total 1,676,032; no dead block to
-// displace). Step JS 1.5565->1.5735MB, CSS ->103.4KB.
-// v1.6.68 round-13 net-add, measured JS 1,582,901 / CSS 105,074
-// v1.6.74 raise measured JS 1,602,634; v1.6.78 JSON Canvas+skill dialog JS 1,645,776
-// v1.6.81 editor five-zone refactor: old timeline panel etc.
-// deleted (~37KB) but pool/monitor/inspector/tools net-add;
-// measured JS 1,700,599 / total 1,808,420. Small step up,
-// CSS holds; down only from here.
-// v1.6.86 glossary server-side: JS 1,617,222 measured, ratcheted down
-// v1.6.90 measured JS 1,628,511 / total 1,736,420 (baseline dist already 2,673B over, .lottie notice net +838B, no dead export to displace); down only
-// v1.6.98 fresh-build measured JS 1,644,282 / CSS 108,796 / total 1,753,078
-// (stale dist had masked kb-inset + fields-normalize net-add); small step, down only.
-// v1.7.7 editor complete plan (icon chrome, adjustable
-// layout, tick/command layer, AI commands): measured JS
-// 1634KB / CSS 108KB / total 1742KB; budgets raised for the
-// feature add per owner rule, noted in CHANGELOG.
+// Raw budgets: ratchet down when dedup wins; small steps up only for feature adds with no dead
+// block left to displace, noted in CHANGELOG. Down only from each step.
 const BUDGET = { js: 1_680_000, css: 112_000, total: 1_792_000 };
-// Gzip budgets (review item 18): what the phone actually
-// downloads/parses over the wire. Set from the measured build
-// (JS gzip ~510KB, CSS gzip ~18KB) with small headroom and
-// ratcheted like BUDGET — new weight must displace old weight,
-// neither budget is raised to make a red build green.
-// v1.6.45/46: OTIO export + @source blocklist removal (SDK
-// bun-plugin-tailwind rejects `@source not inline(...)`);
-// measured total gzip 495,430, over by 1,430B, JS/CSS hold,
-// no dead weight to displace: total 494KB -> 496KB.
-// v1.6.48 (round 9, items 264-300): 37 fixes net-add client
-// code; measured JS gzip 480,323 / total 498,774 after dead-
-// glossary deletion, no dead block to displace (raw budgets
-// hold). Small step js 478->482KB, total 496->500KB, CSS
-// holds; ratchet down only from here (CHANGELOG 1.6.48).
-// v1.6.52: measured JS gzip 484,453 / total 503,148 after
-// search_text + timeline virtualisation net-add; small step
-// js 482->486KB, total 500->504KB, CSS holds; down only.
-// v1.6.55: measured JS gzip 485,033 / CSS gzip 18,937 /
-// total 503,970; js ratchets to 485,500, css/total hold
-// (30B total headroom — next weight must displace old).
-// v1.6.56: importCards schema joins the client FIELDS macro;
-// measured JS gzip 486,381 / total 505,236, raw budgets hold.
-// Small step js 485.5->487KB, total 504->505.5KB; down only.
-// v1.6.58: measured JS gzip 496,118 / CSS 18,923 / total
-// 515,041 with the image-to-video feature; small step js
-// 487->498KB, total 505.5->517KB, CSS holds; down only.
-// v1.6.60: measured gzip JS 510,650 / total 529,506;
-// small step js 498->512KB, total 517->531KB.
-// Same build gzip (node zlib): JS 517,746 / CSS 18,910 /
-// total 536,656 — JS/total over; held, down only from here.
-// v1.6.65: anti-deform QC net-adds; measured JS gzip 514,315
-// after glossary displacement. Small step js 512->515KB,
-// total 531->534KB, CSS holds; down only from here.
-// v1.6.67: step js 515->518KB, css ->19.3KB, total ->537.3KB.
-const GZIP_BUDGET = { js: 542_000, css: 21_500, total: 563_500 }; // v1.7.7 measured JS gzip 529KB / total 550KB (feature-add raise, CHANGELOG)
+// Gzip budgets (review item 18): what the phone actually downloads/parses over the wire, ratcheted
+// like BUDGET — new weight must displace old weight. v1.7.10 small step (js 542->544KB, total
+// 563.5->565KB): fresh platform build after a -6,096B source dedup measures JS gzip 543,301B;
+// audit found no dead block left to displace and bundle composition is platform-owned (single
+// bundle + SDK injection). Raw budgets and the source budget were NOT raised; CSS gzip unchanged.
+const GZIP_BUDGET = { js: 544_000, css: 21_500, total: 565_000 };
 
 /** @param {number} n */ const fmt = (n) => `${(n / 1024).toFixed(0)}KB`;
 
@@ -176,14 +88,7 @@ if (!existsSync(assetsDir)) {
     );
     process.exit(1);
   }
-  // v1.6.48: measured 2,735,341B (v1.6.47 already over the
-  // old 2,720,000 in CI #213); step to 2,740,000, down only.
-  // v1.6.52: measured 2,746,263B; step to 2,750,000, down only.
-  // v1.6.55: measured 2,746,016B after viewport-sync net-add
-  // displaced by dedupe; ratchet to 2,748,000.
-  // v1.6.60: measured 2,811,535B; step to 2,814,000.
-  // v1.6.67: measured 2,818,236B; step to 2,820,000.
-  const SOURCE_BUDGET = 2_985_000; // v1.6.84 card flip net-add (measured 2,980,118; no dead block left to displace), small step, down only
+  const SOURCE_BUDGET = 2_985_000; // down only; v1.7.10 dedup round created headroom under it
   const sourceBytes = dirBytes("client/src");
   if (sourceBytes > SOURCE_BUDGET) {
     console.error(

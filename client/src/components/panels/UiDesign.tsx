@@ -16,6 +16,7 @@ import { exportHtml } from "../../lib/ui-design-export";
 import { isDarkDesign } from "../../lib/ui-font";
 import { measureGaps, snapToStep } from "../../lib/ui-glyphs";
 import { UiElementView } from "./UiPreview";
+export { UiGenerateDialog, PrototypePreview, blankUiDesign, type PrototypeScreen } from "./UiGenerate";
 import { UiChecklistPanel } from "./UiChecklist";
 import { UiDesignLeftPanel } from "./UiDesignLeftPanel";
 import { UiDesignAiTab } from "./UiDesignAiTab";
@@ -28,7 +29,6 @@ import { UiUsageStats } from "./UiUsageStats";
 import { UiFlowCheck } from "./UiFlowCheck";
 import { UiSafeAreaControls, UiSafeAreaOverlay } from "./UiSafeArea";
 import { UI_GRID_PRESETS, gridColumns, offGridCount, snapDesignToGrid } from "../../lib/ui-grid";
-export { UiDesignPreview, UiElementView } from "./UiPreview";
 // #491 same save-folder dialog as every other export.
 function downloadText(filename: string, text: string, mime = "text/plain") {
   void saveTextFile(text, filename, `${mime};charset=utf-8`);
@@ -536,5 +536,4 @@ export function UiDesignEditor(props: UiDesignEditorProps) {
   );
 }
 
-export { UiGenerateDialog, PrototypePreview, blankUiDesign, type PrototypeScreen } from "./UiGenerate";
 export { parseDesign, serializeDesign };

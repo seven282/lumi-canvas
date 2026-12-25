@@ -1,7 +1,7 @@
+import type { SetBoolState, SetCardData } from "../../../lib/app-shared";
 import { lottieSummaryOf } from "../../../lib/lottie";
-import { LottieSection } from "../AnimSections";
+import { LottieSection } from "../AnimLottieSections";
 import type { InspectorProps } from "./InspectorProps";
-import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import type { CanvasNode, StringMap } from "../../../lib/types";
 
@@ -10,8 +10,8 @@ export function LottieInspectorSection(input: {
   data: StringMap;
   node: CanvasNode;
   props: InspectorProps;
-  setAnimOpen: Dispatch<SetStateAction<boolean>>;
-  setData: Dispatch<SetStateAction<StringMap>>;
+  setAnimOpen: SetBoolState;
+  setData: SetCardData;
   title: string;
 }) {
   const { animOpen, data, node, props, setAnimOpen, setData, title } = input;

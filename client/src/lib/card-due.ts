@@ -39,7 +39,7 @@ export function dueDaysLeft(
   if (!due) return null;
   return dayNumber(due) - dayNumber(today);
 }
-export type DueState = "overdue" | "today" | "soon" | "later" | "none";
+type DueState = "overdue" | "today" | "soon" | "later" | "none";
 
 export function dueState(
   data: StringMap,

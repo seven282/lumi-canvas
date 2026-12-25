@@ -4,7 +4,7 @@
 // keep-good-names rule live here so they stay unit-testable and
 // the client preview applies through the existing batch update.
 
-export interface RenameCandidate {
+interface RenameCandidate {
   id: number;
   kind: string;
   title: string;

@@ -3,7 +3,7 @@
 // Split from shell-layout.ts (file-size ratchet); the guard
 // there publishes this as --kb for bottom chrome.
 
-export interface VisualViewportLike {
+interface VisualViewportLike {
   height: number;
   offsetTop?: number;
   scale?: number;

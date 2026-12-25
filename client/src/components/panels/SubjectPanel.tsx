@@ -1,4 +1,4 @@
-import { useDebouncedValue } from "../../hooks/useDebouncedValue"; import { ICON_SIZE } from "../../lib/tokens";
+import type { AssetsTab, IdFn } from "../../lib/app-shared"; import { useDebouncedValue } from "../../hooks/useDebouncedValue"; import { ICON_SIZE } from "../../lib/tokens";
 import { api } from "../../api";
 import { KIND_META } from "../../lib/kind-meta";
 import { fetchSubjects, subjectBundleSummary } from "../../lib/subject-asset";
@@ -6,7 +6,7 @@ import { SafeImage } from "../canvas/SafeImage";
 import { Button } from "../ui/Button";
 import { EmptyState, SkeletonRows } from "../ui/Feedback";
 import { Input } from "../ui/Input";
-import { AssetsHeader } from "./BoardMenu";
+import { AssetsHeader } from "./CardTemplatesPanel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fingerprint, Package, Plus, Search, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -37,13 +37,13 @@ function SubjectRow(props: {
  *  insert into this canvas or reference straight onto the selected shot. */
 export function SubjectPanel(props: {
   leaving: boolean;
-  tab: "list" | "library" | "subjects" | "history";
-  onTabChange: (tab: "list" | "library" | "subjects" | "history") => void;
+  tab: AssetsTab;
+  onTabChange: (tab: AssetsTab) => void;
   readOnly: boolean;
   selectedShotTitle: string | null;
-  onInsert: (id: number) => void;
-  onInsertAndLink: (id: number) => void;
-  onApplyAsset: (id: number) => void;
+  onInsert: IdFn;
+  onInsertAndLink: IdFn;
+  onApplyAsset: IdFn;
   onCreateSubject: () => void;
   onClose: () => void;
 }) {
@@ -66,7 +66,7 @@ export function SubjectPanel(props: {
   return (
     <aside
       aria-label="主体库"
-      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-85`}
+      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"}`}
     >
       <AssetsHeader tab={props.tab} onTabChange={props.onTabChange} countLabel={library.data && library.data.total > items.length ? `${items.length} 个主体（共 ${library.data.total} 个，缩小关键词更准）` : `${items.length} 个主体`} onClose={props.onClose} />
       <div className="u-row15 px-3 pt-2.5">

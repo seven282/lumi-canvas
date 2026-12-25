@@ -59,8 +59,12 @@ describe("工程：行数上限（v1.4.0 再收紧到 600）", () => {
     expect(read("server/src/shared.ts")).toContain(
       'from "./shared-generation"',
     );
-    expect(read("client/src/components/panels/AnimSections.tsx")).toContain(
-      'from "./AnimLottieSections"',
+    // v1.7.10 dedup: re-export shim removed; consumers import the split module directly.
+    expect(read("client/src/hooks/useLottieAndImport.ts")).toContain(
+      'from "../components/panels/AnimLottieSections"',
+    );
+    expect(read("client/src/components/panels/AnimSections.tsx")).not.toContain(
+      "function LottiePlayer",
     );
     expect(read("client/src/hooks/useCanvasPointer.ts")).toContain(
       'from "./useCanvasPointerAux"',

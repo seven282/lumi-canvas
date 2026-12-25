@@ -3,6 +3,7 @@
 // with dividers; clip-type colours match the pool; video
 // filmstrip / audio waveform / subtitle colour chips;
 // transitions are draggable segments at the cut point.
+import type { UpdateShotDataFn, OnBatchShotDataFn, IdFn, NodeFn } from "../../lib/app-shared";
 import {
   AudioLines, Captions, Clapperboard, Crosshair, Eye, EyeOff,
   Link2, Lock, Magnet, MoreHorizontal, Plus, Redo2, Scan,
@@ -17,7 +18,7 @@ import {
 import { resamplePeaks } from "../../lib/timeline-keyframes";
 import { observeResize } from "../../lib/compat";
 import { ICON_SIZE } from "../../lib/tokens";
-import type { CanvasNode, StringMap } from "../../lib/types";
+import type { CanvasNode } from "../../lib/types";
 import { IconButton, Pressable } from "../ui/Button";
 import { MenuItem, MenuPanel } from "../ui/Menu";
 import { Slider } from "../ui/Toggles";
@@ -40,10 +41,10 @@ export function EditorTimeline(props: {
   onPick: (id: number, start: number, type: SelType) => void;
   onReorder: (ordered: CanvasNode[]) => void;
   shots: CanvasNode[];
-  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
-  onBatchShotData: (u: { shot: CanvasNode; patch: StringMap }[]) => void;
-  onSplit: () => void; onDeleteClip: (shot: CanvasNode) => void;
-  onDropNode: (id: number) => void;
+  onUpdateShotData: UpdateShotDataFn;
+  onBatchShotData: OnBatchShotDataFn;
+  onSplit: () => void; onDeleteClip: NodeFn;
+  onDropNode: IdFn;
   onTransition: (clip: EditorClip) => void;
   canUndo?: boolean; canRedo?: boolean;
   onUndo?: () => void; onRedo?: () => void;

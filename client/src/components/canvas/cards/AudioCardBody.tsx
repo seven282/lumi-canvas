@@ -1,11 +1,11 @@
 import { waveformPeaks, audioDurationOf, formatDuration } from "../../../lib/node-utils";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { AudioLines, Lock, Pause, Play } from "lucide-react";
-import type { RefObject, CSSProperties } from "react";
+import type { RefObject } from "react";
 import type { CanvasNode } from "../../../lib/types";
 import { FavoriteStar } from "../../ui/Feedback";
 import { IconButton } from "../../ui/Button";
-import type { Setter } from "../../../lib/app-shared";
+import type { Setter, LayerVisFn } from "../../../lib/app-shared";
 
 export function AudioCardBody(props: {
   audioDur: number;
@@ -14,7 +14,7 @@ export function AudioCardBody(props: {
   audioTime: number;
   favorite: boolean;
   layerLocked: boolean;
-  layerVis: (id: string) => CSSProperties;
+  layerVis: LayerVisFn;
   node: CanvasNode;
   setAudioDur: Setter<number>;
   setAudioPlaying: Setter<boolean>;

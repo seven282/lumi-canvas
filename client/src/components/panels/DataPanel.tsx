@@ -12,7 +12,7 @@ import { useState } from "react";
 import { nextPageLimit } from "../../lib/paging";
 import { BACKUP_REMINDER_OPTIONS, backupReminder } from "../../lib/backup-reminder";
 import { readBackupReminderDays, readBackupSnoozeUntil, writeBackupReminderDays } from "../../lib/prefs";
-import type { ShowNotice, VoidFn } from "../../lib/app-shared";
+import type { ShowNotice, VoidFn, InvalidateBoard, IdFn, BoolFn } from "../../lib/app-shared";
 
 export function DataPanel(props: {
   tab: "trash" | "activity" | "backup" | "ops";
@@ -21,8 +21,8 @@ export function DataPanel(props: {
   activeBoardId: number | null;
   activeBoardName: string;
   showNotice: ShowNotice;
-  invalidate: (reason: string) => void;
-  onSwitchBoard: (id: number) => void;
+  invalidate: InvalidateBoard;
+  onSwitchBoard: IdFn;
   autoBackup: { enabled: boolean; intervalMin: number; lastAt: number; lastErrorAt?: number };
   onAutoBackupChange: (patch: { enabled?: boolean; intervalMin?: number }) => void;
   onBackupNow: VoidFn;
@@ -36,7 +36,7 @@ export function DataPanel(props: {
     visibleCount: number;
     smoothMode: boolean;
   };
-  onToggleSmoothMode: (on: boolean) => void;
+  onToggleSmoothMode: BoolFn;
   onDetectDuplicates: VoidFn;
   /** Read-only preview: destructive/backup actions hide; viewing trash/activity/ops stays available. */
   readOnly: boolean;
@@ -361,7 +361,7 @@ export function DataPanel(props: {
               </div>
               <div className="mt-3 u-card2 p-3.5">
                 <p className="text-sm font-semibold">备份提醒</p>
-                <p className="mt-1 text-xs leading-relaxed text-dim">
+                <p className="text-xs leading-relaxed text-dim mt-1">
                   {props.autoBackup.enabled
                     ? "自动备份开着，不用提醒；关掉自动备份后按下面间隔提醒。"
                     : `${reminderState.label}。超过间隔没备份，画布顶部会提醒一次，点掉可延后一天。`}

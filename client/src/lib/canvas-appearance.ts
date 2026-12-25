@@ -2,7 +2,7 @@
 
 import { CONTENT_CANVAS_BG } from "./tokens";
 
-export interface CanvasBgPreset {
+interface CanvasBgPreset {
   key: string;
   label: string;
   /** null = follow theme (--canvas / --dot tokens). */

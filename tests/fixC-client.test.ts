@@ -5,10 +5,8 @@
 // 300 dot-grid layer phase. Pure logic + token file reads.
 import { describe, expect, test } from "bun:test";
 import { read } from "./source-read";
-import {
-  parseOfflineCache,
-  shouldLoadOfflineCache,
-} from "../client/src/lib/offline-cache";
+import { shouldLoadOfflineCache } from "../client/src/lib/offline-cache";
+import { parseOfflineCache } from "../client/src/lib/prefs-payloads";
 import { unsharpPixelsRows } from "../client/src/lib/anim-export";
 import { BOARD_QUERY_OPTIONS } from "../client/src/hooks/useWorkspaceData";
 import { fetchAllPages, nextPageLimit } from "../client/src/lib/paging";

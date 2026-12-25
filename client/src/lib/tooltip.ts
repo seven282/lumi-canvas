@@ -3,7 +3,7 @@ import { browserStorage } from "./compat";
 
 export const TOOLTIP_DELAY_MS = 450;
 export const TOOLTIP_LONG_PRESS_MS = 500;
-export const TOOLTIP_PREF_KEY = "canvas-show-tooltips";
+const TOOLTIP_PREF_KEY = "canvas-show-tooltips";
 
 let enabled = true;
 let installed = false;

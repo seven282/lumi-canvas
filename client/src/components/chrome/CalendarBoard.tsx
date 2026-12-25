@@ -1,4 +1,5 @@
 // Calendar dialog （日历视图): deadlines as a month grid.
+import type { NodeFn } from "../../lib/app-shared";
 import { useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
@@ -18,7 +19,7 @@ export function CalendarBoard(props: {
   nodes: CanvasNode[];
   readOnly: boolean;
   onClose: () => void;
-  onLocate: (node: CanvasNode) => void;
+  onLocate: NodeFn;
   onSetDue: (node: CanvasNode, due: string) => void;
 }) {
   const today = todayKey();

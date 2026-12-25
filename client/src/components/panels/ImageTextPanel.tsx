@@ -5,7 +5,7 @@ import { FONT_PRESETS, MAX_OVERLAY_LAYERS, SHAPE_TYPES, newOverlayLayer } from "
 import { IMAGE_TEXT_PRESETS } from "../../lib/image-hash-annotations";
 import { TEXT_COLORS } from "../../lib/text-style";
 import { SWATCH_NONE, SWATCH_RAINBOW, ICON_SIZE } from "../../lib/tokens";
-import { LayerSwatches } from "./LayersPanel";
+import { LayerSwatches } from "./LayerSwatches";
 import { Bold, Trash2 } from "lucide-react";
 import type { useImageEditor } from "../../hooks/useImageEditor";
 

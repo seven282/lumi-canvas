@@ -9,7 +9,7 @@ import { mapWithConcurrency } from "./canvas-png-scale";
 import { planFilmExport, type PipelineAudio, type PipelineShot } from "./shot-pipeline";
 import { bezierOf, cutOffsetOf, exportFpsOf, frameInterpOn, handleOf, motionBlurOn, parsePropKeyframes, parseSpeedKeyframes, pipPlanAt, pipTransitionOf, pushCapOf, remapSpeedProgress, samplePropKeyframe, transAlignOf, transFeatherOf, type PipTransition } from "./keyframe-motion";
 
-export interface FilmExportShot extends PipelineShot {
+interface FilmExportShot extends PipelineShot {
   /** Real clip only: a shot without one blocks the export,
    *  an image never substitutes for it. */
   videoUrl?: string | null;
@@ -77,7 +77,7 @@ export function drawSubtitle(
   ctx.restore();
 }
 
-export interface FilmExportOptions {
+interface FilmExportOptions {
   signal?: AbortSignal;
 }
 

@@ -82,7 +82,7 @@ function parseIpv4(host: string): number[] | null {
  *  multicast and reserved space are all refused. WHATWG URL
  *  already normalizes integer/octal/hex forms (2130706433,
  *  0x7f000001) to dotted quad, so they land here too. */
-export function isNonGlobalIpv4(nums: number[]): boolean {
+function isNonGlobalIpv4(nums: number[]): boolean {
   const [a = 0, b = 0, c = 0] = nums;
   return (
     a === 0 ||
@@ -136,7 +136,7 @@ function parseIpv6(host: string): number[] | null {
   return [...head, ...Array.from({ length: missing }, () => 0), ...tail];
 }
 
-export function isNonGlobalIpv6(groups: number[]): boolean {
+function isNonGlobalIpv6(groups: number[]): boolean {
   const [g0 = 0, g1 = 0, g2 = 0, g3 = 0, g4 = 0, g5 = 0, g6 = 0, g7 = 0] =
     groups;
   // v4-mapped ::ffff:a.b.c.d — judge the embedded IPv4.

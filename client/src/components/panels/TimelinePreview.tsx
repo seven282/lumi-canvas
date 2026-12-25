@@ -1,3 +1,4 @@
+import type { NodeFn } from "../../lib/app-shared";
 import { animCssTransform, animLabel, animProgressAt, animSettingsOf, animTransform } from "../../lib/animation";
 import { ICON_SIZE } from "../../lib/tokens";
 import { clamp, clipSeconds } from "../../lib/primitives";
@@ -17,7 +18,7 @@ export function TimelinePreview(props: {
   shots: CanvasNode[];
   nodes: CanvasNode[];
   edges: CanvasEdge[];
-  onSelect: (shot: CanvasNode) => void;
+  onSelect: NodeFn;
   onClose: () => void;
 }) {
   const [index, setIndex] = useState(0);

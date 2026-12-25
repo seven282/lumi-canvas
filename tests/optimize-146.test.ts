@@ -158,6 +158,7 @@ describe("入口与版本（防重复入口 / 防漏同步）", () => {
     expect(bundle).toContain(
       "const BUDGET = { js: 1_680_000, css: 112_000, total: 1_792_000 };",
     );
-    expect(bundle).toContain("v1.4.6:");
+    // v1.7.10 dedup: budget step history condensed into CHANGELOG.
+    expect(bundle).toContain("history lives in CHANGELOG");
   });
 });

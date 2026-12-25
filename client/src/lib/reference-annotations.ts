@@ -2,7 +2,7 @@
 
 import { CONTENT_BRAND, CONTENT_PAPER } from "./tokens";
 /** One circled spot on a card image; x/y/w/h are 0-1 fractions. */
-export interface ReferenceAnnotation {
+interface ReferenceAnnotation {
   x: number;
   y: number;
   w: number;

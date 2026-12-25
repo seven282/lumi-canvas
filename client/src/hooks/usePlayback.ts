@@ -2,11 +2,12 @@
 // the truth while a real clip plays; a rAF fallback only advances
 // image/missing clips. Seek writes video.currentTime directly so
 // the preview frame and the playhead never disagree.
+import type { IdFn } from "../lib/app-shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { EditorClip } from "../lib/studio";
 
 export function usePlayback(clips: EditorClip[], total: number,
-  onClip: (id: number) => void) {
+  onClip: IdFn) {
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);

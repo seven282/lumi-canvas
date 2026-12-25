@@ -34,7 +34,7 @@ import type { InspectorProps } from "./inspector/InspectorProps";
 export type { InspectorProps } from "./inspector/InspectorProps";
 
 /** Up-front fields per kind; rest fold into 「更多设定」. Adapters show all. `category` joins the 分类/标签 row. */
-export const PRIMARY_FIELDS: Partial<Record<Kind, string[]>> = {
+const PRIMARY_FIELDS: Partial<Record<Kind, string[]>> = {
   text: ["text"],
   shape: ["label"],
   audio: ["note", "transcript", "speaker"],

@@ -1,11 +1,11 @@
-import type { MenuKey } from "./useCanvasUiState";
-import type { BoardStateSnapshot, ContextMenuState, ShowNotice, BatchUpdateNodesMutation, SetSelectedId, SetIdState, RevealSpot, SetBoolState, Setter, VoidFn } from "../lib/app-shared";
+
+import type { BoardStateSnapshot, ContextMenuState, ShowNotice, BatchUpdateNodesMutation, SetSelectedId, SetIdState, RevealSpot, SetBoolState, Setter, VoidFn, SetOverridesFn, SetSelectionFn, PanelRef, CloseMenusFn, SetContextMenuFn, DeleteEdgeMutation, NodesFn, FitAllFn, ZoomStepFn, BoolFn } from "../lib/app-shared";
 import { classifyImportFile, isDotLottieFile } from "../lib/import-files";
 import { KIND_META } from "../lib/kind-meta";
 import { frameMembers, isLayerLocked } from "../lib/node-utils";
-import type { UseMutationResult } from "@tanstack/react-query";
-import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
-import type { CanvasNode, NodeMap } from "../lib/types";
+
+import { useEffect, type RefObject } from "react";
+import type { CanvasNode, NodeMap, Point } from "../lib/types";
 import { isMinimapToggleKey, shortcutActionOf } from "../lib/shortcuts";
 import { type FlipAxis, flipKeyAxis } from "../lib/card-flip";
 import { nextFocusZone, shouldYieldNativeKey, type FocusZone, type KeyTargetInfo } from "../lib/keyboard-yield";
@@ -15,24 +15,24 @@ export function useKeyboardShortcuts(props: {
   batchUpdateNodes: BatchUpdateNodesMutation;
   cancelGesture: () => boolean;
   clipboardRef: RefObject<BoardStateSnapshot | null>;
-  closeMenus: (except?: MenuKey | undefined) => void;
+  closeMenus: CloseMenusFn;
   contextMenu: ContextMenuState | null;
   copySelectionToClipboard: () => boolean;
-  createFrameAround: (targets: CanvasNode[]) => void;
-  deleteEdge: UseMutationResult<{ ok: true; }, Error, number, unknown>;
+  createFrameAround: NodesFn;
+  deleteEdge: DeleteEdgeMutation;
   deleteSelection: VoidFn;
   duplicateSelection: VoidFn;
   finishGuide: VoidFn;
   flipSelection: (axis: FlipAxis) => void;
-  fitAll: (animate?: boolean) => void;
+  fitAll: FitAllFn;
   zoomToSelection: VoidFn;
   toggleMinimap: VoidFn;
   handTool: boolean;
   selectAllWhole: VoidFn;
-  importFiles: (files: File[], origin?: { x: number; y: number; } | undefined) => Promise<void>;
+  importFiles: (files: File[], origin?: Point | undefined) => Promise<void>;
   nodeById: NodeMap;
   nodes: CanvasNode[];
-  openPanel: { kind: "generate" | "inspector"; nodeId: number; } | null;
+  openPanel: PanelRef | null;
   pasteClipboard: VoidFn;
   previewId: number | null;
   readOnly: boolean;
@@ -43,14 +43,14 @@ export function useKeyboardShortcuts(props: {
   selectedIds: number[];
   selectedNodes: CanvasNode[];
   setConnectFromId: SetIdState;
-  setContextMenu: Setter<ContextMenuState | null>;
-  setHandTool: (v: boolean) => void;
-  setOpenPanel: Dispatch<SetStateAction<{ kind: "generate" | "inspector"; nodeId: number; } | null>>;
-  setOverrides: Dispatch<SetStateAction<Record<number, { x: number; y: number; w: number; h: number; }>>>;
+  setContextMenu: SetContextMenuFn;
+  setHandTool: BoolFn;
+  setOpenPanel: Setter<PanelRef | null>;
+  setOverrides: SetOverridesFn;
   setPreviewId: SetIdState;
   setSelectedEdgeId: SetIdState;
   setSelectedId: SetSelectedId;
-  setSelection: (ids: number[], primary?: number | null | undefined) => void;
+  setSelection: SetSelectionFn;
   setShowAiChat: SetBoolState;
   setShowAssets: SetBoolState;
   setShowHelp: SetBoolState;
@@ -84,7 +84,7 @@ export function useKeyboardShortcuts(props: {
   spaceDownRef: RefObject<boolean>;
   textToolArmed: boolean;
   undo: VoidFn;
-  zoomStep: (factor: number) => void;
+  zoomStep: ZoomStepFn;
 }) {
   const {
     batchUpdateNodes, cancelGesture, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,

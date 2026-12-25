@@ -1,9 +1,10 @@
+import type { LayerVisFn } from "../../../lib/app-shared";
 import { lottieSettingsOf, lottieSummaryOf } from "../../../lib/lottie";
 import { ICON_SIZE } from "../../../lib/tokens";
-import { LottiePlayer } from "../../panels/AnimSections";
+import { LottiePlayer } from "../../panels/AnimLottieSections";
 import { CirclePlay, Lock, Pause, Play } from "lucide-react";
 import { useLottiePlayback } from "../../../hooks/useLottiePlayback";
-import type { CSSProperties } from "react";
+
 import type { CanvasNode } from "../../../lib/types";
 import { FavoriteStar } from "../../ui/Feedback";
 import { IconButton } from "../../ui/Button";
@@ -11,7 +12,7 @@ import { IconButton } from "../../ui/Button";
 export function LottieCardBody(props: {
   favorite: boolean;
   layerLocked: boolean;
-  layerVis: (id: string) => CSSProperties;
+  layerVis: LayerVisFn;
   node: CanvasNode;
 }) {
   const { favorite, layerLocked, layerVis, node } = props;

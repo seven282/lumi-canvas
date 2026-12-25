@@ -33,7 +33,7 @@ import type { Ctx } from "@hatch/space-sdk";
  *  (scoped to one card the viewer can already see) and
  *  getSnapshotPreview stays (history diff; its blobKeys are the
  *  same keys getBoard already returns). */
-export const VIEWER_READ_ACTIONS = new Set([
+const VIEWER_READ_ACTIONS = new Set([
   "getWorkspace",
   "getBoard",
   "getBoardViewport",
@@ -57,7 +57,7 @@ export const VIEWER_READ_ACTIONS = new Set([
   "logClientActivity",
 ]);
 
-export function viewerRole(ctx: Ctx): string | null {
+function viewerRole(ctx: Ctx): string | null {
   const viewer = ctx.viewer;
   if (!viewer) return null;
   if (viewer.source === "peer") return viewer.role;
@@ -78,13 +78,13 @@ export function isOwnerViewer(ctx: Ctx): boolean {
 /** Owner-only actions (review17 #549): sendToChat spawns an
  *  owner agent task framed as the user speaking, so use/edit
  *  visitors must never reach it. */
-export const OWNER_ONLY_ACTIONS = new Set(["sendToChat"]);
+const OWNER_ONLY_ACTIONS = new Set(["sendToChat"]);
 
 /** Permanent / whole-board-replacing actions: owner or "edit"
  *  only. A "use" viewer keeps ordinary editing but cannot purge
  *  the trash, delete a project, or replace/restore whole-board
  *  state over other people's work (fix 265). */
-export const DESTRUCTIVE_ACTIONS = new Set([
+const DESTRUCTIVE_ACTIONS = new Set([
   "deleteBoard",
   "purgeTrash",
   "emptyTrash",
@@ -101,14 +101,14 @@ export const DESTRUCTIVE_ACTIONS = new Set([
  *  No viewer at all is the owner's own task/agent (allowed);
  *  a local viewer acting on behalf of an edit peer is writable
  *  via its role even though isOwnerViewer() is false for BYOK. */
-export function isReadOnlyViewer(ctx: Ctx): boolean {
+function isReadOnlyViewer(ctx: Ctx): boolean {
   if (!ctx.viewer) return false;
   if (isOwnerViewer(ctx)) return false;
   const role = viewerRole(ctx);
   return role !== "use" && role !== "edit";
 }
 
-export function assertViewerMayRun(
+function assertViewerMayRun(
   ctx: Ctx,
   actionName: string,
   args?: unknown,

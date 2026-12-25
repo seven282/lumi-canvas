@@ -3,13 +3,13 @@ import type { UiDesign, UiElementType } from "./ui-design";
 import { UI_VARIANTS, activeVariantKey } from "./ui-variants";
 import { UI_ELEMENT_LABELS } from "./ui-usage";
 
-export interface VariantMatrixCell {
+interface VariantMatrixCell {
   key: string;
   label: string;
   count: number;
 }
 
-export interface VariantMatrixRow {
+interface VariantMatrixRow {
   type: UiElementType;
   label: string;
   total: number;

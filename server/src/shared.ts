@@ -21,7 +21,7 @@ export {
 } from "./shared-generation";
 export { stylePromptSuffix } from "./shared-style";
 
-export const dataSchema = z.record(z.string(), z.string().max(120_000));
+const dataSchema = z.record(z.string(), z.string().max(120_000));
 
 export const nodeOut = z.object({
   id: z.number(),

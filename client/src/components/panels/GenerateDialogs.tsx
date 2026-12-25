@@ -6,7 +6,7 @@ import { VIEW_PRESETS } from "../../lib/image-refine";
 import { referencePayloadFor } from "../../lib/image-tools";
 import { parseAnnotations } from "../../lib/image-hash-annotations";
 import type { CanvasNode } from "../../lib/types";
-import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
+import { type PatchBoard, patchOrRefetch, patchOneNode } from "../../lib/board-patch";
 import { attachGeneratedThumbnail } from "../../lib/generated-thumbnail";
 import { Button, TileButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
@@ -15,20 +15,18 @@ import { Badge, Spinner } from "../ui/Feedback";
 import { Check, LayoutGrid, Loader2, Play, RefreshCw, Square } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { FIELDS } from "../../lib/fields";
-import type { ShowNotice, VoidFn } from "../../lib/app-shared";
+import type { ShowNotice, VoidFn, InvalidateBoard, IdFn } from "../../lib/app-shared";
 
 // image editor / trash-activity-backup panel ----
 
-export { StoryProjectDialog } from "./StoryProjectDialog";
 
-export interface VariantSlot {
+interface VariantSlot {
   status: "waiting" | "loading" | "done" | "error";
   generationId?: number;
   imageUrl?: string;
   placed?: boolean;
 }
 
-export { BatchEditDialog } from "./BatchEditDialog";
 
 export function MultiAngleDialog(props: {
   node: CanvasNode;
@@ -93,9 +91,9 @@ export function VariantPicker(props: {
   locked: boolean;
   onClose: VoidFn;
   showNotice: ShowNotice;
-  invalidate: (reason: string) => void;
+  invalidate: InvalidateBoard;
   patchBoard: PatchBoard;
-  onPlaced: (id: number) => void;
+  onPlaced: IdFn;
 }) {
   const { node } = props;
   const [instruction, setInstruction] = useState(props.initialInstruction);
@@ -166,8 +164,7 @@ export function VariantPicker(props: {
     });
     patchOrRefetch(props.patchBoard, props.invalidate, { nodes: [placed], edges: edge ? [edge] : [], });
     attachGeneratedThumbnail(placed.id, placed.imageBlobKey, placed.imageUrl,
-      (patch) => patchOrRefetch(props.patchBoard, props.invalidate,
-        { nodePatches: new Map([[placed.id, patch]]) }));
+      (patch) => patchOneNode(props.patchBoard, props.invalidate, placed.id, patch));
     setSlots((prev) => prev.map((s, i) => (i === index ? { ...s, placed: true } : s)),);
     return placed;
   };
@@ -228,8 +225,7 @@ export function VariantPicker(props: {
           }]]),
         });
       attachGeneratedThumbnail(node.id, applied.imageBlobKey, applied.imageUrl,
-        (patch) => patchOrRefetch(props.patchBoard, props.invalidate,
-          { nodePatches: new Map([[node.id, patch]]) }));
+        (patch) => patchOneNode(props.patchBoard, props.invalidate, node.id, patch));
       props.showNotice("已设为这张卡的参考图");
       props.onClose();
     } catch {

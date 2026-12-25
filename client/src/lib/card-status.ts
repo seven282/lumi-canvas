@@ -31,7 +31,7 @@ export function nextCardStatus(
   return CARD_STATUSES[index + 1]?.key ?? "";
 }
 
-export interface CardStatusCount {
+interface CardStatusCount {
   key: CardStatusKey | "none";
   label: string;
   color: string;

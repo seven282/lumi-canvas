@@ -1,5 +1,6 @@
 // One card-list row in the layers panel: memoised so drag-over state changes re-render only the rows whose
 // selected/dragging/over flags actually flip, not the whole 5000-card list.
+import type { NodeFn, IdFn } from "../../lib/app-shared";
 import { memo } from "react";
 import { ChevronDown, Eye, EyeOff, GripVertical, Lock, LockOpen, ChevronUp } from "lucide-react";
 import { hasCardImage } from "../../lib/card-layers";
@@ -10,20 +11,20 @@ import type { CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
 import { IconButton, RowButton } from "../ui/Button";
 
-export interface LayersCardRowProps {
+interface LayersCardRowProps {
   node: CanvasNode;
   selected: boolean;
   dragging: boolean;
   over: boolean;
   readOnly: boolean;
-  onSelect: (n: CanvasNode) => void;
+  onSelect: NodeFn;
   onMove: (n: CanvasNode, dir: -1 | 1) => void;
-  onToggleLock: (n: CanvasNode) => void;
-  onToggleHidden: (n: CanvasNode) => void;
-  onDragStart: (id: number) => void;
+  onToggleLock: NodeFn;
+  onToggleHidden: NodeFn;
+  onDragStart: IdFn;
   onDragEnd: () => void;
-  onDragOver: (id: number) => void;
-  onDrop: (id: number) => void;
+  onDragOver: IdFn;
+  onDrop: IdFn;
 }
 
 export const LayersCardRow = memo(function LayersCardRow(props: LayersCardRowProps) {

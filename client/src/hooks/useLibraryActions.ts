@@ -1,5 +1,5 @@
 import { api } from "../api";
-import type { ExportScope, BatchGenState, ShowNotice, AddNodeFn, UpdateNodeMutation, BatchUpdateNodesMutation, SetSelectedId, InvalidateBoard, LogClient, RevealSpot, RunGenerationQueueFn } from "../lib/app-shared";
+import type { ExportScope, BatchGenState, ShowNotice, AddNodeFn, UpdateNodeMutation, BatchUpdateNodesMutation, SetSelectedId, InvalidateBoard, LogClient, RevealSpot, RunGenerationQueueFn, SetOverridesFn, CenterWorldFn, IdFn } from "../lib/app-shared";
 import { ANGLE_DEFS } from "../lib/generation-presets";
 import { clamp, sanitizeFileBase } from "../lib/primitives";
 import { type AlignMode, planAlign } from "../lib/layout-smart";
@@ -12,7 +12,7 @@ import { numberingPreview, shotLabelAt, shotNumberAt } from "../lib/shot-numberi
 import type { CanvasEdge, CanvasNode, StringMap, NodeMap } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import type { UseMutationResult } from "@tanstack/react-query";
-import { useCallback, type RefObject, type Dispatch, type SetStateAction } from "react";
+import { useCallback, type RefObject } from "react";
 
 export function useLibraryActions(props: {
   activeBoardId: number | null;
@@ -20,13 +20,13 @@ export function useLibraryActions(props: {
   batchCancelRef: RefObject<boolean>;
   batchGen: BatchGenState | null;
   batchUpdateNodes: BatchUpdateNodesMutation;
-  centerWorld: () => { x: number; y: number; };
+  centerWorld: CenterWorldFn;
   createNode: UseMutationResult<{ node: CanvasNode; }, Error, { boardId: number; kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie"; x: number; y: number; w: number; h: number; title?: string | undefined; color?: string | undefined; data?: StringMap | undefined; z?: number | undefined; }, unknown>;
   edges: CanvasEdge[];
   invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
   logClient: LogClient;
-  markFreshNode: (id: number) => void;
+  markFreshNode: IdFn;
   nodeById: NodeMap;
   nodes: CanvasNode[];
   readOnly: boolean;
@@ -34,7 +34,7 @@ export function useLibraryActions(props: {
   runGenerationQueue: RunGenerationQueueFn;
   selected: CanvasNode | null;
   selectedNodes: CanvasNode[];
-  setOverrides: Dispatch<SetStateAction<Record<number, { x: number; y: number; w: number; h: number; }>>>;
+  setOverrides: SetOverridesFn;
   setSelectedId: SetSelectedId;
   showNotice: ShowNotice;
   updateNode: UpdateNodeMutation;

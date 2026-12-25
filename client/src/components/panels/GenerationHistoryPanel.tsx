@@ -2,6 +2,7 @@
 // cross-card, newest first. Locate jumps to the source/result
 // card when it still exists; restore places the image back as a
 // new card even after the original was deleted.
+import type { AssetsTab, NodeFn } from "../../lib/app-shared";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { History, LocateFixed, Undo2 } from "lucide-react";
@@ -10,16 +11,16 @@ import { ICON_SIZE } from "../../lib/tokens";
 import type { CanvasNode } from "../../lib/types";
 import { Button, IconButton } from "../ui/Button";
 import { EmptyState, SkeletonRows } from "../ui/Feedback";
-import { AssetsHeader } from "./BoardMenu";
+import { AssetsHeader } from "./CardTemplatesPanel";
 
 export function GenerationHistoryPanel(props: {
   leaving: boolean;
-  tab: "list" | "library" | "subjects" | "history";
-  onTabChange: (tab: "list" | "library" | "subjects" | "history") => void;
+  tab: AssetsTab;
+  onTabChange: (tab: AssetsTab) => void;
   boardId: number | null;
   nodes: CanvasNode[];
   readOnly: boolean;
-  onFocus: (node: CanvasNode) => void;
+  onFocus: NodeFn;
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
@@ -47,7 +48,7 @@ export function GenerationHistoryPanel(props: {
   return (
     <aside
       aria-label="生成历史"
-      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-85`}
+      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"}`}
     >
       <AssetsHeader tab={props.tab} onTabChange={props.onTabChange}
         countLabel={total ? `共 ${total} 条` : ""} onClose={props.onClose} />

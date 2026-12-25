@@ -4,7 +4,7 @@
 // (same rule as the editor pool/timeline/monitor).
 import type { ShotMedia } from "./shot-media";
 
-export interface PreflightRow {
+interface PreflightRow {
   shotId: number;
   title: string;
   media: ShotMedia;

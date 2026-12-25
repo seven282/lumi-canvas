@@ -1,13 +1,14 @@
 // Behaviour unchanged.
+import type { AnimateViewportFn, CanvasRef, Setter } from "../lib/app-shared";
 import { clamp } from "../lib/primitives";
 import type { Viewport } from "../lib/types";
-import { useCallback, useEffect, type Dispatch, type RefObject, type SetStateAction } from "react";
+import { useCallback, useEffect, type RefObject } from "react";
 
 export function useCanvasZoom(props: {
-  animateViewport: (target: Viewport, baseMs?: number) => void;
+  animateViewport: AnimateViewportFn;
   cancelViewportAnim: () => void;
-  canvasRef: RefObject<HTMLDivElement | null>;
-  setViewport: Dispatch<SetStateAction<Viewport>>;
+  canvasRef: CanvasRef;
+  setViewport: Setter<Viewport>;
   viewportRef: RefObject<Viewport>;
 }) {
   const { animateViewport, cancelViewportAnim, canvasRef, setViewport, viewportRef } = props;

@@ -1,19 +1,19 @@
-import { memo, type RefObject } from "react";
+import { memo } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { Button, TextButton } from "../ui/Button";
 import { LoadingState } from "../ui/Feedback";
 import { PersonStanding, ImagePlus, Clapperboard, Upload, Bot } from "lucide-react";
 import type { CanvasNode } from "../../lib/types";
-import type { AddNodeFn, SetBoolState, Setter } from "../../lib/app-shared";
+import type { AddNodeFn, SetBoolState, Setter, PickForFn, FileInputRef } from "../../lib/app-shared";
 
 export const CanvasEmptyState = memo(function CanvasEmptyState(props: {
   addNode: AddNodeFn;
-  batchInputRef: RefObject<HTMLInputElement | null>;
+  batchInputRef: FileInputRef;
   nodes: CanvasNode[];
   openError: boolean;
   opening: boolean;
-  pickImageFor: (nodeId: number | null) => void;
+  pickImageFor: PickForFn;
   retryOpen: () => void;
   setGuideStep: Setter<number>;
   setShowGuide: SetBoolState;

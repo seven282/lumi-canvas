@@ -6,7 +6,7 @@ import type { CanvasNode } from "../../lib/types";
 import { Button, TileButton, ToggleChip } from "../ui/Button";
 import { ScrollRow } from "../ui/ScrollRow";
 
-export interface GenerationItem {
+interface GenerationItem {
   id: number;
   instruction: string;
   prompt?: string;

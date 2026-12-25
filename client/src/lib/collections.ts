@@ -1,6 +1,6 @@
 // Favourite collections （收藏夹） + batch export of a filtered
 
-export interface CollectableNode {
+interface CollectableNode {
   id: number;
   kind: string;
   title: string;

@@ -2,6 +2,7 @@
 // selected object (clip / subtitle / audio / transition),
 // collapsible icon-headed groups, rows are icon + slider +
 // value + unit + reset. Dropdowns keep text; numbers stay.
+import type { UpdateShotDataFn, NodeFn } from "../../lib/app-shared";
 import { memo, useState, type ReactNode } from "react";
 import {
   Blend, Captions, ChevronDown, Clapperboard, Diamond,
@@ -86,10 +87,10 @@ function Group(props: { label: string; icon: ReactNode;
 function EditorInspectorInner(props: {
   sel: EditorClip | null; selType: SelType;
   onSelType: (t: SelType) => void; readOnly: boolean; time: number;
-  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
+  onUpdateShotData: UpdateShotDataFn;
   onStudioAction: (a: StudioAction, shot?: CanvasNode,
     range?: [number, number]) => void;
-  onDeleteClip: (shot: CanvasNode) => void;
+  onDeleteClip: NodeFn;
   onOpenTools: () => void;
   /** BYOK speech entry: "asr" auto-subtitles / "tts" voice. */
   onSpeech?: (kind: "asr" | "tts") => void;

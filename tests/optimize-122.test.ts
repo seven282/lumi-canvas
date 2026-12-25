@@ -25,12 +25,8 @@ import {
   transitionPresetOf,
 } from "../client/src/lib/timeline-keyframes";
 import { defaultDesign, makeElement } from "../client/src/lib/ui-design";
-import {
-  applyFindingFix,
-  contrastReport,
-  critiqueDesign,
-  spacingIssues,
-} from "../client/src/lib/ui-critique";
+import { contrastReport, critiqueDesign } from "../client/src/lib/ui-critique";
+import { applyFindingFix, spacingIssues } from "../client/src/lib/ui-critique-fix";
 import { clamp as clampViaCore } from "../client/src/lib/primitives";
 import { cardLayersOf } from "../client/src/lib/card-layers";
 import { clamp } from "../client/src/lib/primitives";

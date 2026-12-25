@@ -9,7 +9,7 @@ import { Chip } from "../ui/Form";
 import { Slider, Switch } from "../ui/Toggles";
 import { ColorInput, Input } from "../ui/Input";
 import { CONTENT_CREAM, ICON_SIZE } from "../../lib/tokens";
-import type { ShowNotice } from "../../lib/app-shared";
+import type { ShowNotice, UpdateShotDataFn } from "../../lib/app-shared";
 
 const PROPS: {
   key: keyof Omit<PropKeyframe, "t">; label: string;
@@ -35,7 +35,7 @@ export function TimelineSmooth(props: {
   shots: CanvasNode[];
   selectedId: number | null;
   readOnly: boolean;
-  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
+  onUpdateShotData: UpdateShotDataFn;
   onBatchShotData: (updates: { shot: CanvasNode; patch: StringMap }[]) => void;
   showNotice: ShowNotice;
 }) {

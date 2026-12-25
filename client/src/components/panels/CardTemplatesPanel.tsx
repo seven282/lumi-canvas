@@ -11,7 +11,7 @@ import { nextPageLimit } from "../../lib/paging";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, Trash2, X } from "lucide-react";
-import type { ShowNotice, NodeFn, VoidFn } from "../../lib/app-shared";
+import type { ShowNotice, NodeFn, VoidFn, AssetsTab, InvalidateBoard } from "../../lib/app-shared";
 
 /** Saved card templates （更多工具 → 卡片模板）: click one to drop it on the current canvas, trash to delete the template. */
 export function CardTemplatesPanel(props: {
@@ -19,7 +19,7 @@ export function CardTemplatesPanel(props: {
   templateSpot: () => { x: number; y: number };
   onApplied: NodeFn;
   onClose: VoidFn;
-  invalidate: (reason: string) => void;
+  invalidate: InvalidateBoard;
   patchBoard: PatchBoard;
   showNotice: ShowNotice;
   /** Read-only: browse only, no apply/delete (v1.7.3 audit). */
@@ -93,7 +93,7 @@ export function CardTemplatesPanel(props: {
                     aria-label={`把模板 ${tpl.name} 放到当前画布`}
                     disabled={applyTemplate.isPending || props.activeBoardId == null || props.readOnly}
                     onClick={() => applyTemplate.mutate(tpl.id)}
-                    className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
+                    className="min-w-0 flex-1 rounded-xl px-2.5 py-2 text-sm"
                   >
                     {tpl.imageUrl && tpl.kind !== "audio" && tpl.kind !== "lottie" ? (
                       <img
@@ -148,8 +148,8 @@ export function CardTemplatesPanel(props: {
 /** Shared header for the merged 资产 panel: title, 本项目/跨项目
  *  segmented tabs, close. Both tabs render at the same spot/size. */
 export function AssetsHeader(props: {
-  tab: "list" | "library" | "subjects" | "history";
-  onTabChange: (tab: "list" | "library" | "subjects" | "history") => void;
+  tab: AssetsTab;
+  onTabChange: (tab: AssetsTab) => void;
   countLabel: string;
   onClose?: VoidFn;
 }) {

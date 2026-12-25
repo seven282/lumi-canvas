@@ -8,7 +8,7 @@ export interface CalendarCard {
   data: Record<string, string>;
 }
 
-export interface CalendarDay<T extends CalendarCard = CalendarCard> {
+interface CalendarDay<T extends CalendarCard = CalendarCard> {
   key: string;
   day: number;
   inMonth: boolean;
@@ -68,7 +68,7 @@ export function undatedCards<T extends CalendarCard>(cards: T[]): T[] {
   return cards.filter((c) => c.kind !== "frame" && !dueOf(c.data));
 }
 
-export interface CardReminders {
+interface CardReminders {
   overdue: CalendarCard[];
   today: CalendarCard[];
   tomorrow: CalendarCard[];

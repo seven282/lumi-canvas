@@ -3,18 +3,18 @@ import { useState } from "react";
 import { normalizeSeed, presetNameOf, type GenPreset } from "../lib/generation-presets";
 import type { GenStrength } from "../lib/gen-strength";
 import { readGenPresets, readLastSeed, readPromptFavorites, readPromptHistory, recordPromptUse, saveGenPreset, writeLastSeed } from "../lib/prefs";
-import type { CanvasNode } from "../lib/types";
-import type { ShowNotice } from "../lib/app-shared";
+import type { CanvasNode, GenOrientation } from "../lib/types";
+import type { ShowNotice, BoolFn } from "../lib/app-shared";
 
 export function useGenPresets(deps: {
   node: CanvasNode;
   genInstruction: string;
-  orientation: "portrait" | "square" | "landscape";
+  orientation: GenOrientation;
   useReference: boolean;
   strength: GenStrength;
   setGenInstruction: (v: string) => void;
   setOrientation: (v: "portrait" | "square" | "landscape") => void;
-  setUseReference: (v: boolean) => void;
+  setUseReference: BoolFn;
   setStrength: (v: GenStrength) => void;
   showNotice: ShowNotice;
 }) {

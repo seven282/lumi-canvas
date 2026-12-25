@@ -69,8 +69,6 @@
 /* IconButton size rides --ib-size; dense width via chrome.css. */
 .ui-icon-square { border-radius: var(--radius-control); }
 .ui-icon-btn.ui-icon-active { background: var(--surface-2); color: var(--accent); }
-.ui-icon-btn.ui-icon-filled { background: var(--accent); color: var(--on-accent); }
-@media (hover: hover) { .ui-icon-btn.ui-icon-filled:hover { background: var(--accent); color: var(--on-accent); } }
 .ui-icon-plain { color: inherit; }
 .ui-icon-rail { position: relative; border-radius: var(--radius-row); }
 @media (hover: hover) { .ui-icon-accent:hover { background: var(--accent); color: var(--on-accent); filter: brightness(1.06); } }
@@ -186,6 +184,7 @@
 .ui-tile-accentSoft { background: var(--accent-soft); }
 .ui-btn-primary, .ui-chip-on-accent, .ui-icon-accent,
 .ui-icon-accent.ui-icon-active, .ui-icon-toggle.ui-icon-active,
+.ui-icon-btn.ui-icon-filled,
 .ui-tile-accent { background: var(--accent); color: var(--on-accent); }
 .ui-tile-selected { box-shadow: 0 0 0 2px var(--accent); }
 /* TextButton (batch 4): inline text action. */

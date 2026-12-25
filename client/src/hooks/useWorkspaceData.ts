@@ -1,16 +1,17 @@
 import { api } from "../api";
 import { type OfflineQueueEntry, parseOfflineQueue } from "../lib/reliability";
 import { writeSavedBoardId } from "../lib/prefs";
-import { offlineCacheCapFor, parseOfflineCache, shouldLoadOfflineCache, type OfflineCache } from "../lib/offline-cache";
+import { offlineCacheCapFor, shouldLoadOfflineCache } from "../lib/offline-cache";
+import { parseOfflineCache, type OfflineCache } from "../lib/prefs-payloads";
 import { fetchViewportSlice, isBigBoard, mergeViewportSlice, recordViewportPerf, sliceToBoardData, visibleWorldRect } from "../lib/viewport-merge";
-import type { Board, BoardData, CanvasEdge, CanvasNode, NodeMap, Viewport } from "../lib/types";
+import type { Board, BoardData, CanvasEdge, CanvasNode, NodeMap, Viewport, Rect } from "../lib/types";
 import { usePresence } from "./usePresence";
 import { fetchAllPages } from "../lib/paging";
 import { reconcileNodeIndex, reconcileNodes, type NodesCache } from "../lib/node-index";
 import { clearDecodeCache } from "../lib/image-cache";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, useRef, useCallback, useMemo, useEffect, type RefObject, type Dispatch, type SetStateAction } from "react";
-import type { ShowNotice, SetBoolState, SetIdState } from "../lib/app-shared";
+import { useState, useRef, useCallback, useMemo, useEffect, type RefObject } from "react";
+import type { ShowNotice, SetBoolState, SetIdState, SetOverridesFn, PanelRef, Setter } from "../lib/app-shared";
 
 /** Background sync-status poll interval. */
 export const SYNC_POLL_MS = 60_000;
@@ -26,15 +27,15 @@ export function useWorkspaceData(props: {
   connectFromId: number | null;
   isOnline: boolean;
   mutating: number;
-  openPanel: { kind: "inspector" | "generate"; nodeId: number; } | null;
-  overrides: Record<number, { x: number; y: number; w: number; h: number; }>;
+  openPanel: PanelRef | null;
+  overrides: Record<number, Rect>;
   readOnlyManual: boolean;
   selectedId: number | null;
   selectedIds: number[];
   setBoardId: SetIdState;
   setBoardOpenMs: SetIdState;
-  setOpenPanel: Dispatch<SetStateAction<{ kind: "inspector" | "generate"; nodeId: number; } | null>>;
-  setOverrides: Dispatch<SetStateAction<Record<number, { x: number; y: number; w: number; h: number; }>>>;
+  setOpenPanel: Setter<PanelRef | null>;
+  setOverrides: SetOverridesFn;
   setShowGuide: SetBoolState;
   showAiChat: boolean;
   showAssets: boolean;
@@ -47,7 +48,7 @@ export function useWorkspaceData(props: {
   showTopMore: boolean;
   viewport: Viewport;
   canvasSize: { w: number; h: number };
-  setViewport: Dispatch<SetStateAction<Viewport>>;
+  setViewport: Setter<Viewport>;
 }) {
   const {
     boardId, boardOpenMs, boardOpenStartRef, connectFromId, isOnline, mutating,

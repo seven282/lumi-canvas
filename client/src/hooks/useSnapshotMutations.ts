@@ -1,18 +1,18 @@
 // Snapshot list + create/restore/delete mutations.
 import { api } from "../api";
-import { useMutation, useQuery, type QueryClient, type UseQueryResult } from "@tanstack/react-query";
-import type { BoardData } from "../lib/types";
+import { useMutation, useQuery, type QueryClient } from "@tanstack/react-query";
+
 import { fetchAllPages } from "../lib/paging";
-import type { ShowNotice } from "../lib/app-shared";
+import type { ShowNotice, InvalidateBoard, BoardQuery, SetSelectedId } from "../lib/app-shared";
 
 export function useSnapshotMutations(props: {
   activeBoardId: number | null;
-  boardQuery: UseQueryResult<BoardData, Error>;
-  invalidateBoard: (reason: string) => void;
+  boardQuery: BoardQuery;
+  invalidateBoard: InvalidateBoard;
   queryClient: QueryClient;
   setConnectFromId: (id: number | null) => void;
   setSelectedEdgeId: (id: number | null) => void;
-  setSelectedId: (id: number | null) => void;
+  setSelectedId: SetSelectedId;
   showError: (text: string, retry: () => void) => void;
   showHistory: boolean;
   showNotice: ShowNotice;

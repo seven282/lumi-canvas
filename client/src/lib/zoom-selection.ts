@@ -8,14 +8,14 @@ export const ZOOM_MAX_K = 2.5;
 /** Fit-all stops earlier so a small board is not blown up. */
 export const FIT_ALL_MAX_K = 1.4;
 
-export interface ZoomRect {
+interface ZoomRect {
   x: number;
   y: number;
   w: number;
   h: number;
 }
 
-export interface ZoomBounds {
+interface ZoomBounds {
   minX: number;
   minY: number;
   maxX: number;

@@ -9,7 +9,6 @@ import { Input, Select } from "../ui/Input";
 import { Field as FormField } from "../ui/Form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAiModels, type AiModelConfig } from "./AiModelPicker";
-export { AiModelPicker, useAiModels, type AiModelConfig } from "./AiModelPicker";
 import { Check, Pencil, Plus, Trash2, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";

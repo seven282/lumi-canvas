@@ -16,6 +16,14 @@ import { exportNamingOf, type ExportNamingKey } from "./export-naming";
 import { parseTemplateIds, toggleTemplateFavorite } from "./chat-templates";
 
 export { INSPECTOR_DEFAULT_W, INSPECTOR_MAX_W, INSPECTOR_MIN_W };
+export {
+  isStringRecord,
+  stringRecordOf,
+  parseInspectorDraft,
+  parseOfflineCache,
+  type InspectorDraft,
+  type OfflineCache,
+} from "./prefs-payloads";
 
 /** Raw read; null when absent or storage is unavailable. */
 export function safeGet(key: string): string | null {
@@ -316,7 +324,7 @@ export function writeCardReminderSnooze(dayKey: string): void {
 
 /** Theme/minimap/smooth/auto-backup: one parser per key (light only when stored so, minimap on unless "off", smooth
  *  on only when "1"). */
-export type ThemePref = "dark" | "light";
+type ThemePref = "dark" | "light";
 
 export function readTheme(): ThemePref {
   return safeGet("canvas-theme") === "light" ? "light" : "dark";
@@ -376,11 +384,3 @@ export function writeAutoBackup(next: AutoBackupPrefs): void {
   writeJson("canvas-auto-backup", next);
 }
 
-export {
-  isStringRecord,
-  stringRecordOf,
-  parseInspectorDraft,
-  parseOfflineCache,
-  type InspectorDraft,
-  type OfflineCache,
-} from "./prefs-payloads";

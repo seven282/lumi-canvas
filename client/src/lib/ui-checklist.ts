@@ -2,7 +2,7 @@
 import { contrastReport } from "./ui-critique";
 import type { UiDesign } from "./ui-design";
 
-export interface ChecklistItem {
+interface ChecklistItem {
   key: string;
   label: string;
   detail: string;

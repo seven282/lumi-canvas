@@ -1,7 +1,7 @@
 // Clip animation presets (v1.7.7): in / out / loop motion
 // for a timeline clip, previewed on the card (hover/tap
-export type AnimPhase = "in" | "out" | "loop";
-export interface ClipAnimPreset {
+type AnimPhase = "in" | "out" | "loop";
+interface ClipAnimPreset {
   key: string; label: string; phase: AnimPhase;
 }
 export const CLIP_ANIMS: ClipAnimPreset[] = [

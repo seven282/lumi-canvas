@@ -1,4 +1,4 @@
-import type { MenuKey } from "../../hooks/useCanvasUiState";
+
 import { Divider } from "../ui/Feedback";
 import { ICON_SIZE } from "../../lib/tokens";
 import { memo, useState } from "react";
@@ -9,15 +9,15 @@ import { MenuItem, MenuPanel } from "../ui/Menu";
 import { IconButton, ToggleChip } from "../ui/Button";
 import { Undo2, Redo2, Check, Maximize, Focus, Film, Layers, Map as MapIcon, Bookmark, Ellipsis, Sparkles } from "lucide-react";
 
-import type { ShowNotice, SetBoolState, VoidFn } from "../../lib/app-shared";
+import type { ShowNotice, SetBoolState, VoidFn, AnimateViewportFn, Presence, CloseMenusFn, FitAllFn, ZoomStepFn } from "../../lib/app-shared";
 
 export const ZoomBar = memo(function ZoomBar(props: {
   activeBoardId: number | null;
-  animateViewport: (target: Viewport, baseMs?: number) => void;
-  bookmarksPresence: { mounted: boolean; leaving: boolean; };
-  closeMenus: (except?: MenuKey | undefined) => void;
+  animateViewport: AnimateViewportFn;
+  bookmarksPresence: Presence;
+  closeMenus: CloseMenusFn;
   closePanels: VoidFn;
-  fitAll: (animate?: boolean) => void;
+  fitAll: FitAllFn;
   zoomToSelection: VoidFn;
   canRedo: boolean;
   canUndo: boolean;
@@ -35,7 +35,7 @@ export const ZoomBar = memo(function ZoomBar(props: {
   toggleMinimap: VoidFn;
   undo: VoidFn;
   viewport: Viewport;
-  zoomStep: (factor: number) => void;
+  zoomStep: ZoomStepFn;
   showZoomMenu: boolean;
   setShowZoomMenu: SetBoolState;
   /** AI assistant open: bar stays visible above the sheet's

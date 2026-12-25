@@ -1,4 +1,5 @@
 // Component engineering: cross-project asset library
+import type { AssetsTab, IdFn } from "../../lib/app-shared";
 import { memo, useEffect, useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
@@ -9,7 +10,7 @@ import { SafeImage } from "../canvas/SafeImage";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
 import { EmptyState, FavoriteStar, SkeletonRows } from "../ui/Feedback";
 import { Input } from "../ui/Input";
-import { AssetsHeader } from "./BoardMenu";
+import { AssetsHeader } from "./CardTemplatesPanel";
 import { useQuery } from "@tanstack/react-query";
 import { Library, Search, SlidersHorizontal } from "lucide-react";
 
@@ -18,11 +19,11 @@ export type LibraryItem = ApiResponse<typeof api, "listLibrary">["items"][number
 /** Cross-project asset library: search, filter by category, drag in. */
 export const LibraryPanel = memo(function LibraryPanel(props: {
   leaving: boolean;
-  tab: "list" | "library" | "subjects" | "history";
-  onTabChange: (tab: "list" | "library" | "subjects" | "history") => void;
+  tab: AssetsTab;
+  onTabChange: (tab: AssetsTab) => void;
   activeBoardId: number | null;
   readOnly: boolean;
-  onInsert: (id: number) => void;
+  onInsert: IdFn;
   onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
@@ -72,7 +73,7 @@ export const LibraryPanel = memo(function LibraryPanel(props: {
   return (
     <aside
       aria-label="资产管理：全部资产"
-      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-85`}
+      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"}`}
     >
       <AssetsHeader
         tab={props.tab}

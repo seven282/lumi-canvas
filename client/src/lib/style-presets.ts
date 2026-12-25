@@ -1,7 +1,7 @@
 // Style preset library + batch variants （风格预设库 / 批量变体，
 import { BATCH_VARIANT_COUNT } from "./constants";
 
-export interface StylePreset {
+interface StylePreset {
   key: string;
   label: string;
   /** English prompt suffix appended to the instruction. */
@@ -36,9 +36,9 @@ export function applyStylePreset(
 }
 
 /** Directed variation axes for batch variants, in rotation order. */
-export const VARIANT_AXES = ([["composition","换构图","换一个构图和视角，主体不变"],["light","换光线","换一种光线氛围（时段/光源方向），主体不变"],["expression","换表情动作","换一个表情和动作，主体不变"],["backdrop","换背景","换一个背景场景，主体不变"]] as [string,string,string][]).map(([key,label,instruction])=>({key,label,instruction}));
+const VARIANT_AXES = ([["composition","换构图","换一个构图和视角，主体不变"],["light","换光线","换一种光线氛围（时段/光源方向），主体不变"],["expression","换表情动作","换一个表情和动作，主体不变"],["backdrop","换背景","换一个背景场景，主体不变"]] as [string,string,string][]).map(([key,label,instruction])=>({key,label,instruction}));
 
-export interface BatchVariantJob {
+interface BatchVariantJob {
   nodeId: number;
   title: string;
   instruction: string;

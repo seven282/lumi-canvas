@@ -1,6 +1,6 @@
-import { memo, useState, type RefObject } from "react";
+import { memo, useState } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
-import type { ExportScope, ShowNotice, AddNodeFn, SetSelectedId, SetIdState, SetBoolState, Setter, VoidFn } from "../../lib/app-shared";
+import type { ShowNotice, AddNodeFn, SetSelectedId, SetIdState, SetBoolState, Setter, VoidFn, DataPanelKind, TidyLayoutFn, PickForFn, FileInputRef, ExportMarkdownFn, FitAllFn, BoolFn } from "../../lib/app-shared";
 import { APP_VERSION, APP_RELEASE_NOTE } from "../../lib/constants";
 import { GlobalSearch } from "../panels/GlobalSearch";
 import { OnboardingGuide } from "../panels/OnboardingGuide";
@@ -9,36 +9,36 @@ import { Button, TextButton } from "../ui/Button";
 import { ShortcutPanel } from "./ShortcutPanel";
 import { nextGridDensity, type GridDensity } from "../../lib/shortcuts";
 import { nextCanvasBg } from "../../lib/canvas-appearance";
-import type { CanvasNode } from "../../lib/types";
+import type { CanvasNode, Board, Point } from "../../lib/types";
 
 export const TailOverlays = memo(function TailOverlays(props: {
   activeBoardId: number | null;
   addNode: AddNodeFn;
-  batchInputRef: RefObject<HTMLInputElement | null>;
-  boards: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; }[];
+  batchInputRef: FileInputRef;
+  boards: Board[];
   dismissNotice: VoidFn;
-  exportMarkdown: (scope?: ExportScope | undefined) => Promise<void>;
+  exportMarkdown: ExportMarkdownFn;
   finishGuide: VoidFn;
-  fitAll: (animate?: boolean) => void;
+  fitAll: FitAllFn;
   zoomToSelection: VoidFn;
-  folderInputRef: RefObject<HTMLInputElement | null>;
+  folderInputRef: FileInputRef;
   guideStep: number;
   handTool: boolean;
-  insertFromLibrary: (sourceNodeId: number, at?: { x: number; y: number; } | undefined) => Promise<void>;
+  insertFromLibrary: (sourceNodeId: number, at?: Point | undefined) => Promise<void>;
   jumpToCard: (boardId: number, nodeId: number, box?: Pick<CanvasNode, "x" | "y" | "w" | "h">) => void;
   nodes: CanvasNode[];
   notice: ToastNotice | null;
   noticeLeaving: boolean;
   opening: boolean;
-  pickLottieFor: (nodeId: number | null) => void;
+  pickLottieFor: PickForFn;
   readOnly: boolean;
   recentCards: { boardId: number; nodeId: number; title: string; kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie"; ts: number; }[];
   selected: CanvasNode | null;
   setBoardId: SetIdState;
   setConnectFromId: SetIdState;
-  setDataPanel: Setter<"trash" | "activity" | "backup" | "ops" | null>;
+  setDataPanel: Setter<DataPanelKind | null>;
   setGuideStep: Setter<number>;
-  setHandTool: (v: boolean) => void;
+  setHandTool: BoolFn;
   setPrototypeStartId: SetIdState;
   setSelectedEdgeId: SetIdState;
   setSelectedId: SetSelectedId;
@@ -65,8 +65,8 @@ export const TailOverlays = memo(function TailOverlays(props: {
   setGridDensity: (density: GridDensity) => void;
   canvasBg: string;
   setCanvasBg: (key: string) => void;
-  tidyLayout: (mode?: "type" | "grid" | "rows") => void;
-  toggleSmoothMode: (on: boolean) => void;
+  tidyLayout: TidyLayoutFn;
+  toggleSmoothMode: BoolFn;
   /** AI sheet open: guide hint moves top-centre, never covered. */
   aiOpen?: boolean;
 }) {

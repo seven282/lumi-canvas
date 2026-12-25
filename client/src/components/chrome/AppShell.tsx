@@ -5,11 +5,11 @@
 // no prop is renamed or dropped in the move. BoardDialogs is
 // lazy (#516): board-view/batch-image dialogs are low-frequency
 // and only mount when opened.
-import { Suspense, lazy, type ComponentProps, type Dispatch, type PointerEventHandler, type ReactNode, type RefObject, type SetStateAction } from "react";
+import { Suspense, lazy, type ComponentProps, type Dispatch, type PointerEventHandler, type ReactNode, type SetStateAction } from "react";
 import { collectDroppedFiles } from "../../lib/drop-files";
 import { gridSpacing, type GridDensity } from "../../lib/shortcuts";
 import { canvasBgOf } from "../../lib/canvas-appearance";
-import type { UpdateNodeMutation } from "../../lib/app-shared";
+import type { UpdateNodeMutation, CanvasRef, SetBoolState, AsyncVoidFn } from "../../lib/app-shared";
 import type { CanvasNode } from "../../lib/types";
 import { isEditorNode } from "../../lib/studio";
 import { ZoomBar } from "./ZoomBar";
@@ -41,7 +41,7 @@ export function AppShell(p: { panning: boolean; children: ReactNode }) {
 
 type StageProps = Omit<ComponentProps<typeof CanvasWorld>, "onResizeBy"> &
   Omit<ComponentProps<typeof MultiSelectBar>, "onBatchImageTool"> & ComponentProps<typeof CanvasEmptyState> & {
-    canvasRef: RefObject<HTMLDivElement | null>; panning: boolean;
+    canvasRef: CanvasRef; panning: boolean;
     handTool: boolean; spaceDown: boolean; textToolArmed: boolean; canvasBg: string;
     gridDensity: GridDensity;
     onCanvasPointerDown: PointerEventHandler<HTMLDivElement>;
@@ -209,14 +209,14 @@ type OverlayProps = Omit<ComponentProps<typeof TopBar>, "onGridDensity" | "onCan
     presenting: boolean; presentIndex: number;
     presentOrder: { title: string }[];
     stepPresentation: ComponentProps<typeof PresentationBar>["onStep"];
-    setPresenting: Dispatch<SetStateAction<boolean>>;
+    setPresenting: SetBoolState;
     startPresentation: () => void;
     assetsPresence: ComponentProps<typeof SearchNavCapsule>["assetsPresence"];
     cardSearchNav: ComponentProps<typeof SearchNavCapsule>["cardSearchNav"];
     setCardSearchNav: ComponentProps<typeof SearchNavCapsule>["setCardSearchNav"];
     stepCardSearch: ComponentProps<typeof SearchNavCapsule>["stepCardSearch"];
     openPanel: ComponentProps<typeof AiChatCapsule>["openPanel"];
-    showAiChat: boolean; setShowAiChat: Dispatch<SetStateAction<boolean>>;
+    showAiChat: boolean; setShowAiChat: SetBoolState;
     onStudioAction: ComponentProps<typeof TimelineDock>["onStudioAction"];
     batchImageTool: BatchImageTool;
     setBoardView: Dispatch<SetStateAction<ComponentProps<typeof TopBar>["boardView"]>>;
@@ -226,7 +226,7 @@ type OverlayProps = Omit<ComponentProps<typeof TopBar>, "onGridDensity" | "onCan
     cardReminderLabel: string | null; onDismissCardReminder: () => void;
     lockedGuides: ComponentProps<typeof AppOverlays>["lockedGuideCount"] extends number ? { length: number } : never;
     syncConflictNodeCount: number | null; syncConflictUpdatedAt: string;
-    onSyncRefresh: () => Promise<void>; onSyncDismiss: () => void;
+    onSyncRefresh: AsyncVoidFn; onSyncDismiss: () => void;
   };
 export function OverlayLayer(p: OverlayProps) {
   const {

@@ -1,5 +1,5 @@
 // BYOK AI model presets: vendor
-export interface AiProviderPreset {
+interface AiProviderPreset {
   key: string;
   label: string;
   baseUrl: string;
@@ -28,7 +28,7 @@ export const aiProviderPreset = (key: string): AiProviderPreset =>
   VIDEO_PROVIDER_PRESETS.find((p) => p.key === key) ??
   CUSTOM_PRESET;
 
-export interface AiModelDraftFields {
+interface AiModelDraftFields {
   provider: string;
   name: string;
   baseUrl: string;

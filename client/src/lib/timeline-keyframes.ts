@@ -33,7 +33,7 @@ export function keyframeTimeSec(
   return shotStartSec + (durationSec * stopPercent) / 100;
 }
 
-export interface SubtitleStyle {
+interface SubtitleStyle {
   key: string;
   label: string;
   fontSize: number;
@@ -98,7 +98,7 @@ export function subtitleStyleOf(key: string | undefined): SubtitleStyle {
   return SUBTITLE_STYLES.find((s) => s.key === key) ?? SUBTITLE_STYLES[0]!;
 }
 
-export interface AssCue {
+interface AssCue {
   start: number;
   end: number;
   text: string;
@@ -182,7 +182,7 @@ export function subtitleCuesOf(
 /** Keyframe easing, stored per shot, written to edit list. */
 export const KEYFRAME_EASINGS = ([["linear", "线性"], ["ease-in", "缓入"], ["ease-out", "缓出"], ["ease-in-out", "缓入缓出"]] as const).map(([key, label]) => ({ key, label }));
 
-export type KeyframeEasing = (typeof KEYFRAME_EASINGS)[number]["key"];
+type KeyframeEasing = (typeof KEYFRAME_EASINGS)[number]["key"];
 
 export function keyframeEasingOf(raw: string | undefined): KeyframeEasing {
   return KEYFRAME_EASINGS.some((e) => e.key === raw) ? (raw as KeyframeEasing) : "ease-in-out";

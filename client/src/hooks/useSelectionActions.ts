@@ -1,4 +1,4 @@
-import { type BoardStateSnapshot, nodeToFull, type ShowNotice, type UpdateNodeMutation, type SetSelectedId, type SetBoolState, type Setter } from "../lib/app-shared";
+import { type BoardStateSnapshot, nodeToFull, type ShowNotice, type UpdateNodeMutation, type SetSelectedId, type SetBoolState, type Setter, type DeleteNodesMutation } from "../lib/app-shared";
 import { hasCardImage } from "../lib/card-layers";
 import { withoutCardLock } from "../lib/card-lock";
 import { KIND_META } from "../lib/kind-meta";
@@ -34,7 +34,7 @@ export function useSelectionActions(props: {
   clipboardRef: RefObject<BoardStateSnapshot | null>;
   cloneNodes: UseMutationResult<{ nodes: CanvasNode[]; }, Error, { boardId: number; nodes: { id: number; kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie"; title: string; x: number; y: number; w: number; h: number; z: number; color: string; data: StringMap; imageBlobKey: string | null; sourceId: number; thumbBlobKey?: string | null | undefined; }[]; edges?: { fromId: number; toId: number; label?: string | undefined; }[] | undefined; dx?: number | undefined; dy?: number | undefined; }, unknown>;
   deleteNode: UseMutationResult<{ ok: true; }, Error, number, unknown>;
-  deleteNodes: UseMutationResult<{ deleted: number; }, Error, number[], unknown>;
+  deleteNodes: DeleteNodesMutation;
   edges: CanvasEdge[];
   nodeById: NodeMap;
   nodes: CanvasNode[];

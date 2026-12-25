@@ -218,7 +218,7 @@ describe("剪辑 OTIO 导出 v1.6.45", () => {
     );
     const docs = read("client/src/hooks/useExportDocs.ts");
     expect(docs).toContain('exportEditDoc("OTIO", "otio"');
-    expect(docs).toContain('"application/json;charset=utf-8", buildOtio');
+    expect(docs).toContain("JSON_MIME, buildOtio"); // v1.7.10 MIME 常量
     expect(read("client/src/lib/video.ts")).toContain(
       'export * from "./video-otio"',
     );

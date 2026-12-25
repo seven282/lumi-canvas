@@ -1,7 +1,7 @@
 // #483 aiAssist context whitelist: only creative fields reach the
 // model; internal ids, locks, layers and server-owned generation
 // state never leave the board through the assistant prompt.
-export const AI_CONTEXT_KEYS = [
+const AI_CONTEXT_KEYS = [
   "prompt", "negative", "appearance", "scene", "action", "text",
   "dialogue", "camera", "duration", "shotSize", "angle", "lighting",
   "beats", "voice", "alias", "description", "summary", "note",

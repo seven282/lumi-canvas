@@ -1,11 +1,11 @@
-import { memo, useEffect, useMemo, useState, type RefObject } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { sortedShots } from "../../lib/node-utils";
 import { planShotGeneration } from "../../lib/shot-pipeline";
 import { useFilmExport } from "../../hooks/useFilmExport";
 import { ExportPreflight } from "../panels/timeline/ExportPreflight";
-import type { ShowNotice, AddNodeFn, LogClient, RunGenerationQueueFn, SetBoolState, NodeFn, VoidFn } from "../../lib/app-shared";
-import type { CanvasEdge, CanvasNode, Viewport, StringMap } from "../../lib/types";
+import type { ShowNotice, AddNodeFn, LogClient, RunGenerationQueueFn, SetBoolState, NodeFn, VoidFn, AnimateViewportFn, CanvasRef, ZoomStepFn, IdFn, AsyncVoidFn } from "../../lib/app-shared";
+import type { CanvasEdge, CanvasNode, Viewport, StringMap, Size } from "../../lib/types";
 import { Minimap } from "../panels/Minimap";
 import { TimelinePreview } from "../panels/TimelinePreview";
 import { EditorWorkspace } from "./EditorWorkspace";
@@ -14,16 +14,16 @@ import { VideoGenDialog } from "../panels/VideoGenDialog";
 
 export const TimelineDock = memo(function TimelineDock(props: {
   addNode: AddNodeFn;
-  animateViewport: (target: Viewport, baseMs?: number) => void;
-  canvasRef: RefObject<HTMLDivElement | null>;
-  canvasSize: { w: number; h: number; };
+  animateViewport: AnimateViewportFn;
+  canvasRef: CanvasRef;
+  canvasSize: Size;
   edges: CanvasEdge[];
-  exportEditList: () => Promise<void>;
-  exportStoryboardBatch: () => Promise<void>;
+  exportEditList: AsyncVoidFn;
+  exportStoryboardBatch: AsyncVoidFn;
   showNotice: ShowNotice;
   boardName: string;
-  exportSubtitles: () => Promise<void>;
-  exportSubtitlesAss: () => Promise<void>;
+  exportSubtitles: AsyncVoidFn;
+  exportSubtitlesAss: AsyncVoidFn;
   updateNode: { mutate: (args: { id: number; data: StringMap }) => void };
   batchUpdateNodes: { mutate: (args: { updates: { id: number; data: StringMap }[] }) => void };
   focusNode: NodeFn;
@@ -36,7 +36,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
   setTimelinePreview: SetBoolState;
   showMinimap: boolean;
   toggleMinimap: VoidFn;
-  zoomStep: (factor: number) => void;
+  zoomStep: ZoomStepFn;
   showTimeline: boolean;
   timelinePreview: boolean;
   viewport: Viewport;
@@ -45,7 +45,7 @@ export const TimelineDock = memo(function TimelineDock(props: {
   videoFocus: { shotId: number; nonce: number } | null;
   mutating: number; canUndo: boolean; canRedo: boolean;
   onUndo: () => void; onRedo: () => void;
-  setSelectedId: (id: number) => void;
+  setSelectedId: IdFn;
   onOpenAi: () => void;
   onStudioAction: (a: StudioAction, node: CanvasNode, shot?: CanvasNode, range?: [number, number]) => void;
   editorNode: CanvasNode | null;

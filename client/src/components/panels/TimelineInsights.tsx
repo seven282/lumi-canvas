@@ -6,7 +6,7 @@ import { emotionCurve, emotionPolyline, emotionSummary } from "../../lib/emotion
 import { EXPORT_NAMING_RULES, type ExportNamingKey } from "../../lib/export-naming";
 import { readExportNaming, writeExportNaming } from "../../lib/prefs";
 import { exportFileName } from "../../lib/save-file";
-import type { ShowNotice } from "../../lib/app-shared";
+import type { ShowNotice, NodeFn } from "../../lib/app-shared";
 
 const W = 560;
 const H = 72;
@@ -14,7 +14,7 @@ const H = 72;
 export function EmotionCurve(props: {
   shots: CanvasNode[];
   selectedId: number | null;
-  onSelect: (shot: CanvasNode) => void;
+  onSelect: NodeFn;
 }) {
   if (props.shots.length < 2) return null;
   const points = emotionCurve(props.shots);

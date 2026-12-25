@@ -2,10 +2,8 @@
 // system pointercancel) rolls the gesture back instead of
 // closing a panel while the drag still commits on release.
 import { describe, expect, test } from "bun:test";
-import {
-  capturePointer,
-  gestureCancelPlan,
-} from "../client/src/hooks/useCanvasPointerAux";
+import { gestureCancelPlan } from "../client/src/hooks/useCanvasPointerAux";
+import { capturePointer } from "../client/src/lib/compat";
 import { read } from "./source-read";
 
 const drag = (type: "pan" | "node" | "resize" | "marquee") => ({

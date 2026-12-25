@@ -189,7 +189,7 @@ export function ShotFramesSection(input: {
                 <p className="field-label">
                   模型适配 · {videoModelOf(data.model).label}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-dim">{videoModelOf(data.model).hint}在「更多设定 → 目标模型」切换，复制和逐镜导出自动按该格式打包。</p>
+                <p className="text-xs leading-relaxed text-dim mt-1">{videoModelOf(data.model).hint}在「更多设定 → 目标模型」切换，复制和逐镜导出自动按该格式打包。</p>
                 <p className="mt-1.5 max-h-40 overflow-y-auto scroll-fade-y whitespace-pre-wrap break-words rounded-xl bg-surface-2 p-2.5 text-label leading-relaxed text-dim">
                   {formatModelPrompt(
                     data.model ?? "",

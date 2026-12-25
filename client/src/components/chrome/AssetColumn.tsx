@@ -1,12 +1,13 @@
 import { memo } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import type { BuiltinLayerState, OverlayLayer } from "../../lib/card-layers";
-import { AssetList, LibraryPanel, type CardSearchNav } from "../panels/AssetPanels";
+import { AssetList, type CardSearchNav } from "../panels/AssetPanels";
+import { LibraryPanel } from "../panels/LibraryPanel";
 import { GenerationHistoryPanel } from "../panels/GenerationHistoryPanel";
 import { LayersPanel } from "../panels/LayersPanel";
 import { SubjectPanel } from "../panels/SubjectPanel";
-import type { CanvasEdge, CanvasNode, StringMap } from "../../lib/types";
-import type { AddNodeFn, SetBoolState, SetIdState, NodeFn, Setter } from "../../lib/app-shared";
+import type { CanvasEdge, CanvasNode, StringMap, Point } from "../../lib/types";
+import type { AddNodeFn, SetBoolState, SetIdState, NodeFn, Setter, OpenPngExportFn, OpenImageEditorFn, AssetsTab, Presence, MoveLayerFn, PickForFn, NodesFn } from "../../lib/app-shared";
 
 export const AssetColumn = memo(function AssetColumn(props: {
   edges: CanvasEdge[];
@@ -14,23 +15,23 @@ export const AssetColumn = memo(function AssetColumn(props: {
   activeLayerId: string | null;
   addNode: AddNodeFn;
   addOverlayLayer: (node: CanvasNode, type: "text" | "shape") => void;
-  assetsPresence: { mounted: boolean; leaving: boolean; };
-  assetsTab: "list" | "library" | "subjects" | "history";
+  assetsPresence: Presence;
+  assetsTab: AssetsTab;
   cardSearchNav: CardSearchNav | null;
   deleteOverlayLayer: (node: CanvasNode, layerId: string) => void;
   duplicateOverlayLayer: (node: CanvasNode, layerId: string) => void;
   focusNode: NodeFn;
-  insertFromLibrary: (sourceNodeId: number, at?: { x: number; y: number; } | undefined) => Promise<void>;
+  insertFromLibrary: (sourceNodeId: number, at?: Point | undefined) => Promise<void>;
   insertSubjectAndLink: (sourceNodeId: number) => Promise<void>;
   applySubjectAsset: (assetId: number) => Promise<void>;
   layerOrder: () => CanvasNode[];
-  moveLayer: (node: CanvasNode, mode: "top" | "up" | "down" | "bottom") => void;
+  moveLayer: MoveLayerFn;
   nodes: CanvasNode[];
-  openImageEditor: (id: number, tab?: "text" | "crop" | "upscale" | "annotate") => void;
-  openPngExport: (id: number, mode?: "transparent" | "original") => void;
+  openImageEditor: OpenImageEditorFn;
+  openPngExport: OpenPngExportFn;
   patchBuiltinLayer: (node: CanvasNode, layerId: string, patch: BuiltinLayerState) => void;
   patchOverlayLayer: (node: CanvasNode, layerId: string, patch: Partial<OverlayLayer>) => void;
-  pickImageFor: (nodeId: number | null) => void;
+  pickImageFor: PickForFn;
   readOnly: boolean;
   reorderCardLayers: (node: CanvasNode, topFirstIds: string[]) => void;
   reorderLayersTopFirst: (topFirst: CanvasNode[]) => void;
@@ -39,14 +40,14 @@ export const AssetColumn = memo(function AssetColumn(props: {
   selectedId: number | null;
   selectedIds: number[];
   setActiveLayerId: Setter<string | null>;
-  setAssetsTab: Setter<"list" | "library" | "subjects" | "history">;
+  setAssetsTab: Setter<AssetsTab>;
   setCardSearchNav: Setter<CardSearchNav | null>;
   setPreviewId: SetIdState;
   setShowAssets: SetBoolState;
   setShowLayers: SetBoolState;
   showLayers: boolean;
   stepCardSearch: (delta: number) => void;
-  toggleFavorite: (targets: CanvasNode[]) => void;
+  toggleFavorite: NodesFn;
   toggleHidden: NodeFn;
   toggleLayerLock: NodeFn;
 }) {

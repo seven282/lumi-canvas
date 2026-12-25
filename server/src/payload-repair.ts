@@ -58,7 +58,7 @@ function repairBlobKey(v: unknown): string | null {
 
 /** Repair one stored node into fullNodeSchema bounds, or null
  *  when it is irreparable (no usable id / unknown kind). */
-export function repairFullNode(raw: unknown): FullNode | null {
+function repairFullNode(raw: unknown): FullNode | null {
   if (!isRecord(raw)) return null;
   const id = raw.id;
   if (typeof id !== "number" || !Number.isInteger(id) || id <= 0) return null;

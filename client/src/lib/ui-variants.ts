@@ -1,7 +1,7 @@
 // UI component variant library + responsive breakpoints.
 import type { UiDesign, UiElement, UiElementType } from "./ui-design";
 
-export interface UiVariant {
+interface UiVariant {
   key: string;
   label: string;
   types: UiElementType[];
@@ -25,7 +25,7 @@ export function activeVariantKey(element: UiElement): string | null {
   return null;
 }
 
-export interface UiBreakpoint {
+interface UiBreakpoint {
   key: string;
   label: string;
   /** Preview width in pt; null = the saved frame width. */

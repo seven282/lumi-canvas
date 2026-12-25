@@ -87,7 +87,7 @@ export function planQcAutofill(
   return { patch, linkSubjectId, filled };
 }
 
-export interface ShotGenJob {
+interface ShotGenJob {
   key: string;
   nodeId: number;
   title: string;
@@ -161,7 +161,7 @@ export function crossfadeSecOf(data: StringMap): number {
   return pip || /叠化|溶解|圆形|蒙版|淡/.test(trans) ? 0.45 : 0;
 }
 
-export interface FilmAudioClip {
+interface FilmAudioClip {
   audioId: number;
   title: string;
   url: string;

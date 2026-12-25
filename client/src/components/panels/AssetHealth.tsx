@@ -1,4 +1,5 @@
 // Project health + smart cover + status filter （项目健康度 /
+import type { NodeFn } from "../../lib/app-shared";
 import { useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { HeartPulse, Image as ImageIcon } from "lucide-react";
@@ -17,7 +18,7 @@ export function AssetHealth(props: {
   boardId: number | null;
   statusFilter: StatusFilter;
   onStatusFilter: (next: StatusFilter) => void;
-  onFocus: (node: CanvasNode) => void;
+  onFocus: NodeFn;
 }) {
   const health = projectHealth(props.nodes, props.edges, (n) => tagsOf(n as CanvasNode),);
   const covers = smartCoverCandidates(props.nodes, props.edges, (n) => tagsOf(n as CanvasNode),);
@@ -59,7 +60,7 @@ export function AssetHealth(props: {
             style={{ width: `${health.score}%`, background: barColor }}
           />
         </div>
-        <p className="pt-1 text-xs leading-relaxed text-dim">
+        <p className="text-xs leading-relaxed text-dim pt-1">
           {health.total === 0
             ? "空项目，先加几张卡。"
             : health.issues.length === 0

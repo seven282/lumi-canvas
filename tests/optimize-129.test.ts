@@ -39,10 +39,8 @@ import {
   dialogueSeconds,
   dialogueStats,
 } from "../client/src/lib/dialogue-stats";
-import {
-  buildShotListHtml,
-  escapeHtml,
-} from "../client/src/lib/shot-list-print";
+import { buildShotListHtml } from "../client/src/lib/shot-list-print";
+import { escapeHtml } from "../client/src/lib/primitives";
 import { makeElement } from "../client/src/lib/ui-design";
 import { parseDesign } from "../client/src/lib/ui-design-io";
 import {

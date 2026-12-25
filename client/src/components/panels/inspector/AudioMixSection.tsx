@@ -1,6 +1,6 @@
+import type { SetBoolState } from "../../../lib/app-shared";
 import { audioDurationOf, formatDuration } from "../../../lib/node-utils";
 import { dialogueFit, parseVolumeDb, audioMixHint } from "../../../lib/video";
-import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import type { CanvasNode, StringMap } from "../../../lib/types";
 
@@ -8,7 +8,7 @@ export function AudioMixSection(props: {
   audioMixOpen: boolean;
   data: StringMap;
   node: CanvasNode;
-  setAudioMixOpen: Dispatch<SetStateAction<boolean>>;
+  setAudioMixOpen: SetBoolState;
 }) {
   const { audioMixOpen, data, node, setAudioMixOpen } = props;
   return (

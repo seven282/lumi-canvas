@@ -1,5 +1,6 @@
+import type { SetBoolState } from "../../../lib/app-shared";
 import type { FieldDef } from "../../../lib/types";
-import type { ReactElement, Dispatch, SetStateAction } from "react";
+import type { ReactElement } from "react";
 import { InspectorSection } from "./InspectorSection";
 
 export function MoreFieldsSection(props: {
@@ -7,7 +8,7 @@ export function MoreFieldsSection(props: {
   renderField: (f: FieldDef) => ReactElement;
   secondaryFields: FieldDef[];
   secondaryFilled: number;
-  setMoreFieldsOpen: Dispatch<SetStateAction<boolean>>;
+  setMoreFieldsOpen: SetBoolState;
 }) {
   const { moreFieldsOpen, renderField, secondaryFields, secondaryFilled, setMoreFieldsOpen } = props;
   return (

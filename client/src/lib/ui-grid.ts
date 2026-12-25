@@ -1,7 +1,7 @@
 // UI layout grid system （栅格系统): column grid over
 import type { UiDesign, UiElement } from "./ui-design";
 
-export interface UiGridSpec {
+interface UiGridSpec {
   columns: number;
   margin: number;
   gutter: number;
@@ -21,7 +21,7 @@ export function gridPresetOf(key: string): UiGridSpec {
   );
 }
 
-export interface GridColumn {
+interface GridColumn {
   x: number;
   w: number;
 }

@@ -2,11 +2,11 @@
 
 import type { PatchBoard } from "../lib/board-patch";
 import type { AutoBackupPrefs } from "../lib/prefs";
-import type { CanvasEdge, CanvasNode, NodeMap } from "../lib/types";
+import type { CanvasEdge, CanvasNode, NodeMap, Board } from "../lib/types";
 import type { SetIdState, InvalidateBoard, LogClient, Setter, BoardChromeProps } from "../lib/app-shared";
 
 export interface ExportsProps extends BoardChromeProps {
-  activeBoard: { id: number; name: string; nodeCount: number; rev: number; updatedAt: string; } | null;
+  activeBoard: Board | null;
   autoBackup: AutoBackupPrefs;
   edges: CanvasEdge[];
   exportBusy: string | null;

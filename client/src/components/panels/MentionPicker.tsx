@@ -1,3 +1,4 @@
+import type { IdFn } from "../../lib/app-shared";
 import { KIND_META } from "../../lib/kind-meta";
 import { ICON_SIZE } from "../../lib/tokens";
 import { mentionNameOf, type MentionCandidate } from "../../lib/at-mention";
@@ -68,7 +69,7 @@ export function MentionPicker(props: {
 export function MentionChips(props: {
   mentioned: CanvasNode[];
   excludeIds: number[];
-  onRemove: (id: number) => void;
+  onRemove: IdFn;
 }) {
   return (
     <>

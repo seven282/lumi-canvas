@@ -3,6 +3,7 @@
 // presets, remembered locally; phones keep stack+drawers),
 // edits dispatched through the command layer so UI and AI
 // share validation. Layout is view state, never in undo.
+import type { UpdateShotDataFn, OnBatchShotDataFn, NoticeFn, IdFn } from "../../lib/app-shared";
 import {
   ArrowLeft, Captions, Check, Clapperboard, Diamond, Download,
   Film, LayoutGrid, PanelLeft, PanelRight, RotateCcw, Sparkles,
@@ -62,15 +63,15 @@ export function EditorWorkspace(props: {
   selectedId: number | null; readOnly: boolean; mutating: boolean;
   canUndo: boolean; canRedo: boolean;
   onUndo: () => void; onRedo: () => void; onClose: () => void;
-  onSelect: (id: number) => void;
+  onSelect: IdFn;
   onReorder: (ordered: CanvasNode[]) => void;
-  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
+  onUpdateShotData: UpdateShotDataFn;
   onUpdateNodeData: (node: CanvasNode, patch: StringMap) => void;
-  onBatchShotData: (u: { shot: CanvasNode; patch: StringMap }[]) => void;
+  onBatchShotData: OnBatchShotDataFn;
   onStudioAction: (a: StudioAction, shot?: CanvasNode,
     range?: [number, number]) => void;
   onExport: () => void; onOpenAi: () => void; aiOpen?: boolean;
-  showNotice: (msg: string) => void;
+  showNotice: NoticeFn;
   tools: EditorTools;
 }) {
   const clips = useMemo(() => editorClips(props.shots, props.nodes),

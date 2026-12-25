@@ -15,7 +15,7 @@ export function promptTerms(text: string): string[] {
   return terms;
 }
 
-export interface PromptVersionDiff {
+interface PromptVersionDiff {
   added: string[];
   removed: string[];
   kept: string[];

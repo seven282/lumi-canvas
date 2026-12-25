@@ -2,14 +2,14 @@
 import { cleanupSuggestions } from "./asset-insights";
 import { cardStatusProgress } from "./card-status";
 
-export interface HealthIssue {
+interface HealthIssue {
   key: string;
   label: string;
   count: number;
   nodeIds: number[];
 }
 
-export interface ProjectHealth {
+interface ProjectHealth {
   score: number;
   grade: string;
   issues: HealthIssue[];
@@ -59,7 +59,7 @@ export function projectHealth(
   return { score, grade, issues, progress, total };
 }
 
-export interface CoverCandidate {
+interface CoverCandidate {
   nodeId: number;
   score: number;
   reasons: string[];

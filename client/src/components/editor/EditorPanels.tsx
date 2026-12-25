@@ -1,6 +1,7 @@
 // Editor side panels (v1.7.7): subtitle script, keyframe
 // curve, AI edit dialog — contents the panel switcher can
 // place in any slot. Split from EditorWorkspace (600 cap).
+import type { UpdateShotDataFn } from "../../lib/app-shared";
 import { Sparkles } from "lucide-react";
 import {
   parseSpeedKeyframes, serializeSpeedKeyframes, SPEED_PRESETS,
@@ -8,7 +9,6 @@ import {
 import { ICON_SIZE } from "../../lib/tokens";
 import { wrapSubtitleLines }
   from "../../lib/subtitle-words";
-import type { CanvasNode, StringMap } from "../../lib/types";
 import { Button } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell }
   from "../ui/Dialog";
@@ -17,7 +17,7 @@ import { fmt, type EditorClip } from "./shared";
 
 export function ScriptPanel(props: {
   clips: EditorClip[]; readOnly: boolean;
-  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
+  onUpdateShotData: UpdateShotDataFn;
 }) {
   return (
     <div className="scroll-fade-y flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto bg-surface p-2">
@@ -42,7 +42,7 @@ export function ScriptPanel(props: {
 
 export function KeyframePanel(props: {
   sel: EditorClip | null; readOnly: boolean;
-  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
+  onUpdateShotData: UpdateShotDataFn;
 }) {
   const sel = props.sel;
   if (!sel) return <p className="p-3 u-xs-dim">先建镜头卡。</p>;

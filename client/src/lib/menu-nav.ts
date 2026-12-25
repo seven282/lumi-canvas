@@ -1,6 +1,6 @@
 // Menu keyboard navigation: every role="menu" surface
 
-export type MenuNavKey = "ArrowDown" | "ArrowUp" | "Home" | "End";
+type MenuNavKey = "ArrowDown" | "ArrowUp" | "Home" | "End";
 
 export function isMenuNavKey(key: string): key is MenuNavKey {
   return key === "ArrowDown" || key === "ArrowUp" || key === "Home" || key === "End";

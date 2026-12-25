@@ -1,4 +1,5 @@
 // instead of NodeCard, breaking the type SCC.
+import type { IdFn } from "../../../lib/app-shared";
 import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from "react";
 import type { CanvasNode } from "../../../lib/types";
 import type { ShapeStyle } from "../../../lib/card-layers";
@@ -83,5 +84,5 @@ export interface NodeCardProps {
   studioShots: CanvasNode[];
   studioNodes: CanvasNode[];
   onStudioAction: StudioActionFn;
-  onSelectShot: (id: number) => void;
+  onSelectShot: IdFn;
 }

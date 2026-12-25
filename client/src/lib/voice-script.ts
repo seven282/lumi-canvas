@@ -1,7 +1,7 @@
 // Voice-over script export （配音稿导出): the dialogue in
 import { dialogueChars, dialogueSeconds } from "./dialogue-stats";
 
-export interface VoiceScriptShot {
+interface VoiceScriptShot {
   seq: string;
   title: string;
   dialogue: string;
@@ -15,7 +15,7 @@ function timecode(sec: number): string {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export interface VoiceScript {
+interface VoiceScript {
   text: string;
   markdown: string;
   lineCount: number;

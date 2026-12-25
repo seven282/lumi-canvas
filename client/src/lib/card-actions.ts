@@ -2,7 +2,7 @@
 // "more" menu and the right-click menu render the same actions
 // from this one table instead of two hand-written JSX copies
 // drifting apart (labels/hints live here once).
-export interface CardActionDef {
+interface CardActionDef {
   key: string;
   label: string;
   ariaLabel: string;
@@ -17,7 +17,7 @@ export const CARD_ACTION = {
   delete: { key: "delete", label: "删除这张卡", ariaLabel: "删除这张卡", hint: "Del", danger: true },
 } as const satisfies Record<string, CardActionDef>;
 
-export type LayerMode = "top" | "up" | "down" | "bottom";
+type LayerMode = "top" | "up" | "down" | "bottom";
 export const CARD_LAYER_ACTIONS: (CardActionDef & { mode: LayerMode })[] = [
   { key: "layer-top", mode: "top", label: "移到最上层", ariaLabel: "卡片移到最上层" },
   { key: "layer-up", mode: "up", label: "上移一层", ariaLabel: "卡片上移一层" },

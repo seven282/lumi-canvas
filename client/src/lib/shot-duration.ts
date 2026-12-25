@@ -1,6 +1,6 @@
 // pacing warnings rhythm averages hide (one 20s shot among 2s cuts).
 
-export interface DurationBucket {
+interface DurationBucket {
   label: string;
   min: number;
   max: number; // exclusive, Infinity for the last
@@ -9,7 +9,7 @@ export interface DurationBucket {
   seconds: number;
 }
 
-export interface DurationDistribution {
+interface DurationDistribution {
   buckets: DurationBucket[];
   totalSec: number;
   shotCount: number;

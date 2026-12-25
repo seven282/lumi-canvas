@@ -4,7 +4,7 @@ import { Badge } from "../ui/Feedback";
 import { ICON_SIZE } from "../../lib/tokens";
 import { fetchRequired } from "../../lib/export-fetch";
 import { LOTTIE_SPEEDS, type LottieLoop, type LottieSettings, buildLottieHtmlPage, lottieSettingsOf, lottieSettingsToData, lottieSummaryOf, parseLottieJson } from "../../lib/lottie";
-import { requestSaveTarget, saveNoticeText, saveTextFile } from "../../lib/save-file";
+import { requestSaveTarget, saveNoticeText, saveTextFile, JSON_MIME, HTML_MIME, cancelledNotice } from "../../lib/save-file";
 import type { CanvasNode, StringMap } from "../../lib/types";
 import { useLottiePlayback } from "../../hooks/useLottiePlayback";
 import { loadLottiePlayer } from "../../lib/lottie-player";
@@ -149,7 +149,7 @@ export function LottieSection(props: {
     const filename = `${base}.${format}`;
     const target = await requestSaveTarget(filename);
     if (target.kind === "cancelled") {
-      props.showNotice(saveNoticeText({ status: "cancelled", filename }));
+      props.showNotice(cancelledNotice(filename));
       return;
     }
     setBusy(format);
@@ -157,11 +157,11 @@ export function LottieSection(props: {
       const text = await fetchLottieText(props.node.imageUrl);
       const result =
         format === "json"
-          ? await saveTextFile(text, filename, "application/json;charset=utf-8", target)
+          ? await saveTextFile(text, filename, JSON_MIME, target)
           : await saveTextFile(
               buildLottieHtmlPage({ title: props.title || "Lottie 动画", animationJson: text, settings: s }),
               filename,
-              "text/html;charset=utf-8",
+              HTML_MIME,
               target,
             );
       props.showNotice(

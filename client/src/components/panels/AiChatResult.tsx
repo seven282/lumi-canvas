@@ -1,5 +1,5 @@
 // AI chat sent-log + assistant result: write-back / create-shots / save-note.
-import { copyText, type ShowNotice, type VoidFn } from "../../lib/app-shared";
+import { copyText, type ShowNotice, type VoidFn, type AsyncVoidFn } from "../../lib/app-shared";
 import { ICON_SIZE } from "../../lib/tokens";
 import type { CanvasNode } from "../../lib/types";
 import { Button } from "../ui/Button";
@@ -31,8 +31,8 @@ export function AiChatResult(props: {
   aiNode: CanvasNode | null;
   aiCreatingShots: boolean;
   writeBackAi: VoidFn;
-  createAiShots: () => Promise<void>;
-  saveAiAsNote: () => Promise<void>;
+  createAiShots: AsyncVoidFn;
+  saveAiAsNote: AsyncVoidFn;
   showNotice: ShowNotice;
   /** Read-only: copy only, no write-back/create/note (v1.7.3 audit). */
   readOnly?: boolean;

@@ -1,9 +1,9 @@
+import type { SetBoolState, SetCardData } from "../../../lib/app-shared";
 import { SLOT_DEFS } from "../../../lib/node-utils";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { SUBJECT_AUX_MAX, parseRefIds, toggleRefId } from "../../../lib/subject-asset";
 import type { InspectorProps } from "./InspectorProps";
 import { Lock, Check, ImagePlus } from "lucide-react";
-import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import type { CanvasNode, StringMap } from "../../../lib/types";
 
@@ -19,8 +19,8 @@ export function LockSection(input: {
   node: CanvasNode;
   nodeTitle: (raw: string | undefined) => CanvasNode | null;
   props: InspectorProps;
-  setData: Dispatch<SetStateAction<StringMap>>;
-  setLockOpen: Dispatch<SetStateAction<boolean>>;
+  setData: SetCardData;
+  setLockOpen: SetBoolState;
 }) {
   const { data, flushSave, imageOptions, lockOpen, locked, node, nodeTitle, props, setData, setLockOpen } = input;
   return (

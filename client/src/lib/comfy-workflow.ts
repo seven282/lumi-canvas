@@ -9,18 +9,18 @@ import type { CanvasEdge, CanvasNode, Kind, StringMap } from "./types";
 // into KSampler -> VAE Decode -> Save Image. Node types and widget
 // order follow the cubiq ComfyUI_IPAdapter_plus / ComfyUI_InstantID
 // packs, which must be installed in the user's ComfyUI.
-export type ComfyWidgetValue = string | number | boolean;
-export interface ComfyInput {
+type ComfyWidgetValue = string | number | boolean;
+interface ComfyInput {
   name: string;
   type: string;
   link: number | null;
 }
-export interface ComfyOutput {
+interface ComfyOutput {
   name: string;
   type: string;
   links: number[] | null;
 }
-export interface ComfyNode {
+interface ComfyNode {
   id: number;
   type: string;
   pos: [number, number];

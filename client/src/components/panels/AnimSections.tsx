@@ -7,7 +7,7 @@ import { prefersReducedMotion } from "../../lib/motion";
 import { CONTENT_BLACK, CONTENT_PAPER, ICON_SIZE } from "../../lib/tokens";
 import { loadImageElement } from "../../lib/image-hash-annotations";
 import { buildImageLottie } from "../../lib/lottie";
-import { requestSaveTarget, saveBlob, saveNoticeText, saveTextFile } from "../../lib/save-file";
+import { requestSaveTarget, saveBlob, saveNoticeText, saveTextFile, JSON_MIME, cancelledNotice } from "../../lib/save-file";
 import type { CanvasNode, StringMap } from "../../lib/types";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
 import { Segmented } from "../ui/Controls";
@@ -17,13 +17,6 @@ import { CirclePlay, Download, Pause, Play, RotateCcw, Wand2 } from "lucide-reac
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ShowNotice } from "../../lib/app-shared";
 
-export {
-  LottiePlayer,
-  LottieSection,
-  fetchLottieText,
-  lottieTextCache,
-  type LottieAnimHandle,
-} from "./AnimLottieSections";
 
 /** 图片动画 panel (Jimeng 图生视频 / CapCut 动效 pattern): preset grid, live preview with play/scrub,
  *  duration/speed/loop/intensity, on-device GIF / animated WebP / MP4 export, and a one-click sticker recipe for
@@ -114,7 +107,7 @@ export function ImageAnimSection(props: {
       const predicted = animFileName(props.title, st, format === "video" ? "mp4" : format);
       const target = format === "video" ? undefined : await requestSaveTarget(predicted);
       if (target?.kind === "cancelled") {
-        props.showNotice(saveNoticeText({ status: "cancelled", filename: predicted }));
+        props.showNotice(cancelledNotice(predicted));
         return;
       }
       if (format === "video") props.showNotice("正在录制短片，保持这个页面打开…");
@@ -144,7 +137,7 @@ export function ImageAnimSection(props: {
     const filename = animFileName(props.title, s, "json");
     const target = await requestSaveTarget(filename);
     if (target.kind === "cancelled") {
-      props.showNotice(saveNoticeText({ status: "cancelled", filename }));
+      props.showNotice(cancelledNotice(filename));
       return;
     }
     setExporting("lottie");
@@ -176,7 +169,7 @@ export function ImageAnimSection(props: {
         const result = await saveTextFile(
           JSON.stringify(lottie),
           filename,
-          "application/json;charset=utf-8",
+          JSON_MIME,
           target,
         );
         props.showNotice(

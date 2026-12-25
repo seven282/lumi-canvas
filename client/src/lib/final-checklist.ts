@@ -2,7 +2,7 @@
 import { dialogueSeconds } from "./dialogue-stats";
 import { subtitleChecks } from "./subtitle-qc";
 
-export interface FinalCheckShot {
+interface FinalCheckShot {
   id: number;
   title: string;
   data: Record<string, string>;
@@ -11,7 +11,7 @@ export interface FinalCheckShot {
   durationSec: number;
 }
 
-export interface FinalCheckItem {
+interface FinalCheckItem {
   key: string;
   label: string;
   pass: boolean;
@@ -22,7 +22,7 @@ export interface FinalCheckItem {
   firstBadShotId: number | null;
 }
 
-export interface FinalChecklist {
+interface FinalChecklist {
   items: FinalCheckItem[];
   passed: number;
   total: number;

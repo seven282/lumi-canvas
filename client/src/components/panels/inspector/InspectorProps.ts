@@ -1,6 +1,6 @@
 // of Inspector, breaking the type SCC.
 import type { CanvasNode, StringMap } from "../../../lib/types";
-import type { ShowNotice, VoidFn } from "../../../lib/app-shared";
+import type { ShowNotice, VoidFn, IdFn } from "../../../lib/app-shared";
 
 export interface InspectorProps {
   leaving: boolean;
@@ -23,7 +23,7 @@ export interface InspectorProps {
     color: string;
   }) => Promise<void>;
   showNotice: ShowNotice;
-  onSelectNode: (id: number) => void;
+  onSelectNode: IdFn;
   allNodes: CanvasNode[];
   onCreateAngleSlots: () => Promise<StringMap>;
   focusSection?: { section: "frames" | "anim"; nonce: number } | null;

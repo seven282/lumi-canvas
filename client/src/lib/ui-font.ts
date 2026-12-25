@@ -2,7 +2,7 @@ import { THEME_PRESETS, type UiDesign, type UiElement } from "./ui-design";
 
 /** One font-hierarchy problem （字体层级检查): the screen has no title level, or two levels sit 1pt apart and read as a
  *  mistake rather than a hierarchy. `fixSize`/`fixWeight` are the one-tap repair. */
-export interface FontHierarchyIssue {
+interface FontHierarchyIssue {
   targetId: string;
   title: string;
   detail: string;

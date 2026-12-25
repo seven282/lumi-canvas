@@ -1,3 +1,4 @@
+import { exportBaseName } from "../lib/export-naming";
 import { api } from "../api";
 import { renderAnimatedBlob } from "../lib/anim-export";
 import { animSettingsOf, STICKER_SETTINGS, animPresetOf } from "../lib/animation";
@@ -17,7 +18,7 @@ import { sharedExportImages } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
 import { exportVideoPackFile } from "../lib/video-pack";
 import { editShotsOf } from "../lib/prompt-pack";
-import { exportFileName, saveNoticeText, requestSaveTarget, exportStamp, saveBlob, type SaveTarget } from "../lib/save-file";
+import { exportFileName, saveNoticeText, requestSaveTarget, exportStamp, saveBlob, type SaveTarget, cancelledNotice } from "../lib/save-file";
 import type { CanvasNode } from "../lib/types";
 import { shotTimeRanges, buildSrt, buildEditList, buildQcReport } from "../lib/video";
 import { resolveShotMedia } from "../lib/shot-media";
@@ -45,7 +46,7 @@ export function useExports(props: ExportsProps) {
   const exportCanvasPng = useCallback(async (scope?: ExportScope) => {
     if (!activeBoard || exportBusy) return;
     const useNodes = scope?.nodes ?? nodes;
-    const baseName = scope ? `${activeBoard.name}-${scope.label}` : activeBoard.name;
+    const baseName = exportBaseName(activeBoard, scope);
     if (useNodes.length === 0) {
       showNotice("画布还是空的，先建一张卡再导出");
       return;
@@ -53,7 +54,7 @@ export function useExports(props: ExportsProps) {
     const filename = exportFileName(baseName, "画布", "png");
     const target = await requestSaveTarget(filename);
     if (target.kind === "cancelled") {
-      showNotice(saveNoticeText({ status: "cancelled", filename }));
+      showNotice(cancelledNotice(filename));
       return;
     }
     setExportBusy("png");
@@ -82,7 +83,7 @@ export function useExports(props: ExportsProps) {
     if (!activeBoard || exportBusy) return false;
     let useNodes = scope?.nodes ?? nodes;
     let useEdges = scope?.edges ?? edges;
-    const baseName = scope ? `${activeBoard.name}-${scope.label}` : activeBoard.name;
+    const baseName = exportBaseName(activeBoard, scope);
     if (useNodes.length === 0) {
       showNotice("画布还是空的，先建一张卡再导出");
       return false;
@@ -90,7 +91,7 @@ export function useExports(props: ExportsProps) {
     const filename = exportFileName(baseName, "资产包", "zip");
     const target: SaveTarget = opts?.directDownload ? { kind: "download" } : await requestSaveTarget(filename);
     if (target.kind === "cancelled") {
-      showNotice(saveNoticeText({ status: "cancelled", filename }));
+      showNotice(cancelledNotice(filename));
       return false;
     }
     setExportBusy("zip");
@@ -304,7 +305,7 @@ export function useExports(props: ExportsProps) {
       const filename = exportFileName(activeBoard?.name ?? "画布", "透明PNG", "zip");
       const target = await requestSaveTarget(filename);
       if (target.kind === "cancelled") {
-        showNotice(saveNoticeText({ status: "cancelled", filename }));
+        showNotice(cancelledNotice(filename));
         return;
       }
       setExportBusy("cutout-zip");
@@ -379,7 +380,7 @@ export function useExports(props: ExportsProps) {
       const filename = exportFileName(activeBoard?.name ?? "画布", "动态表情包", "zip");
       const target = await requestSaveTarget(filename);
       if (target.kind === "cancelled") {
-        showNotice(saveNoticeText({ status: "cancelled", filename }));
+        showNotice(cancelledNotice(filename));
         return;
       }
       setExportBusy("anim-zip");

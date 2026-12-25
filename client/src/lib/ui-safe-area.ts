@@ -1,6 +1,6 @@
 import { IOS_LAYOUT, type UiDesign, type UiElement } from "./ui-design";
 
-export interface SafeZone {
+interface SafeZone {
   key: "top" | "bottom";
   label: string;
   x: number;
@@ -56,7 +56,7 @@ export function safeAreaIntrusions(design: UiDesign): UiElement[] {
   });
 }
 
-export interface TouchIssue {
+interface TouchIssue {
   id: string;
   name: string;
   w: number;

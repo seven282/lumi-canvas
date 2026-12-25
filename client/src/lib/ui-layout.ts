@@ -20,7 +20,7 @@ export const IOS_LAYOUT = {
 
 /** Structural partial of a UI element (ui-design's UiElement adds defaults via makeElement). Kept local so this
  *  module stays a leaf with no imports. */
-export interface UiElementPartial {
+interface UiElementPartial {
   type:
     | "box"
     | "text"

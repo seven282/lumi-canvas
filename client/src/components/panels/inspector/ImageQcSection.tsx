@@ -1,6 +1,6 @@
+import type { SetBoolState, SetCardData } from "../../../lib/app-shared";
 import { hasCardImage } from "../../../lib/card-layers";
 import { imageConsistencyChecks, qcSummary, frameLinkHint } from "../../../lib/video";
-import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import type { CanvasNode, StringMap } from "../../../lib/types";
 import { Button } from "../../ui/Button";
@@ -9,8 +9,8 @@ export function ImageQcSection(props: {
   data: StringMap;
   imageQcOpen: boolean;
   node: CanvasNode;
-  setData: Dispatch<SetStateAction<StringMap>>;
-  setImageQcOpen: Dispatch<SetStateAction<boolean>>;
+  setData: SetCardData;
+  setImageQcOpen: SetBoolState;
   title: string;
 }) {
   const { data, imageQcOpen, node, setData, setImageQcOpen, title } = props;

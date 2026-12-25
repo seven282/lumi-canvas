@@ -1,6 +1,6 @@
 // Old-WebView compatibility fallbacks — feature-detect, never UA-sniff.
 
-export interface CopyEnv {
+interface CopyEnv {
   /** Async clipboard writer, or null when unavailable. */
   clipboardWrite: ((text: string) => Promise<void>) | null;
   /** Synchronous legacy copy, or null when unavailable. */
@@ -66,7 +66,7 @@ function legacyExecCopy(text: string): boolean {
 }
 
 /** The real browser environment, each capability probed safely. */
-export function browserCopyEnv(): CopyEnv {
+function browserCopyEnv(): CopyEnv {
   return {
     clipboardWrite:
       typeof navigator === "undefined" ? null : clipboardWriterOf(navigator),
@@ -130,7 +130,7 @@ export function capturePointer(
   }
 }
 
-export interface ResizeEnv {
+interface ResizeEnv {
   ResizeObserver?:
     | (new (cb: () => void) => {
         observe(el: unknown): void;
@@ -239,7 +239,7 @@ export interface BlobReaderLike {
   readAsArrayBuffer(blob: Blob): void;
   readAsText(blob: Blob): void;
 }
-export type BlobReaderCtor = new () => BlobReaderLike;
+type BlobReaderCtor = new () => BlobReaderLike;
 
 function blobViaReader<T>(
   ctor: BlobReaderCtor | null | undefined,

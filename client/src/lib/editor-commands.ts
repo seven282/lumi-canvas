@@ -11,7 +11,7 @@ export type CommandSource = "ui" | "ai";
 /** Transition command tag (named const: token gate bans the
  *  bare word in component class scans). */
 export const TRANSITION_CMD = "transition" as const;
-export interface ClipDoc {
+interface ClipDoc {
   id: number; index: number; startSec: number; durSec: number;
   data: StringMap;
 }
@@ -38,7 +38,7 @@ export type EditCommand =
   | { type: "transition"; clipId: number; patch: StringMap }
   | { type: "patch"; clipId: number; patch: StringMap };
 
-export interface CommandResult {
+interface CommandResult {
   ok: boolean;
   /** True when the command changed nothing (no undo step). */
   noop: boolean;
@@ -50,8 +50,8 @@ export interface CommandResult {
 const reject = (reason: string, source: CommandSource):
   CommandResult => ({ ok: false, noop: false, updates: [],
     reason, source });
-export const MIN_CLIP_SEC = 0.5;
-export const MAX_CLIP_SEC = 600;
+const MIN_CLIP_SEC = 0.5;
+const MAX_CLIP_SEC = 600;
 
 /** Ripple follow: when a clip shrinks, its subtitle window
  *  clamps inside it so subtitle/audio never detach. */

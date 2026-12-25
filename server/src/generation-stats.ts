@@ -1,4 +1,4 @@
-export interface GenerationStats {
+interface GenerationStats {
   sampled: number;
   today: number;
   last7Days: number;
@@ -11,7 +11,7 @@ const DAY_MS = 86_400_000;
 export function generationDayKey(ms: number, tzOffsetMin: number): string {
   return new Date(ms + tzOffsetMin * 60_000).toISOString().slice(0, 10);
 }
-export interface GenerationStatsGroups {
+interface GenerationStatsGroups {
   sampled: number;
   today: number;
   last7Days: number;

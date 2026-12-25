@@ -1,11 +1,12 @@
+import type { SetBoolState, SetCardData } from "../../../lib/app-shared";
 import { clipSeconds } from "../../../lib/primitives";
 import { audioDurationOf, sortedShots } from "../../../lib/node-utils";
 import { suggestedShotDuration, voiceAlignment } from "../../../lib/voice-align";
-import { planSubtitleFix, shotQcChecks, qcSummary } from "../../../lib/video";
+import { shotQcChecks, qcSummary } from "../../../lib/video";
+import { planSubtitleFix } from "../../../lib/subtitle-qc";
 import { planQcAutofill } from "../../../lib/shot-pipeline";
 import { hasCardImage } from "../../../lib/card-layers";
 import type { InspectorProps } from "./InspectorProps";
-import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import type { CanvasNode, StringMap } from "../../../lib/types";
 import { Button, ToggleChip } from "../../ui/Button";
@@ -15,8 +16,8 @@ export function ShotQcSection(input: {
   node: CanvasNode;
   props: InspectorProps;
   qcOpen: boolean;
-  setData: Dispatch<SetStateAction<StringMap>>;
-  setQcOpen: Dispatch<SetStateAction<boolean>>;
+  setData: SetCardData;
+  setQcOpen: SetBoolState;
 }) {
   const { data, node, props, qcOpen, setData, setQcOpen } = input;
   return (

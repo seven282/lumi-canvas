@@ -158,13 +158,13 @@ export function BatchEditDialog(props: {
               <Input variant="compact" aria-label="新名后缀" value={suffix} onChange={(e) => setSuffix(e.target.value)} placeholder="后缀，如：定稿" className="u-mf" />
             </div>
             <div className="flex gap-2">
-              <label className="flex u-mf flex-col gap-1 text-label font-medium text-dim">起始编号
+              <label className="flex min-w-0 flex-1 flex-col gap-1 text-label font-medium text-dim">起始编号
                 <Input variant="compact" aria-label="起始编号" type="number" min={0} max={999} value={start} onChange={(e) => setStart(Number(e.target.value) || 0)} />
               </label>
-              <label className="flex u-mf flex-col gap-1 text-label font-medium text-dim">步长
+              <label className="flex min-w-0 flex-1 flex-col gap-1 text-label font-medium text-dim">步长
                 <Input variant="compact" aria-label="编号步长" type="number" min={1} max={99} value={step} onChange={(e) => setStep(Math.max(1, Number(e.target.value) || 1))} />
               </label>
-              <label className="flex u-mf flex-col gap-1 text-label font-medium text-dim">位数
+              <label className="flex min-w-0 flex-1 flex-col gap-1 text-label font-medium text-dim">位数
                 <Input variant="compact" aria-label="编号位数" type="number" min={1} max={6} value={pad} onChange={(e) => setPad(Math.min(6, Math.max(1, Number(e.target.value) || 2)))} />
               </label>
             </div>

@@ -8,8 +8,8 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { translateText } from "../client/src/lib/i18n";
 import { clampNum, escapeHtml } from "../client/src/lib/primitives";
-import { escapeHtml as escapeHtmlPrint } from "../client/src/lib/shot-list-print";
-import { clampNum as clampNumDesign } from "../client/src/lib/ui-design";
+import { escapeHtml as escapeHtmlPrint } from "../client/src/lib/primitives";
+import { clampNum as clampNumDesign } from "../client/src/lib/primitives";
 import { clampNum as clampNumCutout } from "../client/src/lib/cutout";
 import {
   redactLogText as redactClient,

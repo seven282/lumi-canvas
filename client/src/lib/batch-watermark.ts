@@ -4,11 +4,11 @@ import { saveZipEntries, type ZipPartEntry } from "./zip-async";
 import { canvasToPngBlob } from "./image-tools";
 import { sharedExportImages } from "./image-hash-annotations";
 import { sanitizeFileBase } from "./primitives";
-import { exportFileName, requestSaveTarget, saveNoticeText } from "./save-file";
+import { exportFileName, requestSaveTarget, saveNoticeText, cancelledNotice } from "./save-file";
 import { drawWatermark, normalizeWatermark, type WatermarkSettings } from "./watermark";
 import { drawFlippedImage, flipStateOf } from "./card-flip";
 
-export interface WatermarkTarget {
+interface WatermarkTarget {
   kind: string;
   title: string;
   data: Record<string, string>;
@@ -50,7 +50,7 @@ export async function exportBatchWatermark(
   const filename = exportFileName(boardName || "画布", "批量水印", "zip");
   const target = await requestSaveTarget(filename);
   if (target.kind === "cancelled") {
-    return saveNoticeText({ status: "cancelled", filename });
+    return cancelledNotice(filename);
   }
   const names = watermarkEntryNames(images.map((n) => n.title));
   const shared = sharedExportImages(images.map((n) => n.imageUrl ?? ""));

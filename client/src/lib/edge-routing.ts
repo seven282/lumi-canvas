@@ -1,12 +1,12 @@
 
-export interface EdgeRect {
+interface EdgeRect {
   x: number;
   y: number;
   w: number;
   h: number;
 }
 
-export interface EdgeCurve {
+interface EdgeCurve {
   x1: number;
   y1: number;
   c1x: number;
@@ -17,7 +17,7 @@ export interface EdgeCurve {
   y2: number;
 }
 
-export interface RoutedEdge {
+interface RoutedEdge {
   /** SVG path data. */
   d: string;
   /** Same path as cubic segments, for canvas (PNG export). */

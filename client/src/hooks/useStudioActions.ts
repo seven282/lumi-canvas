@@ -7,7 +7,7 @@ import {
 } from "../lib/studio";
 import { SUBTITLE_STYLES, subtitleStyleOf } from "../lib/timeline-keyframes";
 import type { CanvasNode, StringMap } from "../lib/types";
-import type { ShowNotice } from "../lib/app-shared";
+import type { ShowNotice, InvalidateBoard, IdFn, BoolFn } from "../lib/app-shared";
 import { patchOrRefetch, type PatchBoard } from "../lib/board-patch";
 import { parseScriptAssets, publishCheck, scriptDoctor, splitScriptShots } from "../lib/script";
 export interface VideoFocus { shotId: number; nonce: number }
@@ -17,11 +17,11 @@ export function useStudioActions(props: {
     updates: { id: number; data: StringMap }[];
   }) => void };
   updateNode: { mutate: (a: { id: number; data: StringMap }) => void };
-  invalidateBoard: (reason: string) => void;
+  invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
   pickImageFor: (id: number | null) => void;
-  setSelectedId: (id: number) => void;
-  setShowTimeline: (v: boolean) => void;
+  setSelectedId: IdFn;
+  setShowTimeline: BoolFn;
   setVideoFocus: (v: VideoFocus) => void;
   showNotice: ShowNotice;
 }): StudioActionFn {

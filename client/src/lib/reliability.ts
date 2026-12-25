@@ -11,7 +11,7 @@ import type { StringMap } from "./types";
    tests/reliability.test.ts can pin it down. */
 
 /** Replay-safe actions: idempotent edits of existing cards/edges. Creates/generation/uploads excluded. */
-export const OFFLINE_REPLAYABLE = [
+const OFFLINE_REPLAYABLE = [
   "updateNode",
   "batchUpdateNodes",
   "deleteNode",
@@ -224,7 +224,7 @@ export interface BoardDiffNode {
   x: number; y: number; w: number; h: number;
   hash: string; imageBlobKey: string | null;
 }
-export interface BoardDiff {
+interface BoardDiff {
   added: BoardDiffNode[];    // in b, not in a
   removed: BoardDiffNode[];  // in a, not in b
   changed: { before: BoardDiffNode; after: BoardDiffNode }[];
@@ -303,7 +303,7 @@ export function formatDurationMs(ms: number): string {
   return rest > 0 ? `约 ${m} 分 ${rest} 秒` : `约 ${m} 分钟`;
 }
 
-export interface PerfInput {
+interface PerfInput {
   nodeCount: number;
   imageCount: number;
   visibleCount: number;

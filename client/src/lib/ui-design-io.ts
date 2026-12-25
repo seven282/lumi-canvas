@@ -1,5 +1,6 @@
 // Component engineering: design JSON parse/serialise
-import { FRAME_PRESETS, HEX, IOS_TYPE_SCALE, TOKEN_KEYS, UI_ELEMENT_TYPES, clampNum, defaultDesign, makeElement, newElementId, safeHex, str, type UiDesign, type UiElement, type UiTheme } from "./ui-design";
+import { FRAME_PRESETS, HEX, IOS_TYPE_SCALE, TOKEN_KEYS, UI_ELEMENT_TYPES, defaultDesign, makeElement, newElementId, safeHex, str, type UiDesign, type UiElement, type UiTheme } from "./ui-design";
+import { clampNum } from "./primitives";
 
 /** Parse + sanitise stored/AI design JSON. Never throws. */
 export function parseDesign(raw: string | undefined, fallbackPreset = "phone"): UiDesign {

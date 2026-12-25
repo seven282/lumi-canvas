@@ -54,7 +54,7 @@ export function UiStateMatrix(props: { design: UiDesign }) {
           </tbody>
         </table>
       )}
-      <p className="pt-1 text-xs leading-relaxed text-dim">
+      <p className="text-xs leading-relaxed text-dim pt-1">
         {stateMatrixSummary(props.design)}
       </p>
     </div>

@@ -10,7 +10,7 @@ import {
  *  declared sizes checked against remaining bytes, non-stored
  *  entries refused explicitly. Entries are subarray views on
  *  the one buffer — no per-entry copy doubling residency. */
-export const ZIP_IMPORT_MAX_ENTRIES = 12000;
+const ZIP_IMPORT_MAX_ENTRIES = 12000;
 export function parseStoredZip(buf: ArrayBuffer): Map<string, Uint8Array> {
   const view = new DataView(buf);
   const bytes = new Uint8Array(buf);

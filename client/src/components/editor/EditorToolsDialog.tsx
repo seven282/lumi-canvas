@@ -1,6 +1,7 @@
 // Tools dialog (v1.6.81): the old embedded timeline panel's QC /
 // music / subtitle / smooth / export capabilities, regrouped in
 // one large dialog — no second timeline inside the editor.
+import type { UpdateShotDataFn, NoticeFn, IdFn } from "../../lib/app-shared";
 import { Clapperboard, Plus } from "lucide-react";
 import { useState } from "react";
 import { clipSeconds } from "../../lib/primitives";
@@ -29,10 +30,10 @@ export function EditorToolsDialog(props: {
   shots: CanvasNode[]; nodes: CanvasNode[]; edges: CanvasEdge[];
   boardName: string; selectedId: number | null; readOnly: boolean;
   tools: EditorTools;
-  onSelect: (id: number) => void;
-  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
+  onSelect: IdFn;
+  onUpdateShotData: UpdateShotDataFn;
   onExportFilm: () => void;
-  showNotice: (msg: string) => void;
+  showNotice: NoticeFn;
   onClose: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("qc");

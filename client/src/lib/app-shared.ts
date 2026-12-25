@@ -1,8 +1,9 @@
-import type { Dispatch, SetStateAction } from "react";
-import type { UseMutationResult } from "@tanstack/react-query";
+import type { CSSProperties, Dispatch, RefObject, SetStateAction } from "react";
+import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import type { api } from "../api";
-import { type CanvasEdge, type CanvasNode, type Kind, type StringMap } from "./types";
+import { type BoardData, type CanvasEdge, type CanvasNode, type GenOrientation, type Kind, type Point, type Rect, type StringMap, type Viewport } from "./types";
 import type { referencePayloadFor } from "./image-tools";
+import type { CardStatusKey } from "./card-status";
 import { copyTextCompat } from "./compat";
 
 /** Shared prop-callback types: one declaration for the signatures every panel/hook used to copy inline — the source
@@ -50,6 +51,52 @@ export interface BoardChromeProps {
   showNotice: ShowNotice;
 }
 export type SetCardData = Dispatch<SetStateAction<StringMap>>;
+/** Shot-card data patch callback shared by timeline/editor panels. */
+export type UpdateShotDataFn = (shot: CanvasNode, patch: StringMap) => void;
+export type SetOverridesFn = Setter<Record<number, Rect>>;
+export type SetSelectionFn = (ids: number[], primary?: number | null | undefined) => void;
+export type OpenPngExportFn = (id: number, mode?: "transparent" | "original") => void;
+export type OpenImageEditorFn = (id: number, tab?: "text" | "crop" | "upscale" | "annotate") => void;
+export type AnimateViewportFn = (target: Viewport, baseMs?: number) => void;
+/** Asset column tabs. */
+export type AssetsTab = "list" | "library" | "subjects" | "history";
+/** Mount/leave presence pair driving chrome enter-exit animation. */
+export type Presence = { mounted: boolean; leaving: boolean };
+/** Right-panel target (generate / inspector for one card). */
+export type PanelRef = { kind: "generate" | "inspector"; nodeId: number };
+/** Transient menus that must never stack. */
+export type MenuKey = "boards" | "export" | "topMore" | "moreTools" | "shape" | "bookmarks" | "zoom" | "batch";
+export type CloseMenusFn = (except?: MenuKey | undefined) => void;
+export type SetContextMenuFn = Setter<ContextMenuState | null>;
+/** Data panel tabs （回收站/记录/备份/运行状态）. */
+export type DataPanelKind = "trash" | "activity" | "backup" | "ops";
+export type CanvasRef = RefObject<HTMLDivElement | null>;
+export type FileInputRef = RefObject<HTMLInputElement | null>;
+export type LayerVisFn = (id: string) => CSSProperties;
+export type CenterWorldFn = () => Point;
+export type FindFreeSpotFn = (w: number, h: number, center: Point) => Point;
+export type DownloadTextFn = (filename: string, text: string, mime?: string) => void;
+export type MoveLayerFn = (node: CanvasNode, mode: "top" | "up" | "down" | "bottom") => void;
+export type FlushInspectorFn = () => Promise<boolean>;
+export type TidyLayoutFn = (mode?: "type" | "grid" | "rows") => void;
+export type OnBatchShotDataFn = (u: { shot: CanvasNode; patch: StringMap }[]) => void;
+export type RunBatchGenerateFn = (targets: CanvasNode[]) => Promise<void>;
+export type CopyNodePackFn = (node: CanvasNode) => Promise<void>;
+/** Pick a media file for a card (null = new card at centre). */
+export type PickForFn = (nodeId: number | null) => void;
+export type NodesFn = (targets: CanvasNode[]) => void;
+export type DeleteNodesMutation = UseMutationResult<{ deleted: number }, Error, number[], unknown>;
+export type DeleteEdgeMutation = UseMutationResult<{ ok: true }, Error, number, unknown>;
+export type BoolFn = (on: boolean) => void;
+export type AsyncVoidFn = () => Promise<void>;
+/** Plain notice callback (no options) for editor/export surfaces. */
+export type NoticeFn = (msg: string) => void;
+export type FitAllFn = (animate?: boolean) => void;
+export type ZoomStepFn = (factor: number) => void;
+export type ExportMarkdownFn = (scope?: ExportScope | undefined) => Promise<void>;
+export type SetCardStatusFn = (targets: CanvasNode[], status: CardStatusKey | "") => void;
+export type SetCardDueFn = (targets: CanvasNode[], due: string) => void;
+export type BoardQuery = UseQueryResult<BoardData, Error>;
 export type InvalidateBoard = (reason: string) => void;
 export type LogClient = (action: string, detail: string) => void;
 export type RevealSpot = (x: number, y: number, w: number, h: number) => void;
@@ -190,7 +237,7 @@ export interface GenJob {
   nodeId: number;
   title: string;
   instruction: string;
-  orientation?: "square" | "landscape" | "portrait";
+  orientation?: GenOrientation;
   titleOverride?: string;
   reference?: Awaited<ReturnType<typeof referencePayloadFor>>;
   /** Queue priority label （置顶优先 / 收藏优先）, shown in the queue. */
@@ -198,13 +245,13 @@ export interface GenJob {
 }
 
 /** One row of the generation queue. */
-export interface BatchGenItem {
+interface BatchGenItem {
   key: string;
   nodeId: number;
   title: string;
   status: "waiting" | "running" | "done" | "failed" | "cancelled";
   instruction: string;
-  orientation?: "square" | "landscape" | "portrait";
+  orientation?: GenOrientation;
   titleOverride?: string;
   attempts: number;
   priority?: string;

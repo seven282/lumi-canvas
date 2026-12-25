@@ -13,7 +13,6 @@ import { Slider } from "../ui/Toggles";
 import { Crop, Eraser, Paintbrush, PenLine, Sparkles, Trash2, Type } from "lucide-react";
 import { useImageEditor } from "../../hooks/useImageEditor";
 import { ImageTextPanel } from "./ImageTextPanel";
-export { CutoutSlider } from "./CutoutSlider";
 import type { ImageEditorProps } from "./ImageEditorProps";
 export type { ImageEditorProps } from "./ImageEditorProps";
 export type { BrushStroke } from "../../hooks/useImageEditor";

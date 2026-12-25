@@ -1,3 +1,4 @@
+import type { NodeFn } from "../../lib/app-shared";
 import type { BuiltinLayerState, OverlayLayer } from "../../lib/card-layers";
 import type { CanvasNode, StringMap } from "../../lib/types";
 
@@ -14,13 +15,13 @@ export interface LayersPanelProps {
   onDuplicateOverlay: (node: CanvasNode, layerId: string) => void;
   onReorderCardLayers: (node: CanvasNode, topFirstIds: string[]) => void;
   onSaveCardText: (node: CanvasNode, dataPatch: StringMap, title?: string) => void;
-  onPickImage: (node: CanvasNode) => void;
-  onCutout: (node: CanvasNode) => void;
-  onEditImageText: (node: CanvasNode) => void;
+  onPickImage: NodeFn;
+  onCutout: NodeFn;
+  onEditImageText: NodeFn;
   readOnly: boolean;
-  onSelect: (n: CanvasNode) => void;
-  onToggleHidden: (n: CanvasNode) => void;
-  onToggleLock: (n: CanvasNode) => void;
+  onSelect: NodeFn;
+  onToggleHidden: NodeFn;
+  onToggleLock: NodeFn;
   onReorder: (topFirst: CanvasNode[]) => void;
   onMove: (n: CanvasNode, dir: -1 | 1) => void;
   onClose: () => void;

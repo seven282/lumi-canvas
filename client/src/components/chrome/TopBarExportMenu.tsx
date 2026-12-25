@@ -152,7 +152,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                   onClick={() => setShowExportMore((v) => !v)}
                   size="sm" className="w-full rounded-card px-2.5 py-1.5 focus-visible:bg-surface-2"
                 >
-                  <span aria-hidden="true" className="flex h-8 w-8 shrink-0 u-cc rounded-lg bg-surface-2 text-dim">
+                  <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-dim">
                     <MoreHorizontal size={ICON_SIZE.md} />
                   </span>
                   <span className="u-mf truncate text-sm font-medium leading-snug" title="更多格式" data-tooltip-text="更多格式">

@@ -2,7 +2,7 @@
 import { isOpenableLink, splitLinkSegments } from "../../lib/link-safety";
 import { Pressable } from "./Button";
 
-export const BLOCKED_LINK_NOTICE =
+const BLOCKED_LINK_NOTICE =
   "已拦截不安全链接：只允许打开 http/https、邮箱和电话链接";
 
 export function LinkifiedText({

@@ -36,8 +36,8 @@ describe("毛玻璃/滚动遮罩移动端与流畅模式降级", () => {
 
   test("coarse 指针与 data-smooth 都关 backdrop blur 与 fade mask", () => {
     expect(chrome).toContain("@media (pointer: coarse)");
-    expect(chrome).toContain('html[data-smooth="1"] .glass-panel');
-    expect(chrome).toContain('html[data-smooth="1"] .dark-menu');
+    expect(chrome).toContain('html[data-smooth="1"] :is(.glass-panel'); // v1.7.10 :is 合并
+    expect(chrome).toContain(".dark-menu, .dialog-backdrop)");
     expect(chrome).toContain("backdrop-filter: none");
     expect(chrome).toContain("mask-image: none");
   });

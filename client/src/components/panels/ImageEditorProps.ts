@@ -2,7 +2,7 @@
 // instead of the component, breaking the type SCC.
 import type { CanvasNode } from "../../lib/types";
 import type { PatchBoard } from "../../lib/board-patch";
-import type { ShowNotice, VoidFn } from "../../lib/app-shared";
+import type { ShowNotice, VoidFn, InvalidateBoard, IdFn } from "../../lib/app-shared";
 
 export interface ImageEditorProps {
   node: CanvasNode;
@@ -10,7 +10,7 @@ export interface ImageEditorProps {
   initialTab?: "crop" | "upscale" | "annotate" | "text" | "paint" | "inpaint";
   onClose: VoidFn;
   showNotice: ShowNotice;
-  invalidate: (reason: string) => void;
+  invalidate: InvalidateBoard;
   patchBoard: PatchBoard;
-  onSelectNode: (id: number) => void;
+  onSelectNode: IdFn;
 }

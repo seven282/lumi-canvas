@@ -7,9 +7,9 @@ import { classifyLink } from "./link-safety";
 import type { CanvasEdge, CanvasNode, Kind, StringMap } from "./types";
 const JSON_CANVAS_MAX_NODES = 5000, JSON_CANVAS_MAX_EDGES = 10000;
 export const JSON_CANVAS_MAX_BYTES = 20 * 1024 * 1024;
-export interface JsonCanvasImportNode { id: number; kind: Kind; title: string;
+interface JsonCanvasImportNode { id: number; kind: Kind; title: string;
   x: number; y: number; w: number; h: number; z: number; color: string; data: StringMap }
-export interface JsonCanvasImport { nodes: JsonCanvasImportNode[];
+interface JsonCanvasImport { nodes: JsonCanvasImportNode[];
   skippedNodes: number; skippedEdges: number;
   edges: { fromId: number; toId: number; label: string }[] }
 const hexOf = (color: string) => CARD_COLORS[color] ??

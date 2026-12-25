@@ -1,32 +1,32 @@
 import { api } from "../api";
-import { fetchLottieText } from "../components/panels/AnimSections";
+import { fetchLottieText } from "../components/panels/AnimLottieSections";
 import { planImportBatch, importGridSpot, isDotLottieFile, IMPORT_LOTTIE_MAX_BYTES } from "../lib/import-files";
 import { t } from "../lib/i18n";
 import { sanitizeFileBase } from "../lib/primitives";
 import { blobText } from "../lib/compat";
 import { KIND_META } from "../lib/kind-meta";
 import { parseLottieJson, buildLottieHtmlPage, lottieSettingsOf } from "../lib/lottie";
-import { requestSaveTarget, saveNoticeText, saveTextFile } from "../lib/save-file";
-import type { CanvasNode } from "../lib/types";
+import { requestSaveTarget, saveNoticeText, saveTextFile, JSON_MIME, HTML_MIME, cancelledNotice } from "../lib/save-file";
+import type { CanvasNode, Point } from "../lib/types";
 import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
 import { fileToBase64 } from "@hatch/space-sdk/client";
 import { useCallback, type RefObject } from "react";
-import type { ShowNotice, SetSelectedId, InvalidateBoard, LogClient, RevealSpot } from "../lib/app-shared";
+import type { ShowNotice, SetSelectedId, InvalidateBoard, LogClient, RevealSpot, CenterWorldFn, FindFreeSpotFn, FileInputRef, IdFn } from "../lib/app-shared";
 
 export function useLottieAndImport(props: {
   activeBoardId: number | null;
   audioTargetRef: RefObject<number | null>;
-  centerWorld: () => { x: number; y: number; };
-  findFreeSpot: (w: number, h: number, center: { x: number; y: number; }) => { x: number; y: number; };
+  centerWorld: CenterWorldFn;
+  findFreeSpot: FindFreeSpotFn;
   importingRef: RefObject<boolean>;
   invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
   logClient: LogClient;
-  lottieInputRef: RefObject<HTMLInputElement | null>;
+  lottieInputRef: FileInputRef;
   lottieTargetRef: RefObject<number | null>;
-  markFreshNode: (id: number) => void;
-  onAudioChosen: (file: File, opts?: { spot?: { x: number; y: number; } | undefined; quiet?: boolean | undefined; } | undefined) => Promise<boolean>;
-  onFileChosen: (file: File, opts?: { spot?: { x: number; y: number; } | undefined; quiet?: boolean | undefined; } | undefined) => Promise<boolean>;
+  markFreshNode: IdFn;
+  onAudioChosen: (file: File, opts?: { spot?: Point | undefined; quiet?: boolean | undefined; } | undefined) => Promise<boolean>;
+  onFileChosen: (file: File, opts?: { spot?: Point | undefined; quiet?: boolean | undefined; } | undefined) => Promise<boolean>;
   readOnly: boolean;
   revealSpot: RevealSpot;
   setSelectedId: SetSelectedId;
@@ -188,14 +188,14 @@ export function useLottieAndImport(props: {
       const filename = `${base}.${format}`;
       const target = await requestSaveTarget(filename);
       if (target.kind === "cancelled") {
-        showNotice(saveNoticeText({ status: "cancelled", filename }));
+        showNotice(cancelledNotice(filename));
         return;
       }
       try {
         const text = await fetchLottieText(node.imageUrl);
         const result =
           format === "json"
-            ? await saveTextFile(text, filename, "application/json;charset=utf-8", target)
+            ? await saveTextFile(text, filename, JSON_MIME, target)
             : await saveTextFile(
                 buildLottieHtmlPage({
                   title: node.title || "Lottie 动画",
@@ -203,7 +203,7 @@ export function useLottieAndImport(props: {
                   settings: lottieSettingsOf(node.data),
                 }),
                 filename,
-                "text/html;charset=utf-8",
+                HTML_MIME,
                 target,
               );
         showNotice(

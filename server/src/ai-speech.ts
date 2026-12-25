@@ -8,7 +8,7 @@ import {
   validateBaseUrl, type ByokConfig,
 } from "./ai-byok";
 
-export const SPEECH_MAX_BYTES = 20 * 1024 * 1024;
+const SPEECH_MAX_BYTES = 20 * 1024 * 1024;
 const MSG = { model: "先填模型名。", key: "这个模型还没有保存 Key，先补填。", http: "语音接口连不上，请再试一次。", big: "片段文件太大，识别上限 20MB。", empty: "语音接口没有返回字幕文字。", badAudio: "语音接口返回的音频不合规。", noText: "先写字幕或台词，再合成配音。", noAudio: "没有可识别的片段音频。" };
 export const SPEECH_MSG = MSG;
 

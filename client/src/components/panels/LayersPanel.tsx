@@ -91,7 +91,7 @@ export function LayersPanel(props: LayersPanelProps) {
   return (
     <aside
       aria-label={showCard ? "卡内图层" : "卡片列表"}
-      className="asset-column asset-column-in relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-80"
+      className="asset-column asset-column-80 asset-column-in"
     >
       <div className="u-row2 border-b border-border px-3 pb-2.5 pt-safe-offset-3">
         <Layers size={ICON_SIZE.md} className="u-ic-ac" />
@@ -148,7 +148,7 @@ export function LayersPanel(props: LayersPanelProps) {
               <Plus size={ICON_SIZE.sm} /> 图形层
             </Button>
           </div>
-          <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
+          <div className="min-h-0 flex-1 overflow-y-auto p-1.5 scroll-fade-y">
             {layers.map((layer, i) => {
               const active = props.activeLayerId === layer.id;
               return (
@@ -258,7 +258,7 @@ export function LayersPanel(props: LayersPanelProps) {
         </>
       ) : (
         <>
-          <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
+          <div className="min-h-0 flex-1 overflow-y-auto p-1.5 scroll-fade-y">
             {props.nodes.length === 0 && (<EmptyState compact title="画布是空的" hint="先建一张卡。" />)}
             {props.nodes.slice(0, visibleCount).map((n) => (
               <LayersCardRow
@@ -296,4 +296,3 @@ export function LayersPanel(props: LayersPanelProps) {
   );
 }
 
-export { LayerSwatches, LAYER_TYPE_LABEL, layerTypeIcon } from "./LayerSwatches";

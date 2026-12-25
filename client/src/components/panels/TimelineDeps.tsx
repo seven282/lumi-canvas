@@ -1,4 +1,5 @@
 // Shot dependency graph + final-cut checklist （镜头依赖图 /
+import type { NodeFn } from "../../lib/app-shared";
 import { useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { CheckCircle2, ChevronDown, CircleAlert, Network } from "lucide-react";
@@ -39,7 +40,7 @@ export function TimelineDeps(props: {
   shots: CanvasNode[];
   nodes: CanvasNode[];
   edges: CanvasEdge[];
-  onSelect: (shot: CanvasNode) => void;
+  onSelect: NodeFn;
 }) {
   if (props.shots.length === 0) return null;
   const graph = shotDependencyGraph(props.shots, props.nodes, props.edges);

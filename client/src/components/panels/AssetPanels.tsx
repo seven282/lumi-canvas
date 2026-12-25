@@ -1,4 +1,4 @@
-import { buildSearchIndex, searchIndexQuery } from "../../lib/search-index";
+import type { AssetsTab, NodeFn } from "../../lib/app-shared"; import { buildSearchIndex, searchIndexQuery } from "../../lib/search-index";
 import { orderSearchHits, searchHitCountLabel } from "../../lib/search-hits";
 import { KIND_META } from "../../lib/kind-meta";
 import { frameMembers, groupShownByFrame, isFavorite, tagsOf } from "../../lib/node-utils";
@@ -6,13 +6,13 @@ import { CARD_COLORS, ICON_SIZE } from "../../lib/tokens";
 import { COLOR_MARKS } from "../../lib/batch-edit";
 import { assetUsageCounts, similarNodes, smartGroupsOf, sameNodeContent, smartTagCounts, smartTagsOf, sortAssets, type AssetSortMode } from "../../lib/smart-assets";
 import { assetListMarkdown, collectionCounts, collectionOf } from "../../lib/collections";
-import { exportStamp, saveNoticeText, saveTextFile } from "../../lib/save-file";
+import { exportStamp, saveNoticeText, saveTextFile, MARKDOWN_MIME } from "../../lib/save-file";
 import type { CanvasEdge, CanvasNode, Kind } from "../../lib/types";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
 import { Chip } from "../ui/Form";
 import { EmptyState } from "../ui/Feedback";
 import { Input } from "../ui/Input";
-import { AssetsHeader } from "./BoardMenu";
+import { AssetsHeader } from "./CardTemplatesPanel";
 import { AssetRow } from "./AssetRow";
 import { CleanupSuggestions, TagCloud } from "./AssetInsights";
 import { cleanupSuggestions, tagCloud, type CleanupSuggestion } from "../../lib/asset-insights";
@@ -32,19 +32,19 @@ export interface CardSearchNav {
 }
 export function AssetList(props: {
   leaving: boolean;
-  tab: "list" | "library" | "subjects" | "history";
-  onTabChange: (tab: "list" | "library" | "subjects" | "history") => void;
+  tab: AssetsTab;
+  onTabChange: (tab: AssetsTab) => void;
   nodes: CanvasNode[];
   edges: CanvasEdge[];
   boardId: number | null;
   searchNav: CardSearchNav | null;
   onSearchNavChange: Dispatch<SetStateAction<CardSearchNav | null>>;
   onSearchNavStep: (delta: number) => void;
-  onFocus: (n: CanvasNode) => void;
+  onFocus: NodeFn;
   onClose: () => void;
-  onPreview: (n: CanvasNode) => void;
-  onToggleFavorite: (n: CanvasNode) => void;
-  onToggleHidden: (n: CanvasNode) => void;
+  onPreview: NodeFn;
+  onToggleFavorite: NodeFn;
+  onToggleHidden: NodeFn;
   onCreateCharacter: () => void;
   readOnly?: boolean;
 }) {
@@ -201,7 +201,7 @@ export function AssetList(props: {
   return (
     <aside
       aria-label="资产管理：画布资产"
-      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"} relative z-panel flex h-full w-full shrink-0 flex-col border-r border-border bg-surface sm:w-85`}
+      className={`asset-column ${props.leaving ? "asset-column-out leaving" : "asset-column-in"}`}
     >
       <AssetsHeader
         tab={props.tab}
@@ -355,7 +355,7 @@ export function AssetList(props: {
             void saveTextFile(
               assetListMarkdown(filtered, heading, (kind) => KIND_META[kind as Kind]?.label ?? kind),
               `${heading}-${exportStamp()}.md`,
-              "text/markdown;charset=utf-8",
+              MARKDOWN_MIME,
             ).then((result) => setExportMsg(saveNoticeText(result, `共 ${filtered.length} 张卡`)));
           }}
         >
@@ -458,7 +458,7 @@ export function AssetList(props: {
           </IconButton>
         </div>
       )}
-      <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
+      <div className="min-h-0 flex-1 overflow-y-auto p-1.5 scroll-fade-y">
         {albumView ? (
           <SmartAlbumGrid
             albums={albums}
@@ -545,6 +545,4 @@ export function AssetList(props: {
   );
 }
 
-export { BookmarkMenu } from "./BookmarkMenu";
 
-export { LibraryPanel, type LibraryItem } from "./LibraryPanel";

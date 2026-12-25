@@ -16,9 +16,9 @@ export const DEFAULT_LAYOUT: EditorLayout = {
   poolCollapsed: false, inspectorCollapsed: false,
   left: "pool", right: "inspector", preset: "edit",
 };
-export const PANEL_MIN = { poolW: 160, inspectorW: 200,
+const PANEL_MIN = { poolW: 160, inspectorW: 200,
   timelineH: 120 } as const;
-export const PANEL_MAX = { poolW: 360, inspectorW: 400,
+const PANEL_MAX = { poolW: 360, inspectorW: 400,
   timelineH: 360 } as const;
 
 const clamp = (v: number, lo: number, hi: number) =>

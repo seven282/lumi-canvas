@@ -43,13 +43,14 @@ describe("工程：600 行上限", () => {
     expect(read("client/src/lib/video.ts")).toContain(
       'export * from "./video-audio"',
     );
-    expect(read("client/src/lib/ui-critique.ts")).toContain(
-      'from "./ui-critique-fix"',
+    // v1.7.10 dedup: re-export shims removed; consumers import split modules directly.
+    expect(read("client/src/hooks/useUiDesignEditor.ts")).toContain(
+      'from "../lib/ui-critique-fix"',
     );
     expect(read("client/src/lib/kind-meta.tsx")).toContain(
       "...ADAPTER_KIND_META",
     );
-    expect(read("client/src/components/panels/BoardMenu.tsx")).toContain(
+    expect(read("client/src/components/panels/AssetPanels.tsx")).toContain(
       'from "./CardTemplatesPanel"',
     );
     expect(read("client/src/components/chrome/TimelineDock.tsx")).toContain(

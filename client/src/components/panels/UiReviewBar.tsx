@@ -6,13 +6,13 @@ import { ClipboardCheck, Download } from "lucide-react";
 import type { UiDesign } from "../../lib/ui-design";
 import { buildReviewReport, uiReview } from "../../lib/ui-review";
 import { Button, RowButton } from "../ui/Button";
-import type { ShowNotice } from "../../lib/app-shared";
+import type { ShowNotice, DownloadTextFn } from "../../lib/app-shared";
 
 export function UiReviewBar(props: {
   design: UiDesign;
   title: string;
   onSelectElement: (id: string) => void;
-  downloadText: (filename: string, text: string, mime?: string) => void;
+  downloadText: DownloadTextFn;
   showNotice: ShowNotice;
 }) {
   const review = uiReview(props.design);

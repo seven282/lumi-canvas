@@ -1,7 +1,7 @@
 // Design-token export, enhanced （设计令牌导出增强): the
 import { IOS_LAYOUT, IOS_TYPE_SCALE, type UiDesign } from "./ui-design";
 
-export interface TokenEntry {
+interface TokenEntry {
   /** kebab-case name without prefix, e.g. "color-primary". */
   name: string;
   value: string;

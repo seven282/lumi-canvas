@@ -1,12 +1,12 @@
 
 import { escapeHtml, isRecord } from "./primitives";
-import { animPresetOf, animProgressAt, animTransform, exportDurationSec, type AnimSettings } from "./animation";
+import { LOOP_LABEL, animPresetOf, animProgressAt, animTransform, exportDurationSec, type AnimSettings } from "./animation";
 
 /** Pinned lottie-web player for exported HTML (referenced, not inlined). */
 export const LOTTIE_PLAYER_CDN =
   "https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js";
 
-export interface LottieMeta {
+interface LottieMeta {
   name: string;
   /** Frames per second. */
   fr: number;
@@ -84,7 +84,7 @@ export function sanitizeLottie(value: unknown): {
   return { data, expressions, externalAssets };
 }
 
-export type LottieParseResult =
+type LottieParseResult =
   | { ok: true; data: Record<string, unknown>; meta: LottieMeta }
   | { ok: false; error: string };
 
@@ -128,12 +128,6 @@ export function lottieSettingsOf(data: Record<string, string>): LottieSettings {
 export function lottieSettingsToData(s: LottieSettings): Record<string, string> {
   return { lottieSpeed: String(s.speed), lottieLoop: s.loop };
 }
-
-const LOOP_LABEL: Record<LottieLoop, string> = {
-  loop: "循环",
-  pingpong: "往返",
-  once: "单次",
-};
 
 /** One-line summary from the meta the server stored on upload. */
 export function lottieSummaryOf(data: Record<string, string>): string {

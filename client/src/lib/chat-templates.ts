@@ -1,14 +1,14 @@
 // Chat template library: grouped by referenced card kind; picking fills the composer only (user edits before
 // sending). Favourites + recents are per-device ids via prefs.ts.
 
-export type ChatTemplateContext =
+type ChatTemplateContext =
   | "image"
   | "shot"
   | "ui"
   | "prompt"
   | "general";
 
-export interface ChatTemplate {
+interface ChatTemplate {
   id: string;
   context: ChatTemplateContext;
   label: string;

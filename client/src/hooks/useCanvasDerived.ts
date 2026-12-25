@@ -6,26 +6,26 @@ import { preloadDecoded } from "../lib/image-cache";
 import { edgeDisplayLabel, isHidden } from "../lib/node-utils";
 import { routeEdge } from "../lib/edge-routing";
 import { corridorObstacles } from "../lib/canvas-png-scale";
-import type { CanvasEdge, CanvasNode, Kind, Viewport, NodeMap } from "../lib/types";
+import type { CanvasEdge, CanvasNode, Kind, Viewport, NodeMap, Point, Size } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import { useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
-import type { ShowNotice, SetSelectedId, SetIdState, InvalidateBoard, Setter } from "../lib/app-shared";
+import type { ShowNotice, SetSelectedId, SetIdState, InvalidateBoard, Setter, IdFn, BoolFn } from "../lib/app-shared";
 
 export function useCanvasDerived(props: {
   activeBoardId: number | null;
-  canvasSize: { w: number; h: number; };
+  canvasSize: Size;
   connectFromId: number | null;
   draggingId: number | null;
   edges: CanvasEdge[];
   highlightId: number | null;
   invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
-  markFreshNode: (id: number) => void;
+  markFreshNode: IdFn;
   nodeById: NodeMap;
   nodes: CanvasNode[];
   opening: boolean;
   perfHintBoardRef: RefObject<number | null>;
-  pointerWorld: { x: number; y: number; } | null;
+  pointerWorld: Point | null;
   readOnly: boolean;
   selectedEdgeId: number | null;
   selectedIds: number[];
@@ -35,7 +35,7 @@ export function useCanvasDerived(props: {
   setSelectedId: SetSelectedId;
   showNotice: ShowNotice;
   smoothMode: boolean;
-  toggleSmoothMode: (on: boolean) => void;
+  toggleSmoothMode: BoolFn;
   viewport: Viewport;
 }) {
   const {

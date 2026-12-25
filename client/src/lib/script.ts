@@ -5,7 +5,7 @@ export const SCRIPT_NODE = {
   data: { cardType: "script", scriptSetting: "", scriptOutline: "", scriptBody: "" },
 };
 export const isScriptNode = (n: CanvasNode) => n.data.cardType === "script";
-export interface ScriptAssets { characters: string[]; scenes: string[]; props: string[] }
+interface ScriptAssets { characters: string[]; scenes: string[]; props: string[] }
 const uniq = (xs: string[]) => [...new Set(xs.map((x) => x.trim()).filter(Boolean))].slice(0, 30);
 export function parseScriptAssets(body: string): ScriptAssets {
   const pick = (label: string) => uniq(
@@ -17,7 +17,7 @@ export function parseScriptAssets(body: string): ScriptAssets {
     scenes: pick("场景"), props: pick("道具"),
   };
 }
-export interface DoctorRow { area: string; ok: boolean; note: string }
+interface DoctorRow { area: string; ok: boolean; note: string }
 export function scriptDoctor(body: string): DoctorRow[] {
   const assets = parseScriptAssets(body);
   const dialogue = [...body.matchAll(/^[^：:\n]{1,12}[：:]\s*(.+)$/gm)].map((m) => m[1] ?? "");

@@ -38,7 +38,7 @@ export function missingTemplateVars(
   return templateVarsOf(text) .filter((v) => !(values[v.name] ?? "").trim() && !v.defaultValue) .map((v) => v.name);
 }
 
-export interface CompositionPreset {
+interface CompositionPreset {
   key: string;
   label: string;
   suffix: string;

@@ -1,4 +1,5 @@
 // Shared editor types/helpers (v1.6.81 five-zone workspace).
+import type { OnBatchShotDataFn, NodeFn } from "../../lib/app-shared";
 import type { EditorClip, StudioAction } from "../../lib/studio";
 import type { CanvasNode, StringMap } from "../../lib/types";
 
@@ -23,11 +24,11 @@ export interface EditorTools {
   onExportEditList: () => void; onExportStoryboardBatch: () => void;
   onGenerateShots: () => void; onVideoGenShots: () => void;
   onAddShot: () => void; onPreview: () => void;
-  onBatchShotData: (u: { shot: CanvasNode; patch: StringMap }[]) => void;
+  onBatchShotData: OnBatchShotDataFn;
   onApplyMusic: (targets: CanvasNode[], line: string) => void;
   onCreateFilmShots: (segments:
     { dialogue: string; durationSec: number }[]) => void;
-  onDeleteClip: (shot: CanvasNode) => void;
+  onDeleteClip: NodeFn;
   edges: { id: number; fromId: number; toId: number }[];
 }
 export type { EditorClip, StudioAction };

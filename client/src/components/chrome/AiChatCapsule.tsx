@@ -1,4 +1,5 @@
-import { memo, type Dispatch, type SetStateAction } from "react";
+import type { PanelRef, SetBoolState } from "../../lib/app-shared";
+import { memo } from "react";
 import { Badge } from "../ui/Feedback";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
@@ -7,9 +8,9 @@ import type { CanvasNode } from "../../lib/types";
 import { Pressable } from "../ui/Button";
 
 export const AiChatCapsule = memo(function AiChatCapsule(props: {
-  openPanel: { kind: "generate" | "inspector"; nodeId: number; } | null;
+  openPanel: PanelRef | null;
   selectedImageRefs: CanvasNode[];
-  setShowAiChat: Dispatch<SetStateAction<boolean>>;
+  setShowAiChat: SetBoolState;
   showAiChat: boolean;
 }) {
   const { openPanel, selectedImageRefs, setShowAiChat, showAiChat } = props;

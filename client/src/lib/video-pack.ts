@@ -1,4 +1,5 @@
 // One-click video pack for a shot （单镜视频包 split from
+import { cancelledNotice } from "./save-file";
 import { api } from "../api";
 import { fetchRequired } from "./export-fetch";
 import { hasCardImage } from "../lib/card-layers";
@@ -11,16 +12,16 @@ import type { CanvasEdge, CanvasNode } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "./board-patch";
 import { videoModelOf } from "../lib/video";
 import { attachGeneratedThumbnail } from "./generated-thumbnail";
-import type { ShowNotice, StringMap } from "./app-shared";
+import type { ShowNotice, StringMap, LogClient, InvalidateBoard } from "./app-shared";
 
 export async function exportVideoPackFile(args: {
   shot: CanvasNode;
   nodes: CanvasNode[];
   edges: CanvasEdge[];
   exportBusy: string | null;
-  invalidateBoard: (reason: string) => void;
+  invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
-  logClient: (action: string, detail: string) => void;
+  logClient: LogClient;
   showNotice: ShowNotice;
 }): Promise<void> {
   const { shot } = args;
@@ -30,7 +31,7 @@ export async function exportVideoPackFile(args: {
   const filename = `${sanitizeFileBase(shot.title || "镜头", "镜头")}-视频包.zip`;
   const target = await requestSaveTarget(filename);
   if (target.kind === "cancelled") {
-    args.showNotice(saveNoticeText({ status: "cancelled", filename }));
+    args.showNotice(cancelledNotice(filename));
     return;
   }
   const byId = new Map(args.nodes.map((n) => [n.id, n]));

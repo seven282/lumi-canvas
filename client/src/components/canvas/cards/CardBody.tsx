@@ -4,7 +4,7 @@ import type { TextStyle } from "../../../lib/text-style";
 
 import type { NodeCardProps } from "./NodeCardProps";
 
-import type { CSSProperties, RefObject, ReactNode } from "react";
+import type { RefObject, ReactNode } from "react";
 import { GenericCardBody } from "./GenericCardBody";
 import { UiCardBody } from "./UiCardBody";
 import { TextCardBody } from "./TextCardBody";
@@ -16,9 +16,9 @@ import { ScriptCardBody } from "./ScriptCardBody";
 import { isScriptNode } from "../../../lib/script";
 import { isEditorNode } from "../../../lib/studio";
 import type { FieldDef, CanvasNode, StringMap } from "../../../lib/types";
-import type { Setter } from "../../../lib/app-shared";
+import type { Setter, LayerVisFn } from "../../../lib/app-shared";
 
-export interface CardBodyProps {
+interface CardBodyProps {
   animWrapRef: RefObject<HTMLDivElement | null>;
   audioDur: number;
   audioPlaying: boolean;
@@ -36,7 +36,7 @@ export interface CardBodyProps {
   isUi: boolean;
   layerLocked: boolean;
   layerMap: Map<string, CardLayer>;
-  layerVis: (id: string) => CSSProperties;
+  layerVis: LayerVisFn;
   lines: string[];
   meta: { label: string; icon: ReactNode; w: number; h: number; color: string; defaultTitle: string; defaultData?: StringMap | undefined; fields: FieldDef[]; };
   node: CanvasNode;

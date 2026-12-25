@@ -1,6 +1,6 @@
 // Minimap geometry （迷你地图点击跳转 split): the layout
 
-export interface MinimapLayout {
+interface MinimapLayout {
   scale: number;
   ox: number;
   oy: number;

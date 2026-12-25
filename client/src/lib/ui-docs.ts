@@ -1,7 +1,7 @@
 // Component documentation export （组件文档导出):
 import { IOS_TYPE_SCALE, UI_STATE_LABELS, type UiDesign, type UiElement, type UiElementType } from "./ui-design";
 
-export const UI_TYPE_LABELS: Record<UiElementType, string> = {
+const UI_TYPE_LABELS: Record<UiElementType, string> = {
   box: "容器", text: "文本", button: "按钮", input: "输入框",
   image: "图片", icon: "图标", divider: "分割线", badge: "徽标",
   avatar: "头像", toggle: "开关", checkbox: "复选框", select: "下拉框",

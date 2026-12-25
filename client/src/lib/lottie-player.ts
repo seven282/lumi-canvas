@@ -1,7 +1,7 @@
 // On-demand Lottie player loading: the single-file bundle
 import { LOTTIE_PLAYER_CDN } from "./lottie";
 
-export interface LottiePlayerGlobal {
+interface LottiePlayerGlobal {
   loadAnimation: (opts: Record<string, unknown>) => unknown;
 }
 

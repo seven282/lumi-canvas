@@ -29,7 +29,7 @@ const INTERACTIVE_ROLES = new Set([
   "listbox", "option", "combobox", "textbox", "searchbox",
 ]);
 
-export function isTypingTarget(info: KeyTargetInfo): boolean {
+function isTypingTarget(info: KeyTargetInfo): boolean {
   return (
     info.isContentEditable === true ||
     info.tagName === "INPUT" ||
@@ -73,7 +73,7 @@ export function shouldYieldNativeKey(
  * lands on a chrome button, Tab walks it natively (yield rule
  * above). Pure zone math here; the hook does the DOM focusing. */
 export type FocusZone = "topbar" | "rail" | "canvas";
-export const FOCUS_ZONES: readonly FocusZone[] = ["topbar", "rail", "canvas"];
+const FOCUS_ZONES: readonly FocusZone[] = ["topbar", "rail", "canvas"];
 
 /** Next mounted zone after `current` (canvas when focus is nowhere in chrome), wrapping; Shift reverses. */
 export function nextFocusZone(

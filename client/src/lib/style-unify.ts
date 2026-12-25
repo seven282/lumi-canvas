@@ -7,7 +7,7 @@ export function styleUnifyPresetOf(key: string): StyleTransferPreset | null {
   return STYLE_UNIFY_PRESETS.find((p) => p.key === key) ?? null;
 }
 
-export interface StyleUnifyJob {
+interface StyleUnifyJob {
   key: string;
   nodeId: number;
   title: string;

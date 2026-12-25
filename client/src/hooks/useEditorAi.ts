@@ -1,5 +1,6 @@
 // Editor AI + speech (v1.7.7): AI edits dispatch through
 // the same command layer as the UI (source-tagged, undoable);
+import type { NoticeFn } from "../lib/app-shared";
 import { useState } from "react";
 import { bytesToBase64 } from "@hatch/space-sdk/client";
 import { api } from "../api";
@@ -15,7 +16,7 @@ export function useEditorAi(props: {
   editorNode: CanvasNode | null; readOnly: boolean;
   dispatch: (cmd: EditCommand, source: "ui" | "ai") => boolean;
   updateShot: (shot: CanvasNode, patch: StringMap) => void;
-  showNotice: (msg: string) => void;
+  showNotice: NoticeFn;
 }) {
   const [aiOpen, setAiOpen] = useState(false);
   const [aiText, setAiText] = useState("");

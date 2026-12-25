@@ -5,7 +5,7 @@
 
 import { keyboardInsetPx } from "./visual-viewport";
 
-export interface ShellRect {
+interface ShellRect {
   top: number;
   right: number;
   bottom: number;

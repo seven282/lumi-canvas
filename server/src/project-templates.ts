@@ -3,7 +3,7 @@
 // template catalogue is testable without the action runtime; the
 // client mirrors key/label/description in lib/project-templates.
 
-export type TemplateKind =
+type TemplateKind =
   | "text" | "character" | "image" | "prompt" | "shot" | "note"
   | "ipadapter" | "instantid" | "frame" | "comment" | "shape"
   | "audio" | "subject" | "ui" | "lottie";
@@ -19,7 +19,7 @@ export const PROJECT_TEMPLATE_KEYS = [
 
 export type ProjectTemplateKey = (typeof PROJECT_TEMPLATE_KEYS)[number];
 
-export interface TemplateSeed {
+interface TemplateSeed {
   key: string;
   kind: TemplateKind;
   title: string;

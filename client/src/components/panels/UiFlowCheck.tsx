@@ -27,7 +27,7 @@ export function UiFlowCheck(props: {
         <Route size={ICON_SIZE.sm} className="text-accent" />
         原型流程图 · 跳转检查
       </h3>
-      <p className="mt-1 text-xs leading-relaxed text-dim">{report.summary}</p>
+      <p className="text-xs leading-relaxed text-dim mt-1">{report.summary}</p>
       {boards.length > 1 && (
         <ScrollRow label="流程图" regionLabel="流程图：按跳转层级分列" className="mt-2" contentClassName="items-start gap-1.5 pb-1">
           {columns.map((col, i) => (

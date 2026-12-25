@@ -7,7 +7,7 @@ export const BACKUP_REMINDER_OPTIONS = [
   { days: 14, label: "14 天" },
 ] as const;
 
-export const DEFAULT_BACKUP_REMINDER_DAYS = 7;
+const DEFAULT_BACKUP_REMINDER_DAYS = 7;
 const DAY_MS = 86400000;
 
 /** Stored interval → a supported option; unknown → default 7. */
@@ -16,7 +16,7 @@ export function parseBackupReminderDays(raw: string | null): number {
   return BACKUP_REMINDER_OPTIONS.some((o) => o.days === value) ? value : DEFAULT_BACKUP_REMINDER_DAYS;
 }
 
-export interface BackupReminderState {
+interface BackupReminderState {
   due: boolean;
   /** Whole days since the last backup; null = never backed up. */
   daysSince: number | null;

@@ -20,7 +20,7 @@ import { genOrientationOf } from "../../lib/gen-size";
 import { recipeOfGeneration, recipeSummary } from "../../lib/gen-reuse";
 import { applyGenStrength, type GenStrength } from "../../lib/gen-strength";
 import type { CanvasNode, StringMap } from "../../lib/types";
-import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
+import { type PatchBoard, patchOrRefetch, patchOneNode } from "../../lib/board-patch";
 import { attachGeneratedThumbnail } from "../../lib/generated-thumbnail";
 import { Button, IconButton } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
@@ -33,7 +33,7 @@ import { LayoutGrid, RefreshCw, Sparkles, Wand2 } from "lucide-react";
 import { useState } from "react";
 import { FIELDS } from "../../lib/fields";
 import { useGenPresets } from "../../hooks/useGenPresets";
-import type { ShowNotice, VoidFn } from "../../lib/app-shared";
+import type { ShowNotice, VoidFn, InvalidateBoard, IdFn } from "../../lib/app-shared";
 /** Generate panel: opens only from the card top-bar 生成 icon. Instruction + orientation + the one generate button,
  *  with 多版本 / 换到本卡 / 扩写提示词 as small options and the generation history below — everything generation in one place,
  *  nothing duplicated in the property panel. */
@@ -43,7 +43,7 @@ export function GeneratePanel(props: {
   generating: boolean;
   onClose: VoidFn;
   flushBefore: () => Promise<boolean>;
-  invalidate: (reason: string) => void;
+  invalidate: InvalidateBoard;
   patchBoard: PatchBoard;
   showNotice: ShowNotice;
   referenceNode: CanvasNode | null;
@@ -58,7 +58,7 @@ export function GeneratePanel(props: {
   ) => void;
   onOpenVariants: (instruction: string) => void;
   onRunAbTest: (a: string, b: string, o: "portrait" | "square" | "landscape") => void;
-  onSelectNode: (id: number) => void;
+  onSelectNode: IdFn;
 }) {
   const { node } = props;
   const meta = KIND_META[node.kind];
@@ -95,7 +95,7 @@ export function GeneratePanel(props: {
       await props.flushBefore();
       const data = { ...node.data, negative: toggleNegativeTerm(node.data.negative, term) };
       const { updatedAt } = await api.updateNode({ id: node.id, data });
-      patchOrRefetch(props.patchBoard, props.invalidate, { nodePatches: new Map([[node.id, { data, updatedAt }]]), });
+      patchOneNode(props.patchBoard, props.invalidate, node.id, { data, updatedAt });
     } catch {
       props.showNotice("负向词保存失败，请再试一次");
     }
@@ -118,7 +118,7 @@ export function GeneratePanel(props: {
       return { data, updatedAt };
     },
     onSuccess: ({ data, updatedAt }) => {
-      patchOrRefetch(props.patchBoard, props.invalidate, { nodePatches: new Map([[node.id, { data, updatedAt }]]), });
+      patchOneNode(props.patchBoard, props.invalidate, node.id, { data, updatedAt });
       props.showNotice("提示词已扩写并保存到卡片");
     },
     onError: (e) =>
@@ -174,8 +174,7 @@ export function GeneratePanel(props: {
           }]]),
         });
       attachGeneratedThumbnail(node.id, r.imageBlobKey, r.imageUrl,
-        (patch) => patchOrRefetch(props.patchBoard, props.invalidate,
-          { nodePatches: new Map([[node.id, patch]]) }));
+        (patch) => patchOneNode(props.patchBoard, props.invalidate, node.id, patch));
     },
     onError: () => props.showNotice("生成失败，请换个描述再试"),
   });
@@ -194,8 +193,7 @@ export function GeneratePanel(props: {
       props.showNotice("已放回画布");
       patchOrRefetch(props.patchBoard, props.invalidate, { nodes: [placed], edges: edge ? [edge] : [], });
       attachGeneratedThumbnail(placed.id, placed.imageBlobKey, placed.imageUrl,
-        (patch) => patchOrRefetch(props.patchBoard, props.invalidate,
-          { nodePatches: new Map([[placed.id, patch]]) }));
+        (patch) => patchOneNode(props.patchBoard, props.invalidate, placed.id, patch));
       props.onSelectNode(placed.id);
     },
     onError: () => props.showNotice("放回画布失败，请再试一次"),
@@ -213,8 +211,7 @@ export function GeneratePanel(props: {
           }]]),
         });
       attachGeneratedThumbnail(node.id, applied.imageBlobKey, applied.imageUrl,
-        (patch) => patchOrRefetch(props.patchBoard, props.invalidate,
-          { nodePatches: new Map([[node.id, patch]]) }));
+        (patch) => patchOneNode(props.patchBoard, props.invalidate, node.id, patch));
     },
     onError: () => props.showNotice("设置失败，请再试一次"),
   });
@@ -235,7 +232,7 @@ export function GeneratePanel(props: {
       await props.flushBefore();
       const data = { ...node.data, [key]: String(resultNodeId) };
       const { updatedAt } = await api.updateNode({ id: node.id, data });
-      patchOrRefetch(props.patchBoard, props.invalidate, { nodePatches: new Map([[node.id, { data, updatedAt }]]), });
+      patchOneNode(props.patchBoard, props.invalidate, node.id, { data, updatedAt });
       props.showNotice(key === "firstFrameId" ? "已设为首帧" : "已设为尾帧");
     } catch {
       props.showNotice("设置失败，请再试一次");

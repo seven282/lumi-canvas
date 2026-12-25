@@ -1,6 +1,6 @@
 // Task-list lines in text cards: a line like
 
-export interface TaskLine {
+interface TaskLine {
   /** Leading whitespace before the bullet, kept verbatim. */
   indent: string;
   bullet: "-" | "*";

@@ -1,5 +1,6 @@
+import type { LayerVisFn, SetStringState } from "../../../lib/app-shared";
 import { TEXT_PAD_Y, TEXT_PAD_X, TEXT_LINE_HEIGHT, textStrokeShadow, type TextStyle } from "../../../lib/text-style";
-import { useRef, type CSSProperties, type Dispatch, type SetStateAction } from "react";
+import { useRef } from "react";
 import type { NodeCardProps } from "./NodeCardProps";
 import type { CanvasNode } from "../../../lib/types";
 import { LinkifiedText } from "../../ui/LinkifiedText";
@@ -11,10 +12,10 @@ import { Check } from "lucide-react";
 import { CONTENT_PAPER } from "../../../lib/tokens";
 
 export function TextCardBody(input: {
-  layerVis: (id: string) => CSSProperties;
+  layerVis: LayerVisFn;
   node: CanvasNode;
   props: NodeCardProps;
-  setTextDraft: Dispatch<SetStateAction<string>>;
+  setTextDraft: SetStringState;
   textDraft: string;
   textStyle: TextStyle;
   zOf: (id: string) => number;

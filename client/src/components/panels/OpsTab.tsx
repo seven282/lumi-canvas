@@ -1,4 +1,5 @@
 // DataPanel when tab === "ops".
+import type { BoolFn } from "../../lib/app-shared";
 import { formatNumber, localeTag } from "../../lib/i18n";
 import { ICON_SIZE } from "../../lib/tokens";
 import { api } from "../../api";
@@ -15,7 +16,7 @@ import { getViewportPerf } from "../../lib/viewport-merge";
 /** 画布性能剖析: 3s rAF sampling, same 运行状态 entry. */
 function PerfProfile(props: {
   smoothMode: boolean;
-  onToggleSmoothMode: (on: boolean) => void;
+  onToggleSmoothMode: BoolFn;
 }) {
   const [profiling, setProfiling] = useState(false);
   const [result, setResult] = useState<FrameStats | null>(null);
@@ -69,10 +70,10 @@ function PerfProfile(props: {
           </Badge>
         )}
       </p>
-      <p className="mt-1 text-xs leading-relaxed text-dim">
+      <p className="text-xs leading-relaxed text-dim mt-1">
         点开始后拖动画布、缩放 3 秒，按真实帧时间算 FPS 与卡顿帧。
       </p>
-      <p className="mt-1 text-xs leading-relaxed text-dim" aria-label="视口加载指标">
+      <p className="text-xs leading-relaxed text-dim mt-1" aria-label="视口加载指标">
         视口加载：首屏 {getViewportPerf().firstScreenCards} 张 · 平移增量 {getViewportPerf().panCards} 张 ·
         淘汰远卡 {getViewportPerf().evicted} 张 · 整板分页 {getViewportPerf().wholePages} 页 ·
         取消 {getViewportPerf().cancels} 次
@@ -193,7 +194,7 @@ export function OpsTab(props: {
     visibleCount: number;
     smoothMode: boolean;
   };
-  onToggleSmoothMode: (on: boolean) => void;
+  onToggleSmoothMode: BoolFn;
   onDetectDuplicates: () => void;
 }) {
   const opsQuery = useQuery({ queryKey: ["ops"], queryFn: () => api.listOps({ limit: 80 }), retry: 1, });

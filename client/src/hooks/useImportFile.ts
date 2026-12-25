@@ -8,14 +8,14 @@ import type { Kind, StringMap } from "../lib/types";
 import { parseJsonCanvas, JSON_CANVAS_MAX_BYTES } from "../lib/json-canvas";
 import { isDotLottieFile } from "../lib/import-files";
 import { t } from "../lib/i18n";
-import type { SetIdState, ShowNotice, Setter } from "../lib/app-shared";
+import type { SetIdState, ShowNotice, Setter, SetSelectedId } from "../lib/app-shared";
 const IMPORT_MAX_NODES = 5000, IMPORT_MAX_EDGES = 10000, IMPORT_MAX_BYTES = 20 * 1024 * 1024;
 
 
 export function useImportFile(props: {
   exportBusy: string | null; invalidateWorkspace: () => void;
   setExportBusy: Setter<string | null>; setBoardId: SetIdState;
-  setSelectedId: (id: number | null) => void; setSelectedEdgeId: SetIdState;
+  setSelectedId: SetSelectedId; setSelectedEdgeId: SetIdState;
   setConnectFromId: SetIdState; showNotice: ShowNotice;
 }) {
   const { exportBusy, invalidateWorkspace, setExportBusy, setBoardId,

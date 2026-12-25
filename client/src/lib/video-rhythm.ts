@@ -1,7 +1,7 @@
 // Shot rhythm analysis + export preflight （镜头节奏分析 / 导出
 
 import { isTimelineShot } from "./shot-media";
-export interface RhythmReport {
+interface RhythmReport {
   shotCount: number;
   totalSec: number;
   avgSec: number;
@@ -62,7 +62,7 @@ export interface PreflightIssue {
   problem: string;
 }
 
-export interface PreflightReport {
+interface PreflightReport {
   ok: boolean;
   issues: PreflightIssue[];
   summary: string;

@@ -1,3 +1,4 @@
+import type { LayerVisFn } from "../../../lib/app-shared";
 import { parseAnnotations } from "../../../lib/image-hash-annotations";
 import { flipClassName } from "../../../lib/card-flip";
 import { ICON_SIZE } from "../../../lib/tokens";
@@ -8,7 +9,7 @@ import { Badge, FavoriteStar, Spinner } from "../../ui/Feedback";
 import { LinkifiedText } from "../../ui/LinkifiedText";
 import { SafeImage } from "../SafeImage";
 import { Lock, Pin, Play, ImagePlus, PenLine } from "lucide-react";
-import { useRef, type RefObject, type CSSProperties, type ReactNode } from "react";
+import { useRef, type RefObject, type ReactNode } from "react";
 import type { NodeCardProps } from "./NodeCardProps";
 import type { FieldDef, CanvasNode, StringMap } from "../../../lib/types";
 
@@ -20,7 +21,7 @@ export function GenericCardBody(input: {
   hasMeta: boolean;
   isFrame: boolean;
   layerLocked: boolean;
-  layerVis: (id: string) => CSSProperties;
+  layerVis: LayerVisFn;
   lines: string[];
   meta: { label: string; icon: ReactNode; w: number; h: number; color: string; defaultTitle: string; defaultData?: StringMap | undefined; fields: FieldDef[]; };
   node: CanvasNode;

@@ -1,8 +1,8 @@
 // Pointer aux hooks: touch long-press menu
-import type { MenuKey } from "./useCanvasUiState";
-import type { ContextMenuState, AddNodeFn, UpdateNodeMutation, BatchUpdateNodesMutation, SetSelectedId, SetIdState, SetBoolState, Setter, BoardChromeProps } from "../lib/app-shared";
+
+import type { AddNodeFn, UpdateNodeMutation, BatchUpdateNodesMutation, SetSelectedId, SetIdState, SetBoolState, Setter, BoardChromeProps, SetOverridesFn, SetSelectionFn, AnimateViewportFn, CloseMenusFn, SetContextMenuFn, CanvasRef } from "../lib/app-shared";
 import { edgeScrollSpeed, smoothVelocity } from "../lib/layout-smart";
-import type { CanvasNode, SnapGuides, Viewport, NodeMap } from "../lib/types";
+import type { CanvasNode, SnapGuides, Viewport, NodeMap, Rect, Point } from "../lib/types";
 import type { LockedGuide } from "../lib/canvas-groups";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, type Dispatch, type PointerEvent as ReactPointerEvent, type RefObject, type SetStateAction } from "react";
@@ -39,30 +39,30 @@ export interface CanvasDrag {
 /** Props of useCanvasPointer. */
 export interface CanvasPointerProps extends BoardChromeProps {
   addNode: AddNodeFn;
-  animateViewport: (target: Viewport, baseMs?: number) => void;
+  animateViewport: AnimateViewportFn;
   batchUpdateNodes: BatchUpdateNodesMutation;
   cancelViewportAnim: () => void;
-  canvasRef: RefObject<HTMLDivElement | null>;
-  closeMenus: (except?: MenuKey | undefined) => void;
+  canvasRef: CanvasRef;
+  closeMenus: CloseMenusFn;
   connectFromId: number | null;
   createEdge: UseMutationResult<{ id: number; }, Error, { boardId: number; fromId: number; toId: number; label?: string | undefined; }, unknown>;
   handToolRef: RefObject<boolean>;
   lockedGuides: LockedGuide[];
   nodeById: NodeMap;
-  overrides: Record<number, { x: number; y: number; w: number; h: number; }>;
+  overrides: Record<number, Rect>;
   readOnly: boolean;
   selectedIds: number[];
   setConnectFromId: SetIdState;
-  setContextMenu: Setter<ContextMenuState | null>;
+  setContextMenu: SetContextMenuFn;
   setDraggingId: SetIdState;
   setLayoutAnimating: SetBoolState;
   setMarquee: Dispatch<SetStateAction<{ x1: number; y1: number; x2: number; y2: number; } | null>>;
-  setOverrides: Dispatch<SetStateAction<Record<number, { x: number; y: number; w: number; h: number; }>>>;
+  setOverrides: SetOverridesFn;
   setPanning: SetBoolState;
-  setPointerWorld: Dispatch<SetStateAction<{ x: number; y: number; } | null>>;
+  setPointerWorld: Dispatch<SetStateAction<Point | null>>;
   setSelectedEdgeId: SetIdState;
   setSelectedIdState: SetIdState;
-  setSelection: (ids: number[], primary?: number | null | undefined) => void;
+  setSelection: SetSelectionFn;
   setSnapGuides: Setter<SnapGuides>;
   setTextToolArmed: SetBoolState;
   setViewport: Setter<Viewport>;
@@ -79,7 +79,7 @@ export function useLongPressMenu(args: {
   readOnly: boolean;
   screenToWorld: (clientX: number, clientY: number) => { x: number; y: number };
   selectedIds: number[];
-  setContextMenu: Setter<ContextMenuState | null>;
+  setContextMenu: SetContextMenuFn;
   setDraggingId: SetIdState;
   setMarquee: Dispatch<
     SetStateAction<{ x1: number; y1: number; x2: number; y2: number } | null>
@@ -150,7 +150,7 @@ export function useLongPressMenu(args: {
 
 export function useEdgeAutoScroll(args: {
   dragRef: RefObject<CanvasDrag | null>;
-  canvasRef: RefObject<HTMLDivElement | null>;
+  canvasRef: CanvasRef;
   setViewport: Setter<Viewport>;
   applyNodeDrag: (clientX: number, clientY: number) => void;
 }) {
@@ -251,14 +251,13 @@ export function makePanDrag(args: {
 }
 /** Capture on the canvas; old WebViews throw on released
  *  pointers (lib/compat capturePointer, re-exported for callers). */
-export { capturePointer } from "../lib/compat";
 
 /** Escape/pointercancel plan (v1.6.92): [clearConnect,
  *  restoreViewport, overrideIds, selection] to roll back, null
  *  when idle (Escape then closes panels). Node/resize clear
  *  drag overrides, pan/node restore viewport, marquee restores
  *  pre-drag selection, armed connect just disarms. */
-export type GestureCancelPlan = [boolean, boolean, number[], number[] | null];
+type GestureCancelPlan = [boolean, boolean, number[], number[] | null];
 export function gestureCancelPlan(
   drag: Pick<CanvasDrag, "type" | "dragIds" | "baseSelection"> | null,
   connectArmed: boolean,

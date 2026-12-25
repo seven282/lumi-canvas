@@ -6,10 +6,8 @@ import {
   firstMenuItemIndex,
   shouldAutoFocusMenu,
 } from "../client/src/lib/menu-nav";
-import {
-  parseOfflineCache,
-  shouldLoadOfflineCache,
-} from "../client/src/lib/offline-cache";
+import { shouldLoadOfflineCache } from "../client/src/lib/offline-cache";
+import { parseOfflineCache } from "../client/src/lib/prefs-payloads";
 import { SYNC_POLL_MS } from "../client/src/hooks/useWorkspaceData";
 import {
   corridorObstacles,

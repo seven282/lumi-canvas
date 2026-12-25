@@ -79,7 +79,7 @@ describe("subtitle QC (v1.6.59)", () => {
   });
 });
 
-import { continuityChecks } from "../client/src/lib/video";
+import { continuityChecks } from "../client/src/lib/continuity-qc";
 import { crossfadeSecOf, planFilmExport } from "../client/src/lib/shot-pipeline";
 
 describe("continuity + merge join (v1.6.59)", () => {

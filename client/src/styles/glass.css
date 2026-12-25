@@ -24,29 +24,14 @@
   .scroll-fade-y:not(.menu-in, .menu-up-in, .menu-out, .banner-in),
   .scroll-fade-x { animation: none; }
 }
-html[data-smooth="1"] .glass-panel,
-html[data-smooth="1"] .dialog-header,
-html[data-smooth="1"] .ui-btn-glass,
-[data-panning="1"] .glass-panel,
-[data-panning="1"] .dialog-header,
-[data-panning="1"] .ui-btn-glass { background: var(--surface); }
-html[data-smooth="1"] .glass-panel,
-html[data-smooth="1"] .dialog-header,
-html[data-smooth="1"] .ui-btn-glass,
-html[data-smooth="1"] .dark-bar,
-html[data-smooth="1"] .dark-menu,
-html[data-smooth="1"] .dialog-backdrop,
-[data-panning="1"] .glass-panel,
-[data-panning="1"] .dialog-header,
-[data-panning="1"] .ui-btn-glass,
-[data-panning="1"] .dark-bar,
-[data-panning="1"] .dark-menu,
-[data-panning="1"] .dialog-backdrop {
+html[data-smooth="1"] :is(.glass-panel, .dialog-header, .ui-btn-glass),
+[data-panning="1"] :is(.glass-panel, .dialog-header, .ui-btn-glass) { background: var(--surface); }
+html[data-smooth="1"] :is(.glass-panel, .dialog-header, .ui-btn-glass, .dark-bar, .dark-menu, .dialog-backdrop),
+[data-panning="1"] :is(.glass-panel, .dialog-header, .ui-btn-glass, .dark-bar, .dark-menu, .dialog-backdrop) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-html[data-smooth="1"] .scroll-fade-y,
-html[data-smooth="1"] .scroll-fade-x { -webkit-mask-image: none; mask-image: none; }
+html[data-smooth="1"] :is(.scroll-fade-y, .scroll-fade-x) { -webkit-mask-image: none; mask-image: none; }
 html[data-smooth="1"] .scroll-fade-y:not(.menu-in, .menu-up-in, .menu-out, .banner-in),
 html[data-smooth="1"] .scroll-fade-x { animation: none; }
 

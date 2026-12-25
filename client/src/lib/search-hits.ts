@@ -106,7 +106,7 @@ export function orderCommandsByRecent<T extends { label: string }>(
 /* Search-result navigation for the asset list's card search （搜索卡片）: hits are walked in canvas reading order
    (top-to-bottom, then left-to-right) so 上一个 / 下一个 moves predictably across the board instead of jumping around by
    relevance score. Pure logic — the UI only renders and focuses. */
-export interface SearchHitSpot {
+interface SearchHitSpot {
   id: number;
   x: number;
   y: number;

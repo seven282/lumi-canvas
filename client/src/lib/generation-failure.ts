@@ -1,6 +1,6 @@
 // shown per job in the generation queue instead of a bare 失败.
 
-export type GenerationFailureKind =
+type GenerationFailureKind =
   | "network"
   | "timeout"
   | "rate-limit"
@@ -9,7 +9,7 @@ export type GenerationFailureKind =
   | "server"
   | "unknown";
 
-export interface GenerationFailure {
+interface GenerationFailure {
   kind: GenerationFailureKind;
   /** Short category label, e.g. 网络中断. */
   label: string;

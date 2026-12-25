@@ -4,7 +4,7 @@ import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Toggles";
 import { Chip } from "../ui/Form";
 
-export interface AiRenamePlanItem {
+interface AiRenamePlanItem {
   id: number;
   from: string;
   to: string;

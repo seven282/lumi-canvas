@@ -3,15 +3,16 @@
 import { clipSeconds } from "../../lib/primitives";
 import { KEYFRAME_EASINGS, KEYFRAME_STOPS, SUBTITLE_SIZES, SUBTITLE_STYLES, TRANSITION_PRESETS, keyframeEasingOf, parseKeyframes, serializeKeyframes, subtitleStyleOf, toggleKeyframe, transitionPresetOf } from "../../lib/timeline-keyframes";
 import type { CanvasNode, StringMap } from "../../lib/types";
-import { KEYFRAME_PRESETS, misalignedShots, parseKeyframeNotes, withKeyframeNote } from "../../lib/video-batch";
+import { KEYFRAME_PRESETS, parseKeyframeNotes, withKeyframeNote } from "../../lib/video-batch";
+import { misalignedShots } from "../../lib/subtitle-align";
 import { Chip } from "../ui/Form";
 import { Input } from "../ui/Input";
-import type { ShowNotice } from "../../lib/app-shared";
+import type { ShowNotice, UpdateShotDataFn } from "../../lib/app-shared";
 
 export function TimelineShotControls(props: {
   shots: CanvasNode[];
   selectedId: number | null;
-  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
+  onUpdateShotData: UpdateShotDataFn;
   onApplySubtitleStyle: (styleKey: string) => void;
   onApplySubtitleSize: (sizeKey: string) => void;
   onBatchShotData: (updates: { shot: CanvasNode; patch: StringMap }[]) => void;

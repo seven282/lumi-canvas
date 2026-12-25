@@ -3,6 +3,7 @@
 // transition/filter/animation preset cards that try-preview
 // on hover/tap and only apply on confirm. Shots / audio /
 // subtitle text only — images never enter the editor pool.
+import type { UpdateShotDataFn, NodeFn } from "../../lib/app-shared";
 import {
   AudioLines, Blend, Check, Clapperboard, Music, Plus,
   SlidersHorizontal, Sparkles, Type, WandSparkles,
@@ -12,7 +13,7 @@ import { CLIP_ANIMS, animFieldOf } from "../../lib/editor-anim";
 import { poolItems, type PoolTab } from "../../lib/editor-model";
 import { resolveShotMedia, shotRoleOf } from "../../lib/shot-media";
 import { ICON_SIZE } from "../../lib/tokens";
-import type { CanvasNode, StringMap } from "../../lib/types";
+import type { CanvasNode } from "../../lib/types";
 import { Button, IconButton, Pressable } from "../ui/Button";
 import { Slider } from "../ui/Toggles";
 import { Badge } from "../ui/Feedback";
@@ -30,11 +31,11 @@ const TABS: [Tab, string, typeof Clapperboard][] = [
 
 function MediaPoolInner(props: {
   nodes: CanvasNode[]; sel: EditorClip | null; readOnly: boolean;
-  onPreviewNode: (n: CanvasNode) => void;
-  onApply: (n: CanvasNode) => void;
+  onPreviewNode: NodeFn;
+  onApply: NodeFn;
   onPickClip: (id: number, start: number) => void;
   clips: EditorClip[];
-  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
+  onUpdateShotData: UpdateShotDataFn;
   /** Try-preview an animation preset key ("" clears). */
   onTryAnim?: (key: string) => void;
 }) {

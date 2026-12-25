@@ -4,10 +4,10 @@ import { saveZipEntries, type ZipPartEntry } from "./zip-async";
 import { sharedExportImages } from "./image-hash-annotations";
 import { canvasToFormatBlob, formatMeta, type ImageFormat } from "./image-format";
 import { sanitizeFileBase } from "./primitives";
-import { exportFileName, requestSaveTarget, saveNoticeText } from "./save-file";
+import { exportFileName, requestSaveTarget, saveNoticeText, cancelledNotice } from "./save-file";
 import { drawFlippedImage, flipStateOf } from "./card-flip";
 
-export interface CompressTarget {
+interface CompressTarget {
   kind: string;
   title: string;
   data: Record<string, string>;
@@ -108,7 +108,7 @@ export function savedPercent(before: number, after: number): number {
 }
 
 export const COMPRESS_MAX_IMAGES = 200;
-export const COMPRESS_MAX_TOTAL_BYTES = 256 * 1024 * 1024;
+const COMPRESS_MAX_TOTAL_BYTES = 256 * 1024 * 1024;
 
 export async function exportBatchCompress(
   targets: CompressTarget[],
@@ -125,7 +125,7 @@ export async function exportBatchCompress(
   const filename = exportFileName(boardName || "画布", "批量压缩", "zip");
   const target = await requestSaveTarget(filename);
   if (target.kind === "cancelled") {
-    return saveNoticeText({ status: "cancelled", filename });
+    return cancelledNotice(filename);
   }
   const names = compressEntryNames(images.map((n) => n.title), settings.format,);
   const shared = sharedExportImages(images.map((n) => n.imageUrl ?? ""));

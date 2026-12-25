@@ -1,6 +1,6 @@
 import type { PatchBoard } from "../../lib/board-patch";
 import type { CanvasNode } from "../../lib/types";
-import type { ShowNotice } from "../../lib/app-shared";
+import type { ShowNotice, InvalidateBoard, IdFn } from "../../lib/app-shared";
 
 export interface PngExportDialogProps {
   node: CanvasNode;
@@ -8,8 +8,8 @@ export interface PngExportDialogProps {
   initialMode?: "transparent" | "original";
   onClose: () => void;
   showNotice: ShowNotice;
-  invalidate: (reason: string) => void;
+  invalidate: InvalidateBoard;
   patchBoard: PatchBoard;
-  onSelectNode: (id: number) => void;
+  onSelectNode: IdFn;
   onLog: (action: string, detail: string) => void;
 }

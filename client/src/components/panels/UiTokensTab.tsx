@@ -7,7 +7,7 @@ import { contrastReport } from "../../lib/ui-critique";
 import { Button, ToggleChip } from "../ui/Button";
 import { ColorInput, Input } from "../ui/Input";
 import { Slider } from "../ui/Toggles";
-import type { ShowNotice } from "../../lib/app-shared";
+import type { ShowNotice, DownloadTextFn } from "../../lib/app-shared";
 import { copyTextCompat } from "../../lib/compat";
 export const TOKEN_LABELS: [keyof UiDesign["theme"], string][] = [
   ["primary", "主色"], ["onPrimary", "主色上文字"], ["bg", "背景"], ["surface", "表面"],
@@ -20,7 +20,7 @@ export function UiTokensTab(props: {
   commit: (design: UiDesign) => void;
   setDesign: (design: UiDesign) => void;
   showNotice: ShowNotice;
-  downloadText: (filename: string, text: string, mime?: string) => void;
+  downloadText: DownloadTextFn;
 }) {
   const { design, commit, setDesign, showNotice, downloadText } = props;
   return (

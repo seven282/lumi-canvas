@@ -1,8 +1,8 @@
 import { api } from "../api";
-import { type BoardStateSnapshot, boardStateKey, nodeToFull, type ShowNotice, type SetIdState, type InvalidateBoard, type SetBoolState, type Setter } from "../lib/app-shared";
-import type { UseQueryResult } from "@tanstack/react-query";
+import { type BoardStateSnapshot, boardStateKey, nodeToFull, type ShowNotice, type SetIdState, type InvalidateBoard, type SetBoolState, type Setter, type SetSelectionFn, type BoardQuery } from "../lib/app-shared";
+
 import { useRef, useState, useCallback, useEffect } from "react";
-import type { BoardData, CanvasNode, CanvasEdge } from "../lib/types";
+import type { CanvasNode, CanvasEdge } from "../lib/types";
 import { fetchBoardPaged, wholePullPlan } from "../lib/viewport-merge";
 
 export function historyCapFor(nodeCount: number): number {
@@ -63,7 +63,7 @@ export function pushHistorySnapshot(
 
 export function useHistory(props: {
   activeBoardId: number | null;
-  boardQuery: UseQueryResult<BoardData, Error>;
+  boardQuery: BoardQuery;
   edges: CanvasEdge[];
   historyBusy: boolean;
   invalidateBoard: InvalidateBoard;
@@ -73,7 +73,7 @@ export function useHistory(props: {
   setHistoryBusy: SetBoolState;
   setHistoryVersion: Setter<number>;
   setSelectedEdgeId: SetIdState;
-  setSelection: (ids: number[], primary?: number | null | undefined) => void;
+  setSelection: SetSelectionFn;
   showNotice: ShowNotice;
 }) {
   const {

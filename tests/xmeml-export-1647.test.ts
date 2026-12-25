@@ -187,7 +187,7 @@ describe("剪辑 FCP7 XML 导出 v1.6.47", () => {
     );
     const docs = read("client/src/hooks/useExportDocs.ts");
     expect(docs).toContain('exportEditDoc("FCP7 XML", "xml"');
-    expect(docs).toContain('"application/xml;charset=utf-8", buildXmeml');
+    expect(docs).toContain("XML_MIME, buildXmeml"); // v1.7.10 MIME 常量
     expect(read("client/src/lib/video.ts")).toContain(
       'export * from "./video-xmeml"',
     );

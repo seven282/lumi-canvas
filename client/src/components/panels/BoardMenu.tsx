@@ -11,7 +11,7 @@ import { FIELDS } from "../../lib/fields";
 import { nextBoardAfterArchive, partitionBoards, toggleArchivedBoard } from "../../lib/board-archive";
 import { readArchivedBoards, writeArchivedBoards } from "../../lib/prefs";
 import { PROJECT_TEMPLATES, type ProjectTemplateKey } from "../../lib/project-templates";
-import type { ShowNotice, VoidFn } from "../../lib/app-shared";
+import type { ShowNotice, VoidFn, IdFn } from "../../lib/app-shared";
 
 /** Project popup, Jimeng-style: just the project list + 新建画布. Rename is inline (pencil beside the name, or
  *  double-click it); creating expands in place (blank / one-sentence AI / project templates). Card templates live
@@ -20,7 +20,7 @@ export function BoardMenu(props: {
   leaving: boolean;
   boards: Board[];
   activeId: number | null;
-  onSwitch: (id: number) => void;
+  onSwitch: IdFn;
   onClose: VoidFn;
   // Project create/rename/delete only stale the list (151).
   invalidateWorkspace: VoidFn;
@@ -177,11 +177,11 @@ export function BoardMenu(props: {
                       if (!isActive) props.onSwitch(b.id);
                     }}
                     onDoubleClick={() => { if (!props.readOnly) startRename(b); }}
-                    variant={isActive ? "selected" : "plain"} className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
+                    variant={isActive ? "selected" : "plain"} className="min-w-0 flex-1 rounded-xl px-2.5 py-2 text-sm"
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-8 w-8 shrink-0 u-cc rounded-lg bg-surface-2 text-dim"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-dim"
                       style={
                         isActive
                           ? {
@@ -273,11 +273,11 @@ export function BoardMenu(props: {
                   <RowButton
                     aria-label={`打开已归档项目 ${b.name}`}
                     onClick={() => props.onSwitch(b.id)}
-                    className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
+                    className="min-w-0 flex-1 rounded-xl px-2.5 py-2 text-sm"
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-8 w-8 shrink-0 u-cc rounded-lg bg-surface-2 text-dim"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-dim"
                     >
                       <LayoutGrid size={ICON_SIZE.sm} />
                     </span>
@@ -372,4 +372,3 @@ export function BoardMenu(props: {
   );
 }
 
-export { AssetsHeader, CardTemplatesPanel } from "./CardTemplatesPanel";

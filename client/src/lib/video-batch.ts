@@ -2,11 +2,6 @@
 import { alignedDurationSec } from "./subtitle-align";
 import { keyframeEasingLabel, parseKeyframes } from "./timeline-keyframes";
 
-export {
-  alignedDurationSec,
-  misalignedShots,
-  splitDialogueCues,
-} from "./subtitle-align";
 
 /* ---- Multi-keyframe notes （多关键帧镜头） --- */
 
@@ -42,7 +37,7 @@ export function parseKeyframeNotes(
   }
 }
 
-export function serializeKeyframeNotes(
+function serializeKeyframeNotes(
   notes: Record<number, string>,
 ): string {
   const clean: Record<string, string> = {};

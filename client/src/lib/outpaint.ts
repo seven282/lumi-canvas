@@ -1,10 +1,11 @@
+import type { GenOrientation } from "./types";
 // Batch outpaint presets （批量扩图预设): extend the picture
 
-export interface OutpaintPreset {
+interface OutpaintPreset {
   key: string;
   label: string;
   hint: string;
-  orientation: "portrait" | "square" | "landscape";
+  orientation: GenOrientation;
   instruction: string;
 }
 
@@ -53,7 +54,7 @@ export function outpaintPresetOf(key: string): OutpaintPreset | null {
   return OUTPAINT_PRESETS.find((p) => p.key === key) ?? null;
 }
 
-export interface OutpaintJob {
+interface OutpaintJob {
   key: string;
   nodeId: number;
   title: string;

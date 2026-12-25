@@ -7,17 +7,17 @@ import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
 import type { CanvasNode, StringMap } from "../lib/types";
 import { fileToBase64 } from "@hatch/space-sdk/client";
 import { useCallback, type RefObject } from "react";
-import type { ShowNotice, SetSelectedId, InvalidateBoard, RevealSpot } from "../lib/app-shared";
+import type { ShowNotice, SetSelectedId, InvalidateBoard, RevealSpot, CenterWorldFn, FindFreeSpotFn, FileInputRef, IdFn } from "../lib/app-shared";
 
 export function useAudioUpload(props: {
   activeBoardId: number | null;
-  audioInputRef: RefObject<HTMLInputElement | null>;
+  audioInputRef: FileInputRef;
   audioTargetRef: RefObject<number | null>;
-  centerWorld: () => { x: number; y: number; };
-  findFreeSpot: (w: number, h: number, center: { x: number; y: number; }) => { x: number; y: number; };
+  centerWorld: CenterWorldFn;
+  findFreeSpot: FindFreeSpotFn;
   invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
-  markFreshNode: (id: number) => void;
+  markFreshNode: IdFn;
   revealSpot: RevealSpot;
   setSelectedId: SetSelectedId;
   showNotice: ShowNotice;

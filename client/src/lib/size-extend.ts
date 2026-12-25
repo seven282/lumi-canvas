@@ -1,7 +1,7 @@
 // Batch template + size extension （批量套版 / 尺寸延展）: one
 import { clampSize } from "./gen-size";
 
-export interface SizeExtendPreset {
+interface SizeExtendPreset {
   key: string;
   label: string;
   ratio: number;
@@ -17,11 +17,11 @@ export const SIZE_EXTEND_PRESETS: SizeExtendPreset[] = [
   { key: "wechat", label: "公众号封面 2.35:1", ratio: 2.35, genSize: "16:9" },
 ];
 
-export function sizeExtendPreset(key: string): SizeExtendPreset | null {
+function sizeExtendPreset(key: string): SizeExtendPreset | null {
   return SIZE_EXTEND_PRESETS.find((p) => p.key === key) ?? null;
 }
 
-export interface ExtendSource {
+interface ExtendSource {
   id: number;
   title: string;
   x: number;
@@ -32,7 +32,7 @@ export interface ExtendSource {
   data: Record<string, string>;
 }
 
-export interface ExtendCopy {
+interface ExtendCopy {
   sourceId: number;
   title: string;
   x: number;

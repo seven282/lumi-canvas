@@ -6,9 +6,9 @@ import { exportMergedFilm } from "../lib/film-export";
 import { buildPreflight } from "../lib/export-preflight";
 import { buildAdjacency, linkedFromAdjacency } from "../lib/node-utils";
 import { resolveShotMedia, shotRoleOf } from "../lib/shot-media";
-import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText } from "../lib/save-file";
+import { exportFileName, requestSaveTarget, saveBlob, saveNoticeText, cancelledNotice } from "../lib/save-file";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
-import type { ShowNotice } from "../lib/app-shared";
+import type { ShowNotice, LogClient } from "../lib/app-shared";
 
 export function useFilmExport(props: {
   shots: CanvasNode[];
@@ -16,7 +16,7 @@ export function useFilmExport(props: {
   edges: CanvasEdge[];
   boardName: string;
   showNotice: ShowNotice;
-  logClient: (action: string, detail: string) => void;
+  logClient: LogClient;
 }) {
   const [open, setOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -45,7 +45,7 @@ export function useFilmExport(props: {
     // #600: picker inside the click, before the fetch.
     const target = await requestSaveTarget(filename);
     if (target.kind === "cancelled") {
-      props.showNotice(saveNoticeText({ status: "cancelled", filename }));
+      props.showNotice(cancelledNotice(filename));
       return;
     }
     try {
@@ -64,7 +64,7 @@ export function useFilmExport(props: {
       props.boardName || "画布", "真视频成片", "mp4");
     const target = await requestSaveTarget(filename);
     if (target.kind === "cancelled") {
-      props.showNotice(saveNoticeText({ status: "cancelled", filename }));
+      props.showNotice(cancelledNotice(filename));
       return;
     }
     const controller = new AbortController();

@@ -1,12 +1,12 @@
 // bundle size; HELP_GROUPS restores the typed shape.
-export interface HelpItem {
+interface HelpItem {
   title: string;
   body: string;
   /** Shortcut / gesture hint shown as kbd chips, e.g. "Ctrl+K". */
   keys?: string;
 }
 
-export interface HelpGroup {
+interface HelpGroup {
   id: string;
   title: string;
   items: HelpItem[];

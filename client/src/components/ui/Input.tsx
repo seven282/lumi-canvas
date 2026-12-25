@@ -1,7 +1,7 @@
 // Unified form inputs: Input / Textarea / Select /
 import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
-export type InputVariant = "field" | "pill" | "compact" | "dense" | "bare";
+type InputVariant = "field" | "pill" | "compact" | "dense" | "bare";
 
 function variantClass(variant: InputVariant): string {
   return variant === "bare" ? "" : `ui-input ui-input-${variant}`;

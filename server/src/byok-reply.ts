@@ -14,7 +14,7 @@ import { isOwnerViewer } from "./viewer-guard";
 import { byokResolveFn } from "./byok-resolve";
 export { byokPrivileged } from "./byok-resolve";
 
-export type ByokReply =
+type ByokReply =
   | { reply: string; engine: string; fellBackReason: null }
   | { reply: ""; engine: string; fellBackReason: ByokErrorCode };
 

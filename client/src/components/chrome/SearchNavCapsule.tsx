@@ -1,3 +1,4 @@
+import type { Presence } from "../../lib/app-shared";
 import { memo, type Dispatch, type SetStateAction } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
@@ -8,7 +9,7 @@ import { IconButton } from "../ui/Button";
 
 export const SearchNavCapsule = memo(function SearchNavCapsule(props: {
   activeBoardId: number | null;
-  assetsPresence: { mounted: boolean; leaving: boolean; };
+  assetsPresence: Presence;
   cardSearchNav: CardSearchNav | null;
   setCardSearchNav: Dispatch<SetStateAction<CardSearchNav | null>>;
   stepCardSearch: (delta: number) => void;

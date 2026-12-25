@@ -1,7 +1,7 @@
 import { lzwEncode, medianCutPalette } from "./anim-encode";
 import { createGifEncoder } from "./gif-stream";
 
-export interface GifWorkerEncoder {
+interface GifWorkerEncoder {
   addFrame: (
     rgba: Uint8ClampedArray,
     delayMs: number,

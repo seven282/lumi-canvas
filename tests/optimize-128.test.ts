@@ -41,6 +41,7 @@ import {
 import {
   EXPORT_NAMING_RULES,
   buildExportFileName,
+  exportBaseName,
   exportNamingOf,
 } from "../client/src/lib/export-naming";
 import { exportFileName } from "../client/src/lib/save-file";
@@ -335,5 +336,13 @@ describe("视频：情绪曲线与导出命名", () => {
     expect(
       exportFileName("a/b", "资产包", "zip", "project-label-date", "20261219"),
     ).toBe("a-b-资产包-20261219.zip");
+  });
+});
+
+describe("exportBaseName (v1.7.10 dedup)", () => {
+  test("board name alone, scoped exports append the label", () => {
+    expect(exportBaseName({ name: "小鹿lumi" })).toBe("小鹿lumi");
+    expect(exportBaseName({ name: "小鹿lumi" }, null)).toBe("小鹿lumi");
+    expect(exportBaseName({ name: "小鹿lumi" }, { label: "分镜表" })).toBe("小鹿lumi-分镜表");
   });
 });

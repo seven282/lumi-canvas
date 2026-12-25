@@ -1,6 +1,6 @@
 // UI icon library + spacing ruler （图标库 / 间距标尺).
 
-export interface UiIconEntry {
+interface UiIconEntry {
   name: string;
   label: string;
   group: string;
@@ -18,7 +18,7 @@ export function iconGroups(): { group: string; icons: UiIconEntry[] }[] {
   return groups;
 }
 
-export interface RectLike {
+interface RectLike {
   id: string;
   x: number;
   y: number;
@@ -27,7 +27,7 @@ export interface RectLike {
   hidden?: boolean;
 }
 
-export interface GapMeasure {
+interface GapMeasure {
   /** Distance to the frame's left / top edge. */
   frameLeft: number;
   frameTop: number;

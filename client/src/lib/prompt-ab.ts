@@ -1,7 +1,7 @@
 // Prompt A/B test （提示词 A/B 测试): two instruction
 import { scorePrompt, type PromptScore } from "./prompt-score";
 
-export interface PromptAbSide {
+interface PromptAbSide {
   key: "A" | "B";
   instruction: string;
   score: PromptScore;
@@ -9,7 +9,7 @@ export interface PromptAbSide {
   onlyHits: string[];
 }
 
-export interface PromptAbComparison {
+interface PromptAbComparison {
   a: PromptAbSide;
   b: PromptAbSide;
   /** "A" | "B" | "tie" | "empty" (either side blank). */
@@ -52,7 +52,7 @@ export function comparePrompts(aText: string, bText: string): PromptAbComparison
   };
 }
 
-export interface PromptAbJob {
+interface PromptAbJob {
   key: string;
   nodeId: number;
   title: string;

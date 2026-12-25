@@ -1,4 +1,5 @@
 // (memo/history/offline cache share references).
+import type { InvalidateBoard } from "./app-shared";
 import type { Board, BoardData, CanvasEdge, CanvasNode } from "./types";
 
 /** Returns the patched board, or null when there is nothing to
@@ -104,7 +105,7 @@ export function applyNodeEdgePatch(
   return next;
 }
 
-export type BoardPatchFn = (
+type BoardPatchFn = (
   old: BoardData | undefined,
 ) => BoardData | null;
 
@@ -161,11 +162,16 @@ export function applyBoardCachePatch(
 /** Patch-or-refetch idiom; one home for the fallback reason. */
 export function patchOrRefetch(
   patchBoard: PatchBoard,
-  invalidate: (reason: string) => void,
+  invalidate: InvalidateBoard,
   change: Parameters<typeof applyNodeEdgePatch>[1],
   revDelta = 1,
 ): void {
   if (!patchBoard((old) => applyNodeEdgePatch(old, change), revDelta)) {
     invalidate("no-cache-fallback");
   }
+}
+
+/** Patch one card's cached row (the nodePatches-singleton idiom). */
+export function patchOneNode(patchBoard: PatchBoard, invalidate: InvalidateBoard, id: number, patch: Partial<CanvasNode>): void {
+  patchOrRefetch(patchBoard, invalidate, { nodePatches: new Map([[id, patch]]) });
 }

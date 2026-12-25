@@ -1,4 +1,5 @@
-import { memo, type Dispatch, type SetStateAction } from "react";
+import type { Presence, SetBoolState, SetIdState, AsyncVoidFn } from "../../lib/app-shared";
+import { memo } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import type { OfflineQueueEntry } from "../../lib/reliability";
@@ -7,15 +8,17 @@ import { Archive, AlertTriangle, BellRing, X, WifiOff } from "lucide-react";
 import type { CanvasNode } from "../../lib/types";
 import { Button, IconButton } from "../ui/Button";
 
+const BANNER_TEXT_CLS = "banner-in flex max-w-full items-center gap-2 rounded-full bg-text py-1.5 pl-4 pr-1.5 text-sm font-medium text-bg shadow-lg";
+
 export const CanvasBanners = memo(function CanvasBanners(props: {
   bannerNode: CanvasNode | null;
-  bannerPresence: { mounted: boolean; leaving: boolean; };
+  bannerPresence: Presence;
   isOnline: boolean;
   offlineQueue: OfflineQueueEntry[];
-  replayQueue: () => Promise<void>;
+  replayQueue: AsyncVoidFn;
   retryOpen: () => void;
-  setConnectFromId: Dispatch<SetStateAction<number | null>>;
-  setTextToolArmed: Dispatch<SetStateAction<boolean>>;
+  setConnectFromId: SetIdState;
+  setTextToolArmed: SetBoolState;
   textToolArmed: boolean;
   usingCache: boolean;
   /** Backup reminder （备份提醒): label when due, else null. */
@@ -30,7 +33,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
    *  instead of its own absolute anchor. */
   syncConflictNodeCount: number | null;
   syncConflictUpdatedAt: string;
-  onSyncRefresh: () => Promise<void>;
+  onSyncRefresh: AsyncVoidFn;
   onSyncDismiss: () => void;
 }) {
   const { bannerNode, bannerPresence, isOnline, offlineQueue, replayQueue, retryOpen, setConnectFromId, setTextToolArmed, textToolArmed, usingCache, backupReminderLabel, onOpenBackup, onDismissBackupReminder, cardReminderLabel, onOpenCalendar, onDismissCardReminder, syncConflictNodeCount, onSyncRefresh, onSyncDismiss } = props;
@@ -85,7 +88,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
           <div
             role="status"
             aria-live="polite"
-            className="banner-in flex max-w-full items-center gap-2 rounded-full bg-text py-1.5 pl-4 pr-1.5 text-sm font-medium text-bg shadow-lg"
+            className={BANNER_TEXT_CLS}
           >
             <WifiOff size={ICON_SIZE.sm} className="shrink-0" />
             <span className="min-w-0">
@@ -110,7 +113,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
         {backupReminderLabel && (
           <div
             role="status"
-            className="banner-in flex max-w-full items-center gap-2 rounded-full bg-text py-1.5 pl-4 pr-1.5 text-sm font-medium text-bg shadow-lg"
+            className={BANNER_TEXT_CLS}
           >
             <Archive size={ICON_SIZE.sm} className="shrink-0" />
             <span className="min-w-0">{backupReminderLabel}，备份一份资产包更安心</span>
@@ -133,7 +136,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
         {cardReminderLabel && (
           <div
             role="status"
-            className="banner-in flex max-w-full items-center gap-2 rounded-full bg-text py-1.5 pl-4 pr-1.5 text-sm font-medium text-bg shadow-lg"
+            className={BANNER_TEXT_CLS}
           >
             <BellRing size={ICON_SIZE.sm} className="shrink-0" />
             <span className="min-w-0">{cardReminderLabel}</span>

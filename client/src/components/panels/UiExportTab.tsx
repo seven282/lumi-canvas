@@ -1,4 +1,5 @@
 // UI design export tab （导出页签): HTML / React / tokens / design.json / component docs, one list.
+import type { DownloadTextFn } from "../../lib/app-shared";
 import { Download } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { designSummary, type UiDesign } from "../../lib/ui-design";
@@ -11,7 +12,7 @@ import { RowButton } from "../ui/Button";
 
 export function UiExportTab(props: {
   design: UiDesign;
-  downloadText: (filename: string, text: string, mime?: string) => void;
+  downloadText: DownloadTextFn;
 }) {
   const { design, downloadText } = props;
   const items: [string, string, () => void][] = [

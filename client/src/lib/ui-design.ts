@@ -1,7 +1,6 @@
 // UiDesign.tsx. Component library in lib/ui-components.ts.
 import { E, UI_COMPONENTS } from "./ui-components";
 import { clampNum } from "./primitives";
-export { clampNum } from "./primitives";
 import { IOS_LAYOUT, iosTabBarElements as tabBarPartials } from "./ui-layout";
 export { UI_COMPONENTS, type UiComponentDef } from "./ui-components";
 export { IOS_LAYOUT } from "./ui-layout";

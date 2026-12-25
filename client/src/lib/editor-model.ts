@@ -17,11 +17,11 @@ export interface AspectInfo {
   key: AspectKey; ratio: number;
   width: number; height: number; source: string;
 }
-export const aspectOf = (key: string | undefined): AspectInfo | null => {
+const aspectOf = (key: string | undefined): AspectInfo | null => {
   const hit = ASPECTS.find((a) => a.key === key);
   return hit ? { ...hit, width: 0, height: 0, source: "stored" } : null;
 };
-export const nearestAspect = (ratio: number): AspectKey =>
+const nearestAspect = (ratio: number): AspectKey =>
   ASPECTS.reduce((best, a) =>
     Math.abs(Math.log(a.ratio / ratio)) <
     Math.abs(Math.log(best.ratio / ratio)) ? a : best).key;
@@ -144,7 +144,7 @@ export const timeToX = (t: number, px: number) => t * px;
 export const xToTime = (x: number, px: number) => x / px;
 export const clipRect = (start: number, dur: number, px: number) =>
   ({ left: timeToX(start, px), width: Math.max(2, dur * px) });
-export function rulerStep(px: number): number {
+function rulerStep(px: number): number {
   for (const s of [0.5, 1, 2, 3, 5, 10, 15, 30, 60])
     if (s * px >= 56) return s;
   return 60;
@@ -157,7 +157,7 @@ export function rulerTicks(total: number, px: number) {
     out.push({ t: total, x: timeToX(total, px) });
   return out;
 }
-export interface ClipSpan { start: number; dur: number;
+interface ClipSpan { start: number; dur: number;
   shot: { data: StringMap } }
 export function snapPoints(clips: ClipSpan[], playhead: number) {
   const pts = [0, playhead];
@@ -181,7 +181,7 @@ export function snapTime(t: number, points: number[], thresh = 0.15) {
 }
 
 /* ---- trim maths: ripple moves followers, roll keeps total ---- */
-export const MIN_DUR = 0.5;
+const MIN_DUR = 0.5;
 export const trimDur = (dur: number, delta: number) =>
   Math.round(Math.max(MIN_DUR, dur + delta) * 10) / 10;
 export function rollTrim(a: number, b: number, delta: number) {

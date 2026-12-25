@@ -1,3 +1,4 @@
+import type { NodeFn, IdFn } from "../../lib/app-shared";
 import { localeTag } from "../../lib/i18n"; import { staggerDelay } from "../../lib/motion";
 import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
@@ -21,14 +22,14 @@ export const AssetRow = memo(function AssetRow(props: {
   query: string;
   isCurrentHit: boolean;
   isSimilar: boolean;
-  onToggleSimilar: (id: number) => void;
+  onToggleSimilar: IdFn;
   sortMode: AssetSortMode;
   usageCount: number;
   frameMemberCount: number;
-  onFocus: (n: CanvasNode) => void;
-  onPreview: (n: CanvasNode) => void;
-  onToggleHidden: (n: CanvasNode) => void;
-  onToggleFavorite: (n: CanvasNode) => void;
+  onFocus: NodeFn;
+  onPreview: NodeFn;
+  onToggleHidden: NodeFn;
+  onToggleFavorite: NodeFn;
   /** Read-only: hide favorite/hidden toggles (v1.7.3 audit). */
   readOnly?: boolean;
 }) {

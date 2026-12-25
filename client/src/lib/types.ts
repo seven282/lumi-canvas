@@ -12,6 +12,11 @@ export type Kind = CanvasNode["kind"];
 export type StringMap = Record<string, string>;
 export type NodeMap = Map<number, CanvasNode>;
 
+/** Plain 2D point / rect / size, shared instead of re-declared inline. */
+export type Point = { x: number; y: number };
+export type Rect = { x: number; y: number; w: number; h: number };
+export type Size = { w: number; h: number };
+
 export interface Viewport {
   x: number;
   y: number;
@@ -39,7 +44,7 @@ export type GenOrientation = "portrait" | "square" | "landscape";
 export type BatchDialogMode = "rename" | "tags" | "collection" | "color" | "resize" | "smart-name" | "extend";
 
 /** One live gap measurement drawn beside a dragging card. */
-export interface SnapMeasure {
+interface SnapMeasure {
   x1: number;
   y1: number;
   x2: number;

@@ -20,8 +20,8 @@ export async function boardNameOf(ctx: Ctx, boardId: number | null): Promise<str
     .limit(1);
   return row?.name ?? "";
 }
-export const ACTIVITY_RETENTION_DAYS = 90;
-export const ACTIVITY_RETENTION_MAX = 5000;
+const ACTIVITY_RETENTION_DAYS = 90;
+const ACTIVITY_RETENTION_MAX = 5000;
 export function logActivityStatement(
   ctx: Ctx,
   boardId: number | null,

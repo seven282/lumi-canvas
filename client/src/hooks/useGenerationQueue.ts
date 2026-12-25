@@ -1,6 +1,6 @@
 // Generation queue hook — see docs/COMPONENTS.md.
 import { api } from "../api";
-import { type GenJob, type BatchGenState, GENERATABLE_KINDS, type ShowNotice, type InvalidateBoard, type LogClient, type SetBoolState, type SetIdState, type Setter } from "../lib/app-shared";
+import { type GenJob, type BatchGenState, GENERATABLE_KINDS, type ShowNotice, type InvalidateBoard, type LogClient, type SetBoolState, type SetIdState, type Setter, type IdFn } from "../lib/app-shared";
 import { shouldAutoRetryGeneration, generationPriorityLabel, prioritizeGenerationTargets } from "../lib/generation-queue";
 import { classifyGenerationFailure } from "../lib/generation-failure";
 import { batchVariantJobs } from "../lib/style-presets";
@@ -16,7 +16,7 @@ export function useGenerationQueue(props: {
   batchSkipRef: RefObject<Set<string>>; edges: CanvasEdge[];
   invalidateBoard: InvalidateBoard; patchBoard: PatchBoard;
   logClient: LogClient;
-  markFreshNode: (id: number) => void; nodeById: NodeMap;
+  markFreshNode: IdFn; nodeById: NodeMap;
   nodes: CanvasNode[]; setBatchGen: Setter<BatchGenState | null>;
   setGeneratingId: SetIdState;
   setQueueExpanded: SetBoolState;

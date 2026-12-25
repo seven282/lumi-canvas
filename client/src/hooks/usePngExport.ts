@@ -7,7 +7,7 @@ import { canvasToUpload, computeCutoutAsync, cropCanvas, cutoutBBox, cutoutToCan
 import { loadImageElement } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
 import { drawOverlaysOnCanvas } from "../lib/overlay-canvas";
-import { requestSaveTarget, saveBlob, saveNoticeText } from "../lib/save-file";
+import { requestSaveTarget, saveBlob, saveNoticeText, cancelledNotice } from "../lib/save-file";
 import { drawWatermark, normalizeWatermark, type WatermarkPosition } from "../lib/watermark";
 import { canvasToFormatBlob, filenameForFormat, formatMeta, type ImageFormat } from "../lib/image-format";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
@@ -231,7 +231,7 @@ export function usePngExport(props: PngExportDialogProps) {
     }
     const target = await requestSaveTarget(filename);
     if (target.kind === "cancelled") {
-      props.showNotice(saveNoticeText({ status: "cancelled", filename }));
+      props.showNotice(cancelledNotice(filename));
       return;
     }
     setBusy("download");

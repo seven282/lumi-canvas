@@ -1,7 +1,7 @@
 // entry each.
-import { Expand, Palette, Scaling, X } from "lucide-react";
+import type { SetCardStatusFn, SetCardDueFn } from "../../lib/app-shared"; import { Expand, Palette, Scaling, X } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
-import { CARD_STATUSES, type CardStatusKey } from "../../lib/card-status";
+import { CARD_STATUSES } from "../../lib/card-status";
 import { GEN_SIZE_PRESETS } from "../../lib/gen-size";
 import { duePresets } from "../../lib/card-due";
 import { OUTPAINT_PRESETS } from "../../lib/outpaint";
@@ -12,11 +12,11 @@ import { MenuGroup, MenuItem } from "../ui/Menu";
 export function MultiSelectBatchGroups(props: {
   selectedNodes: CanvasNode[];
   onCloseMenu: () => void;
-  setCardStatus: (targets: CanvasNode[], status: CardStatusKey | "") => void;
+  setCardStatus: SetCardStatusFn;
   runBatchOutpaint: (targets: CanvasNode[], presetKey: string) => Promise<void>;
   runBatchStyleUnify: (targets: CanvasNode[], presetKey: string) => Promise<void>;
   setGenSize: (targets: CanvasNode[], key: string) => void;
-  setCardDue: (targets: CanvasNode[], due: string) => void;
+  setCardDue: SetCardDueFn;
 }) {
   const { selectedNodes, onCloseMenu, setCardStatus, runBatchOutpaint, runBatchStyleUnify, setGenSize, setCardDue } = props;
   const close = () => onCloseMenu();

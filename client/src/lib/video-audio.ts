@@ -17,7 +17,7 @@ const sec = cjk / 4.2 + words / 2.5 + breaks * 0.35;
 return Math.round(sec * 10) / 10;
 }
 
-export interface DialogueFit {
+interface DialogueFit {
 speechSec: number;
 /** fits | tight | over | unknown (no duration on the shot) */
 level: "fits" | "tight" | "over" | "unknown";
@@ -81,7 +81,7 @@ const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 return `${pad(h)}:${pad(m)}:${pad(s)},${pad(milli, 3)}`;
 }
 
-export interface SubtitleCue {
+interface SubtitleCue {
 start: number;
 end: number;
 text: string;

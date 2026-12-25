@@ -2,9 +2,9 @@
 // only https/http/mailto/tel open, relative/anchors pass,
 // every other scheme blocked. Pure logic; tests pin it.
 
-export type LinkKind = "external" | "relative" | "blocked" | "empty";
+type LinkKind = "external" | "relative" | "blocked" | "empty";
 
-export interface LinkVerdict {
+interface LinkVerdict {
 kind: LinkKind;
 /** Normalised href to open, or null when blocked/empty. */
 href: string | null;
@@ -70,7 +70,7 @@ const { kind} = classifyLink(raw);
 return kind === "external" || kind === "relative";
 }
 
-export type LinkSegment =
+type LinkSegment =
 | { type: "text"; text: string}
 | { type: "link"; text: string; href: string | null; kind: LinkKind};
 

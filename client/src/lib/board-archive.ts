@@ -16,7 +16,7 @@ export function toggleArchivedBoard(ids: number[], boardId: number): number[] {
   return ids.includes(boardId) ? ids.filter((id) => id !== boardId) : [...ids, boardId];
 }
 
-export interface BoardPartition<T> {
+interface BoardPartition<T> {
   active: T[];
   archived: T[];
 }

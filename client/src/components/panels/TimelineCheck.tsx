@@ -8,19 +8,19 @@ import { shotSeqLabel } from "../../lib/node-utils";
 import { buildShotCheckSheet, shotCheck } from "../../lib/shot-check";
 import { SUB_OFFSET_STEPS, serializeSubOffset, subOffsetLabel, subOffsetOf, subTimingSummary } from "../../lib/subtitle-timing";
 import { formatTimecode, shotTimeRanges } from "../../lib/video";
-import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
-import type { CanvasNode, StringMap } from "../../lib/types";
+import { exportFileName, saveNoticeText, saveTextFile, MARKDOWN_MIME } from "../../lib/save-file";
+import type { CanvasNode } from "../../lib/types";
 import { Button, RowButton } from "../ui/Button";
 import { AdvancedFold } from "../ui/Controls";
 import { Checkbox } from "../ui/Toggles";
-import type { ShowNotice } from "../../lib/app-shared";
+import type { ShowNotice, UpdateShotDataFn, NodeFn } from "../../lib/app-shared";
 
 export function TimelineCheck(props: {
   shots: CanvasNode[];
   boardName: string;
   readOnly: boolean;
-  onSelect: (shot: CanvasNode) => void;
-  onUpdateShotData: (shot: CanvasNode, patch: StringMap) => void;
+  onSelect: NodeFn;
+  onUpdateShotData: UpdateShotDataFn;
   showNotice: ShowNotice;
   /** Segmented timeline: checklist lives in the 镜头 tab, subtitle tweak in the 字幕 tab — one at a time. */
   section?: "check" | "subtitle";
@@ -44,7 +44,7 @@ export function TimelineCheck(props: {
       const result = await saveTextFile(
         sheet,
         exportFileName(props.boardName || "未命名项目", "镜头清单核对表", "md"),
-        "text/markdown;charset=utf-8",
+        MARKDOWN_MIME,
       );
       props.showNotice(saveNoticeText(result, check.verdict));
     } finally {

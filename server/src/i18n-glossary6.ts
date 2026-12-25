@@ -293,5 +293,5 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 AI 剪辑=AI editing|AI 剪辑要求=AI edit request|执行 AI 剪辑=Run AI edit|关闭 AI 剪辑=Close AI editing|AI 发同一套编辑命令，违规会被拒绝，每步可撤销=AI sends the same edit commands; invalid ones are rejected, every step undoable|AI 没有给出可执行的剪辑命令=AI gave no executable edit commands|AI 剪辑失败，请再试一次=AI edit failed, try again
 图标化工具栏悬停看名称；只认真视频，图片不进剪辑=Icon toolbar, hover for names; real video only, images stay out|编辑器分隔条可拖，面板可切换内容，剪辑/字幕/关键帧预设一键换，布局会记住=Drag dividers, switch panel content, one-tap presets, layout remembered|重置=Reset|同命令校验，可撤销=Same command checks, undoable|先写 AI 剪辑要求=Write the AI edit request first|第一镜前没有切点可滚=No cut before the first clip|字幕时间要在片段内且出现早于消失=Subtitle times must sit inside the clip, start before end|切点滚太远，有一镜会短于最小时长=Roll too far: a clip would go under minimum duration|AI 发同一套编辑命令，违规会被拒绝，每步可撤销。=AI sends the same edit commands; invalid ones are rejected, every step undoable.
 AI 剪辑与语音=AI editing and voice|AI 发编辑命令可撤销；自动字幕/配音用自己的模型 Key，无 Key 不可用=AI edit commands are undoable; ASR/TTS use your model key
-覆盖率补齐 95%：动画/命令/播放/菜单/成片导出行为测试=Coverage back to 95%: animation, command, playback, menu and film-export behaviour tests
+去冗余减体积：重复类型与样式合并=De-duplication: shared types and merged styles, smaller source
 `;

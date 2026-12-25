@@ -3,7 +3,7 @@ import { presentationOrder, presentationStep } from "../lib/presentation";
 import { sortedShots } from "../lib/node-utils";
 import type { CanvasNode } from "../lib/types";
 
-import type { ShowNotice, SetBoolState, NodeFn, Setter, VoidFn } from "../lib/app-shared";
+import type { ShowNotice, SetBoolState, NodeFn, Setter, VoidFn, SetSelectedId } from "../lib/app-shared";
 
 export function usePresentation(props: {
   nodes: CanvasNode[];
@@ -11,7 +11,7 @@ export function usePresentation(props: {
   presentIndex: number;
   setPresenting: SetBoolState;
   setPresentIndex: Setter<number>;
-  setSelectedId: (id: number | null) => void;
+  setSelectedId: SetSelectedId;
   focusNode: NodeFn;
   closeMenus: VoidFn;
   closePanels: VoidFn;

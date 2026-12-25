@@ -1,19 +1,19 @@
 // Shot dependency graph （镜头依赖图): what each shot in
 
-export interface DepNode {
+interface DepNode {
   id: number;
   kind: string;
   title: string;
   data: Record<string, string>;
 }
 
-export interface DepEdge {
+interface DepEdge {
   fromId: number;
   toId: number;
   label: string;
 }
 
-export interface ShotDependency {
+interface ShotDependency {
   nodeId: number;
   title: string;
   kind: string;
@@ -22,7 +22,7 @@ export interface ShotDependency {
   label: string;
 }
 
-export interface ShotDepsRow {
+interface ShotDepsRow {
   shotId: number;
   index: number;
   title: string;
@@ -31,7 +31,7 @@ export interface ShotDepsRow {
   gaps: string[];
 }
 
-export interface ShotDepsGraph {
+interface ShotDepsGraph {
   rows: ShotDepsRow[];
   /** Non-shot cards at least one shot depends on, most-used first. */
   shared: { nodeId: number; title: string; kindLabel: string; shotCount: number }[];

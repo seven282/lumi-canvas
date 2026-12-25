@@ -2,7 +2,8 @@
 import { clamp } from "../lib/primitives";
 import { snapDelta } from "../lib/canvas-snap";
 import { useCanvasZoom } from "./useCanvasZoom";
-import { type CanvasDrag, type CanvasPointerProps, capturePointer, gestureCancelPlan, makePanDrag, useEdgeAutoScroll, useLongPressMenu } from "./useCanvasPointerAux";
+import { type CanvasDrag, type CanvasPointerProps, gestureCancelPlan, makePanDrag, useEdgeAutoScroll, useLongPressMenu } from "./useCanvasPointerAux";
+import { capturePointer } from "../lib/compat";
 import { useCoalescedDragMove } from "./useCoalescedDragMove";
 import { makePinchRegister } from "./usePinchRegister";
 import { preferredGap, recordGapUse } from "../lib/prefs";

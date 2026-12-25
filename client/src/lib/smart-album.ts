@@ -1,6 +1,6 @@
 // Smart albums （智能相册): image-bearing cards grouped by
 
-export interface AlbumNode {
+interface AlbumNode {
   id: number;
   imageBlobKey?: string | null;
   updatedAt?: string;

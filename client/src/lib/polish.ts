@@ -1,5 +1,5 @@
 
-export type NoticeKind = "success" | "error" | "info";
+type NoticeKind = "success" | "error" | "info";
 
 /** Copy that means the action did not happen. Deliberately narrow: guidance copy ("先选一张卡") stays a plain notice,
  *  and a success line that merely mentions a count of failures in a batch still reads as an error the user should

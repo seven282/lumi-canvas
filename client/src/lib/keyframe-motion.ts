@@ -1,5 +1,5 @@
 // Professional keyframes: property/speed keyframes,
-import { parseDurationSeconds } from "./primitives";
+import { clamp, parseDurationSeconds } from "./primitives";
 import type { StringMap } from "./types";
 
 export interface PropKeyframe {
@@ -13,8 +13,6 @@ export interface PropKeyframe {
   mask: number; // mask wipe position 0..100
 }
 export const IDENTITY_KF: Omit<PropKeyframe, "t"> = { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, mask: 100, };
-const clamp = (v: number, lo: number, hi: number) =>
-  Math.min(hi, Math.max(lo, v));
 const num = (v: unknown, fallback: number) =>
   typeof v === "number" && Number.isFinite(v) ? v : fallback;
 
@@ -135,7 +133,7 @@ export function samplePropKeyframe(
 }
 
 /* ---- Speed keyframes （曲线变速） ---- */
-export interface SpeedKeyframe { t: number; speed: number }
+interface SpeedKeyframe { t: number; speed: number }
 export function parseSpeedKeyframes(raw: string | undefined): SpeedKeyframe[] {
   if (!raw) return [];
   try {
@@ -208,7 +206,7 @@ export function snapKeyframeT(
 // directional wipes = page turn, optional-only, listed last.
 export const PIP_TRANSITIONS = ([["cut", "硬切·动作匹配（默认）"], ["cross", "交叉溶解"], ["dissolve", "叠化+缩放"], ["mask-circle", "圆形扩散"], ["pip-zoom", "画中画缩放"], ["pip-fade", "画中画淡入"], ["mask-linear", "线性蒙版擦除（可选）"], ["mask-diagonal", "斜切蒙版（可选）"]] as const).map(([key,label])=>({key,label}));
 /** Directional wipes: sweep one way across the frame, the page-turn feel — opt-in only, QC suggests circle. */
-export const DIRECTIONAL_TRANSITIONS: readonly string[] = ["mask-linear", "mask-diagonal",];
+const DIRECTIONAL_TRANSITIONS: readonly string[] = ["mask-linear", "mask-diagonal",];
 export const isDirectionalTransition = (key: string): boolean =>
   DIRECTIONAL_TRANSITIONS.includes(key);
 /** Join length: 0.45s dissolve/circle, wide feather, so the seam is felt as continuity, not an effect. v1.6.63 去闪烁：
@@ -235,7 +233,7 @@ export const cutOffsetOf = (data: StringMap): number => {
     ? clamp(v, -1, 1) : 0;
 };
 export const TRANS_ALIGNS = ([["center", "居中切点"], ["start", "始于切点"], ["end", "终于切点"]] as const).map(([key,label])=>({key,label}));
-export type TransAlign = (typeof TRANS_ALIGNS)[number]["key"];
+type TransAlign = (typeof TRANS_ALIGNS)[number]["key"];
 export const transAlignOf = (data: StringMap): TransAlign =>
   data.transAlign === "start" || data.transAlign === "end"
     ? data.transAlign : "center";
@@ -253,7 +251,7 @@ function charPosOf(data: StringMap):
     ? { x: clamp(Math.round(x), 0, 100), y: clamp(Math.round(y), 0, 100) }
     : null;
 }
-export interface PipPlan {
+interface PipPlan {
   opacity: number; scale: number; maskKind: "none" | "linear" | "circle" | "diagonal";
   maskPos: number; feather: number;
 }
@@ -297,7 +295,7 @@ export const frameInterpOn = (data: StringMap) =>
 export const motionBlurOn = (data: StringMap) =>
   data.motionBlur === "1";
 
-export interface SmoothIssue { shotId: number; label: string; fix: StringMap }
+interface SmoothIssue { shotId: number; label: string; fix: StringMap }
 /** Shot brightness 0-100 (data.brightness), null when unset. */
 export function brightnessOf(data: StringMap): number | null {
   const v = Number(data.brightness);

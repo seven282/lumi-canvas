@@ -131,7 +131,7 @@ export function BookmarkMenu(props: {
               <RowButton
                 aria-label={`跳到视角「${b.name}」`}
                 onClick={() => props.onJump({ x: b.x, y: b.y, k: b.k })}
-                className="flex-1 min-w-0 rounded-xl px-2.5 py-2 text-sm"
+                className="min-w-0 flex-1 rounded-xl px-2.5 py-2 text-sm"
               >
                 <Bookmark size={ICON_SIZE.sm} className="u-ic-ac" />
                 <span className="u-mf truncate" title={b.name} data-tooltip-text={b.name} data-i18n-ignore>{b.name}</span>

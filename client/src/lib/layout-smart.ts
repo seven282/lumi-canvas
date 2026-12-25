@@ -8,7 +8,7 @@ export type AlignMode =
   | "row-gap" | "column-gap"
   | "smart";
 
-export interface AlignCard { id: number; x: number; y: number; w: number; h: number }
+interface AlignCard { id: number; x: number; y: number; w: number; h: number }
 
 /** Multi-selection alignment. Distribute keeps the outer span, equalises gaps (3+); row/column-gap packs in reading
  *  order with a fixed gap. */
@@ -67,9 +67,9 @@ export function alignCards(
   }
 }
 
-export interface AlignPlanCard extends AlignCard { locked?: boolean }
+interface AlignPlanCard extends AlignCard { locked?: boolean }
 
-export interface AlignPlan {
+interface AlignPlan {
   updates: { id: number; x: number; y: number }[];
   /** Unlocked cards that take part (the reference box is theirs). */
   movable: number;
@@ -187,7 +187,7 @@ export function smoothVelocity(current: number, target: number, dtMs: number): n
 }
 
 /** Common spacing values a drag snaps to (8pt grid family). */
-export const SNAP_GAPS = [8, 16, 24, 32, 40, 48, 64] as const;
+const SNAP_GAPS = [8, 16, 24, 32, 40, 48, 64] as const;
 
 /** Nearest spot to `center` where a w×h card overlaps no existing
  *  card (frames excluded); spirals out in 64px rings. */

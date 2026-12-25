@@ -4,7 +4,7 @@ import { checklistProgress, designChecklist } from "./ui-checklist";
 import { stateMatrix } from "./ui-state-matrix";
 import { variantMatrixSummary } from "./ui-variant-matrix";
 
-export interface UiReview {
+interface UiReview {
   /** 0..100, deductions per finding severity + checklist gaps. */
   score: number;
   grade: string;

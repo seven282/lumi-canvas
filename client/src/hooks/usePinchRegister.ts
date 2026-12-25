@@ -4,7 +4,7 @@ import type { CanvasDrag } from "./useCanvasPointerAux";
 import type { Dispatch, PointerEvent as ReactPointerEvent, RefObject, SetStateAction } from "react";
 import type { Setter } from "../lib/app-shared";
 
-export interface PinchState {
+interface PinchState {
   dist: number;
   mid: { x: number; y: number };
   startViewport: Viewport;

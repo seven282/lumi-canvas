@@ -67,7 +67,7 @@ export function shortcutActionOf(
   return null;
 }
 
-export type RebindResult =
+type RebindResult =
   | { ok: true; bindings: ShortcutBindings }
   | { ok: false; reason: string };
 

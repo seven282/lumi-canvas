@@ -1,7 +1,7 @@
 // Single-pass dependency index for list views: the
 import { dependsOnOf, type DepCard, type DepState } from "./card-deps";
 
-export interface DepIndex<T extends DepCard> {
+interface DepIndex<T extends DepCard> {
   stateOf: (card: DepCard) => DepState<T>;
   dependentsOf: (cardId: number) => T[];
   candidatesFor: (card: T) => T[];

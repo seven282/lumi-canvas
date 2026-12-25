@@ -3,13 +3,13 @@ import { api } from "../api";
 import { type PatchBoard, patchOrRefetch } from "./board-patch";
 import { KIND_META } from "./kind-meta";
 import type { CanvasNode } from "./types";
-import type { ShowNotice } from "./app-shared";
+import type { ShowNotice, InvalidateBoard } from "./app-shared";
 
 export async function saveAiResultAsNote(deps: {
   aiNode: CanvasNode | null;
   aiText: string;
   patchBoard: PatchBoard;
-  invalidate: (reason: string) => void;
+  invalidate: InvalidateBoard;
   showNotice: ShowNotice;
 }): Promise<void> {
   const props = deps;

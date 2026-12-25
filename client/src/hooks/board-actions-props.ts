@@ -1,25 +1,25 @@
 // instead of useBoardActions, breaking the type SCC.
 import type { CardSearchNav } from "../components/panels/AssetPanels";
-import type { BoardData, CanvasEdge, CanvasNode, DuplicateGroup, Viewport, NodeMap } from "../lib/types";
+import type { CanvasEdge, CanvasNode, DuplicateGroup, Viewport, NodeMap } from "../lib/types";
 import type { PatchBoard } from "../lib/board-patch";
 import type { UseQueryResult, QueryClient } from "@tanstack/react-query";
 import type { RefObject, Dispatch, SetStateAction } from "react";
-import type { SetIdState, InvalidateBoard, SetBoolState, Setter, VoidFn, BoardChromeProps } from "../lib/app-shared";
+import type { SetIdState, InvalidateBoard, SetBoolState, Setter, VoidFn, BoardChromeProps, SetOverridesFn, SetSelectionFn, AnimateViewportFn, CanvasRef, FlushInspectorFn, BoardQuery, IdFn } from "../lib/app-shared";
 
 export interface BoardActionsProps extends BoardChromeProps {
-  animateViewport: (target: Viewport, baseMs?: number) => void;
-  boardQuery: UseQueryResult<BoardData, Error>;
-  canvasRef: RefObject<HTMLDivElement | null>;
+  animateViewport: AnimateViewportFn;
+  boardQuery: BoardQuery;
+  canvasRef: CanvasRef;
   cardSearchNav: CardSearchNav | null;
   connectFromId: number | null;
   duplicateMerging: boolean;
   edges: CanvasEdge[];
   fittedBoardsRef: RefObject<Set<number>>;
-  flushInspector: () => Promise<boolean>;
+  flushInspector: FlushInspectorFn;
   invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
   lastSavedUpdatedAtRef: RefObject<Map<number, string>>;
-  markFreshNode: (id: number) => void;
+  markFreshNode: IdFn;
   nodeById: NodeMap;
   pendingFocusRef: RefObject<{ boardId: number; nodeId: number; box?: Pick<CanvasNode, "x" | "y" | "w" | "h">; moved?: boolean; } | null>;
   queryClient: QueryClient;
@@ -37,10 +37,10 @@ export interface BoardActionsProps extends BoardChromeProps {
   setGeneratingId: SetIdState;
   setHighlightId: SetIdState;
   setLayoutAnimating: SetBoolState;
-  setOverrides: Dispatch<SetStateAction<Record<number, { x: number; y: number; w: number; h: number; }>>>;
+  setOverrides: SetOverridesFn;
   setRecentCards: Dispatch<SetStateAction<{ boardId: number; nodeId: number; title: string; kind: "text" | "character" | "image" | "prompt" | "shot" | "note" | "ipadapter" | "instantid" | "frame" | "comment" | "shape" | "audio" | "subject" | "ui" | "lottie"; ts: number; }[]>>;
   setSelectedEdgeId: SetIdState;
-  setSelection: (ids: number[], primary?: number | null | undefined) => void;
+  setSelection: SetSelectionFn;
   setShowAssets: SetBoolState;
   setShowSearch: SetBoolState;
   setShowTopMore: SetBoolState;

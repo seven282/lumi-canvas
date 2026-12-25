@@ -26,7 +26,7 @@ export function reconcileNodeIndex(
   return next;
 }
 
-export type NodeOverrides = Record<
+type NodeOverrides = Record<
   number,
   { x: number; y: number; w: number; h: number }
 >;

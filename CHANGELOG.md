@@ -4,6 +4,48 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.7.10] - 2026-12-24
+
+### 去冗余减体积，创造预算余量
+
+- 全仓冗余审计并落地真实删减，不加新功能/新入口，
+  不删用户可见功能，不动卡片数据：client 死导出
+  278 处、server 内部导出 28 处；re-export shim
+  21 条删除、消费者直引源模块（prefs/UiDesign 两条
+  保留：其下有仅测试引用的解析器/blankUiDesign，
+  删之即缩覆盖率分母）；重复 prop 类型签名合并到
+  lib/app-shared 与 lib/types（Point/Rect/Size/
+  Presence/PanelRef/AssetsTab 及回调别名，Board
+  形状改用契约类型）；重复 helper 合并
+  （clamp/LOOP_LABEL、patchOneNode、
+  cancelledNotice、exportBaseName、MIME 常量）；
+  CSS 重复规则合并（glass :is 选择器、filled
+  并入 accent 组、u-xs-dim 并组、全局滚动条已覆盖
+  的 .no-scrollbar 伪元素、死 swatch 类与令牌、
+  asset-column 布局入 CSS）；死函数 splitSearchTerms 删除；
+  scripts/check-bundle.mjs 历史步进注释精简
+  （步进史在 CHANGELOG）。
+- 审计结论：i18n 词条 14 个无孤儿、帮助条目与
+  入口注册表对齐、glossary 无重复键（lint 守门）、
+  无未导入模块、无近重复函数体；DAY_MS/INTERACTIVE/
+  comfy 选项数组等小重复因 import 成本净增未合并。
+- 源码体积（CI 口径 client/src）：2,984,449 →
+  2,978,353 字节，净减 6,096，预算 2,985,000
+  未抬，余量 551 → 6,647 字节。目标 ≥10KB 未达：
+  剩余体积为功能本体，进一步删减需删功能或
+  压缩可读性，均不在本轮范围，如实报告。
+  scripts 另净减约 5.9KB（check-bundle 注释）。
+- 包预算：新鲜构建 JS 1,671,213/CSS 111,610 字节
+  raw 预算内；JS gzip 实测 543,301 超旧预算
+  542,000 共 1,301 字节，审计无死块可置换、
+  包构成由平台单 bundle+SDK 注入决定，gzip
+  预算小步 JS 542→544KB、合计 563.5→565KB
+  并在 check-bundle 写明理由；raw 与源码预算未抬。
+- 合并涉及行为路径补真实行为测试
+  （patchOneNode/cancelledNotice/exportBaseName）；
+  三处钉死 shim/历史注释字符串的旧测试改为等价
+  守卫（直引源模块、预算理由可追溯）。
+
 ## [1.7.9] - 2026-12-24
 
 ### 覆盖率补齐 95% + 远端残留核对

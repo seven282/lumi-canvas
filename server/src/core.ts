@@ -34,7 +34,7 @@ export const zOrderSchema = z.number().int().min(-1_000_000).max(1_000_000);
  *  The response schema stays looser so existing cards always load. */
 /** UI design cards store their whole design.json in data.uiDesign;
  *  it gets a larger but still hard bound (200 elements max client-side). */
-export const UI_DESIGN_MAX = 120_000;
+const UI_DESIGN_MAX = 120_000;
 export const dataInSchema = z
   .record(z.string().max(64), z.string().max(UI_DESIGN_MAX))
   .refine((d) => Object.keys(d).length <= 128, {
@@ -62,10 +62,10 @@ export const dataInSchema = z
  *  5000 cards x 128 fields x 4KB reach GBs in one request. The
  *  board payload schemas (undo/import/clone) refine with this;
  *  single-card data is capped separately. */
-export const PAYLOAD_MAX_BYTES = 16 * 1024 * 1024;
-export const CARD_DATA_MAX_BYTES = 64 * 1024;
+const PAYLOAD_MAX_BYTES = 16 * 1024 * 1024;
+const CARD_DATA_MAX_BYTES = 64 * 1024;
 const byteEncoder = new TextEncoder();
-export function jsonByteLength(value: unknown): number {
+function jsonByteLength(value: unknown): number {
   return byteEncoder.encode(JSON.stringify(value) ?? "").length;
 }
 export function payloadWithinBudget(value: unknown): boolean {
@@ -250,7 +250,7 @@ export const RATE_LIMITS: Record<
   "board-write": { perMinute: 10, perHour: 60, label: "项目写入" },
 };
 
-export interface RateDecision {
+interface RateDecision {
   allowed: boolean;
   /** Seconds until the oldest in-window hit leaves the window. */
   retryAfterSec: number;
@@ -404,7 +404,7 @@ export const clampDataJson = (raw: string): string =>
  *  re-id'd (trash restore / import / clone) these must be remapped
  *  or stripped — never left pointing at the old id, which may now
  *  belong to another project. */
-export const DATA_REF_ID_KEYS = [
+const DATA_REF_ID_KEYS = [
   "firstFrameId", "lastFrameId", "slotFront", "slotSide",
   "slotBack", "slotExpressions", "coverNodeId", "generatedFrom",
   "extendedFrom", "sourceShotId",
@@ -459,7 +459,7 @@ export function remapDataRefs(
  *  coming back, not new copies. */
 /** Internal placement/identity fields that must not travel in a
  *  subject pack or a single-card copy (#481/#482). */
-export const INTERNAL_DATA_KEYS = [
+const INTERNAL_DATA_KEYS = [
   "groupId", "sourceShotId", "coverNodeId", "refIds",
   "layerLocked", "generatedFrom", "extendedFrom",
   "firstFrameId", "lastFrameId",

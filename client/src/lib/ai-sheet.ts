@@ -2,7 +2,7 @@
 // (collapsed / half / full) as fractions of the host container
 // height — never dynamic viewport units, so old Android WebViews and the on-screen
 // keyboard only compress the sheet, never shift its bottom.
-export const SHEET_SNAPS = [0.36, 0.62, 0.92] as const;
+const SHEET_SNAPS = [0.36, 0.62, 0.92] as const;
 export const SHEET_DEFAULT = 0.62;
 export const clampSheet = (f: number) =>
   Math.max(0.2, Math.min(0.96, Number.isFinite(f) ? f : SHEET_DEFAULT));

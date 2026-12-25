@@ -98,7 +98,7 @@ export function subtitleChecks(
   ];
 }
 
-export interface SubtitleFix {
+interface SubtitleFix {
   patch: Record<string, string>;
   fixed: string[];
 }

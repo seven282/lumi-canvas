@@ -1,6 +1,7 @@
 // Editor card = cover entry only (preview / shot count /
 // total duration / status / open). Editing happens in the
 // independent full-screen workspace, not inside the card.
+import type { IdFn } from "../../../lib/app-shared";
 import { Film } from "lucide-react";
 import { useMemo } from "react";
 import { ICON_SIZE } from "../../../lib/tokens";
@@ -16,7 +17,7 @@ export function EditorCardBody(props: {
   readOnly: boolean;
   onAction: (a: StudioAction, shot?: CanvasNode,
     range?: [number, number]) => void;
-  onSelectShot: (id: number) => void;
+  onSelectShot: IdFn;
 }) {
   const clips = useMemo(
     () => editorClips(props.shots, props.nodes),

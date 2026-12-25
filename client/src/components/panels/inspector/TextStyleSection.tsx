@@ -1,7 +1,7 @@
+import type { SetBoolState, SetCardData } from "../../../lib/app-shared";
 import { textStyleOf, type TextStyle, textStyleData, TEXT_PRESETS, TEXT_COLORS } from "../../../lib/text-style";
 import { Bold, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
 import { CONTENT_BLACK, CONTENT_BRAND, SWATCH_NONE, SWATCH_RAINBOW, ICON_SIZE } from "../../../lib/tokens";
-import type { Dispatch, SetStateAction } from "react";
 import { InspectorSection } from "./InspectorSection";
 import type { CanvasNode, StringMap } from "../../../lib/types";
 
@@ -11,8 +11,8 @@ import { IconButton, SwatchButton, ToggleChip } from "../../ui/Button";
 export function TextStyleSection(props: {
   data: StringMap;
   node: CanvasNode;
-  setData: Dispatch<SetStateAction<StringMap>>;
-  setTextStyleOpen: Dispatch<SetStateAction<boolean>>;
+  setData: SetCardData;
+  setTextStyleOpen: SetBoolState;
   textStyleOpen: boolean;
 }) {
   const { data, node, setData, setTextStyleOpen, textStyleOpen } = props;

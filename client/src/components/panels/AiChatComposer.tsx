@@ -4,7 +4,7 @@ import { ICON_SIZE } from "../../lib/tokens";
 import { hasCardImage } from "../../lib/card-layers";
 import { KIND_META } from "../../lib/kind-meta";
 import type { CanvasEdge, CanvasNode, StringMap } from "../../lib/types";
-import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
+import { type PatchBoard, patchOrRefetch, patchOneNode } from "../../lib/board-patch";
 import { ScrollRow } from "../ui/ScrollRow";
 import { Textarea } from "../ui/Input";
 import { Button, IconButton, Pressable, ToggleChip } from "../ui/Button";
@@ -26,7 +26,7 @@ import { AiModelSettings } from "./AiModelSettings";
 import { ComposerBar, ComposerChips, RefChips } from "./AiComposerBar";
 import { fellBackNotice } from "../../lib/ai-models";
 import { saveAiResultAsNote } from "../../lib/ai-chat-note";
-import type { ShowNotice } from "../../lib/app-shared";
+import type { ShowNotice, InvalidateBoard, IdFn } from "../../lib/app-shared";
 
 /** Composer: selected pictures as reference chips, @引用 picks any card, templates above input. Send hands words +
  *  originals to main chat; results return as new cards. */
@@ -42,10 +42,10 @@ export function AiChatComposer(props: {
   readOnly: boolean;
   onClose: () => void;
   flushBefore: () => Promise<boolean>;
-  invalidate: (reason: string) => void;
+  invalidate: InvalidateBoard;
   patchBoard: PatchBoard;
   showNotice: ShowNotice;
-  onSelectNode: (id: number) => void;
+  onSelectNode: IdFn;
 }) {
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
@@ -172,7 +172,7 @@ export function AiChatComposer(props: {
       await props.flushBefore();
       const data = { ...node.data, ...patch };
       const { updatedAt } = await api.updateNode({ id: node.id, data });
-      patchOrRefetch(props.patchBoard, props.invalidate, { nodePatches: new Map([[node.id, { data, updatedAt }]]), });
+      patchOneNode(props.patchBoard, props.invalidate, node.id, { data, updatedAt });
       props.showNotice(notice);
     } catch {
       props.showNotice("写回失败，请再试一次");

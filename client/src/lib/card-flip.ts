@@ -20,7 +20,7 @@ export interface FlipState {
 /** Kinds whose picture/shape can mirror (canFlip opt-in, tldraw-style).
  *  Shot covers stay out: the canvas PNG export does not draw them,
  *  so a flipped cover would export unflipped. */
-export const FLIPPABLE_KINDS: readonly Kind[] = [
+const FLIPPABLE_KINDS: readonly Kind[] = [
   "image",
   "character",
   "subject",
@@ -68,16 +68,16 @@ export interface FlipCard {
   data: StringMap;
 }
 
-export interface FlipUpdate {
+interface FlipUpdate {
   id: number;
   x?: number;
   y?: number;
   data?: StringMap;
 }
 
-export type FlipBlock = "readonly" | "empty" | "locked" | "not-flippable";
+type FlipBlock = "readonly" | "empty" | "locked" | "not-flippable";
 
-export interface FlipPlan {
+interface FlipPlan {
   updates: FlipUpdate[];
   /** Cards whose flip state toggled. */
   flipped: number;

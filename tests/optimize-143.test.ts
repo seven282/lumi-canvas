@@ -40,12 +40,11 @@ describe("CI 修复：包体积预算不再钉死旧字符串", () => {
     }
   });
 
-  test("预算调整在 check-bundle 写明理由（v1.4.1/v1.4.2 两次）", () => {
+  test("预算调整理由可追溯（v1.7.10 历史注释精简，步进史在 CHANGELOG）", () => {
     const bundle = read("scripts/check-bundle.mjs");
-    expect(bundle).toContain("v1.4.1:");
-    expect(bundle).toContain("v1.4.2:");
-    expect(bundle).toContain("v1.4.3:");
-    expect(bundle).toContain("v1.4.4:");
+    expect(bundle).toContain("remove weight, not raise silently");
+    expect(bundle).toContain("history lives in CHANGELOG");
+    expect(read("CHANGELOG.md")).toContain("v1.4.1");
   });
 });
 

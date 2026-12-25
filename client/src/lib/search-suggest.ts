@@ -1,6 +1,6 @@
 // Smart search suggestions （智能搜索建议): what to type
 
-export interface SearchSuggestion {
+interface SearchSuggestion {
   query: string;
   label: string;
   hint: string;

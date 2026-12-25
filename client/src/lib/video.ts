@@ -11,8 +11,6 @@ export type { CardData, QcCheck, ShotQcContext } from "./video-types";
 import { dialogueFit, formatTimecode, parseVolumeDb, shotTimeRanges } from "./video-audio";
 import { subtitleChecks } from "./subtitle-qc";
 import { continuityChecks } from "./continuity-qc";
-export { continuityChecks } from "./continuity-qc";
-export { planSubtitleFix, spokenLine, subtitleChecks, subtitleLine } from "./subtitle-qc";
 export * from "./video-audio";
 export * from "./video-edl";
 export * from "./video-fcpxml";
@@ -21,7 +19,7 @@ export * from "./video-xmeml";
 
 /* ---- Model adapters （模型适配） --- */
 
-export interface VideoModel {
+interface VideoModel {
 key: string;
 label: string;
 /** One-line, qualitative guidance (no volatile specs/prices). */
@@ -42,7 +40,7 @@ export function videoModelOf(key: string | undefined): VideoModel {
 return VIDEO_MODELS.find((m) => m.key === clean(key))?? VIDEO_MODELS[0]!;
 }
 
-export interface ShotPromptParts {
+interface ShotPromptParts {
 /** Frozen subject/character consistency lines, verbatim. */
 subjects: string[];
 scene: string;

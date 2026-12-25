@@ -1,6 +1,6 @@
 // Smart naming （智能命名): derive a readable title from a
 
-export interface SmartNameCard {
+interface SmartNameCard {
   id: number;
   kind: string;
   title: string;
@@ -37,7 +37,7 @@ function firstField(data: Record<string, string>, keys: string[]): string {
 }
 
 /** Suggested title for one card, or "" when nothing better exists. */
-export function smartNameOf(card: SmartNameCard): string {
+function smartNameOf(card: SmartNameCard): string {
   const d = card.data;
   switch (card.kind) {
     case "shot": {
@@ -72,7 +72,7 @@ export function smartNameOf(card: SmartNameCard): string {
   }
 }
 
-export interface SmartNamePlan {
+interface SmartNamePlan {
   id: number;
   from: string;
   to: string;

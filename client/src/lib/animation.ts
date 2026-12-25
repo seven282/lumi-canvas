@@ -1,6 +1,6 @@
 // Picture animation: pure preset math + GIF/WebP encoders,
 
-export type AnimPresetKey =
+type AnimPresetKey =
   | "none"
   | "kenburns"
   | "zoom-in"
@@ -19,7 +19,7 @@ export type AnimLoop = "loop" | "pingpong" | "once";
 export type AnimBg = "transparent" | "white" | "black";
 export type AnimEasing = "smooth" | "linear";
 
-export interface AnimPreset {
+interface AnimPreset {
   key: AnimPresetKey;
   label: string;
   hint: string;
@@ -109,7 +109,7 @@ export function cycleSec(s: AnimSettings): number {
   return s.durationSec / s.speed;
 }
 
-const LOOP_LABEL: Record<AnimLoop, string> = {
+export const LOOP_LABEL: Record<AnimLoop, string> = {
   loop: "循环",
   pingpong: "往返",
   once: "单次",
@@ -140,7 +140,7 @@ export function exportDurationSec(s: AnimSettings, format: "gif" | "webp" | "vid
   return format === "video" ? c * 2 : c;
 }
 
-export interface AnimFramePlan {
+interface AnimFramePlan {
   count: number;
   delayMs: number;
   durationSec: number;
@@ -154,7 +154,7 @@ export function animFramePlan(s: AnimSettings, format: "gif" | "webp"): AnimFram
   return { count, delayMs: Math.round((durationSec * 1000) / count), durationSec };
 }
 
-export interface AnimTransform {
+interface AnimTransform {
   scaleX: number;
   scaleY: number;
   /** Translation as a fraction of the frame width / height. */

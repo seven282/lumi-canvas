@@ -1,6 +1,6 @@
 /* Search index: normalised per-card text built once per board
    change; ranking title prefix > title > tags > kind > fields. */
-export interface SearchIndexEntry {
+interface SearchIndexEntry {
   id: number;
   title: string;
   tags: string;
@@ -34,16 +34,11 @@ export function buildSearchIndex(
     snippetSource: item.fieldValues.find((v) => v.trim()) ?? "",
   }));
 }
-/** Space-separated search terms, lowercased and capped so a pasted
- *  paragraph can't turn one keystroke into hundreds of scans. */
-export function splitSearchTerms(rawQuery: string): string[] {
-  return rawQuery .trim() .toLowerCase() .split(/\s+/) .filter(Boolean) .slice(0, 8);
-}
 /** Search syntax over space-separated AND terms: `#定稿` tags only, `-森林` excludes, `"小鹿 lumi"` exact phrase (curly
  *  quotes too). Lone `#`/`-`/empty quotes ignored; unclosed quotes degrade to plain terms. `type:shot` / `类型:镜头`
  *  filters by kind, `color:橙` by colour mark; unknown values degrade to keywords. The one parser for global search,
  *  card list and asset library. */
-export interface ParsedSearchQuery {
+interface ParsedSearchQuery {
   include: string[];
   tags: string[];
   exclude: string[];
@@ -56,7 +51,7 @@ export interface ParsedSearchQuery {
 
 /** type:/类型: value -> canonical card kind. Keys are the real kind ids plus their Chinese labels and common aliases
  *  （文本=文字卡）; anything else is not a kind and degrades to a plain keyword. */
-export const SEARCH_KIND_ALIASES: Record<string, string> = {
+const SEARCH_KIND_ALIASES: Record<string, string> = {
   text: "text", "文字": "text", "文本": "text", character: "character",
   "人物": "character", "角色": "character", image: "image", "参考图": "image",
   "图片": "image", "图像": "image", prompt: "prompt", "提示词": "prompt",
@@ -75,7 +70,7 @@ export function searchKindOf(value: string): string | null {
   return SEARCH_KIND_ALIASES[value.trim().toLowerCase()] ?? null;
 }
 /** color:/颜色: value -> colour-mark key (ids + Chinese labels). */
-export const SEARCH_COLOR_ALIASES: Record<string, string> = {
+const SEARCH_COLOR_ALIASES: Record<string, string> = {
   orange: "orange", "橙": "orange", "橙色": "orange", rose: "rose",
   "玫红": "rose", "红": "rose", "红色": "rose", "粉": "rose", sand: "sand",
   "沙金": "sand", "金": "sand", "黄": "sand", "黄色": "sand", lime: "lime",
@@ -153,7 +148,7 @@ export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
     i = j;
   }
   // Cap total terms so a pasted paragraph can't turn one keystroke
-  // into hundreds of scans (same cap as splitSearchTerms).
+  // into hundreds of scans.
   let budget = 8;
   for (const bucket of [parsed.include, parsed.tags, parsed.exclude, parsed.kinds, parsed.colors]) {
     bucket.splice(Math.max(0, budget));

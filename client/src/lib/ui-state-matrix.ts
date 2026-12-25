@@ -12,7 +12,7 @@ const TYPE_LABELS: Partial<Record<UiElementType, string>> = {
 /** Types that need pressed/disabled variants to ship. */
 const STATEFUL: UiElementType[] = ["button", "input", "toggle", "checkbox", "select", "tabs"];
 
-export interface StateMatrixRow {
+interface StateMatrixRow {
   type: UiElementType;
   label: string;
   total: number;

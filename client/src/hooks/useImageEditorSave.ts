@@ -60,7 +60,7 @@ export function makeEditorPatchers(props: ImageEditorProps) {
   return { linkNewCard, patchCreatedCard, patchSelfUpload };
 }
 
-export type EditorPatchers = ReturnType<typeof makeEditorPatchers>;
+type EditorPatchers = ReturnType<typeof makeEditorPatchers>;
 
 // Save annotations onto the card, optionally spawning a linked
 // comment card; lands locally in one cache patch (151).

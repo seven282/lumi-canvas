@@ -20,7 +20,7 @@ export function durationDays(card: DepCard): number {
   return Math.abs(dayNumber(due) - dayNumber(start)) + 1;
 }
 
-export interface CriticalPath {
+interface CriticalPath {
   /** Card ids on the longest chain, prerequisite first. */
   chain: number[];
   ids: Set<number>;
@@ -71,7 +71,7 @@ export function criticalPath<T extends DepCard>(cards: T[]): CriticalPath {
   };
 }
 
-export interface MilestoneState<T extends DepCard = DepCard> {
+interface MilestoneState<T extends DepCard = DepCard> {
   milestones: T[];
   doneCount: number;
   overdueCount: number;

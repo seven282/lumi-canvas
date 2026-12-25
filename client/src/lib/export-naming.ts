@@ -41,3 +41,8 @@ export function buildExportFileName(args: {
           : rule === "label-date" ? [label, stamp] : [project, label, stamp];
   return `${parts.filter(Boolean).join("-")}.${ext}`;
 }
+
+/** Export file base name: board name, scoped exports append the scope label. */
+export function exportBaseName(board: { name: string }, scope?: { label: string } | null): string {
+  return scope ? `${board.name}-${scope.label}` : board.name;
+}

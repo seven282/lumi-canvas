@@ -1,8 +1,9 @@
+import type { GenOrientation } from "./types";
 // Generation-record reuse （生成记录复用, researched plan
 
-export interface GenerationRecipe {
+interface GenerationRecipe {
   instruction: string;
-  orientation: "portrait" | "square" | "landscape";
+  orientation: GenOrientation;
   seed: string;
   /** True when the record only has a full prompt (reference-image generations store no instruction): the prompt
    *  itself becomes the instruction so nothing is lost. */

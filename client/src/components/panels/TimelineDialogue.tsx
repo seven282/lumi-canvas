@@ -10,7 +10,7 @@ import { shotSeqLabel, shotThumbUrl } from "../../lib/node-utils";
 import { dialogueStats } from "../../lib/dialogue-stats";
 import { buildShotListHtml } from "../../lib/shot-list-print";
 import { cardStatusOf } from "../../lib/card-status";
-import { exportFileName, saveNoticeText, saveTextFile } from "../../lib/save-file";
+import { exportFileName, saveNoticeText, saveTextFile, HTML_MIME } from "../../lib/save-file";
 import { Button } from "../ui/Button";
 import type { ShowNotice } from "../../lib/app-shared";
 
@@ -64,7 +64,7 @@ export function TimelineDialogue(props: {
       const result = await saveTextFile(
         html,
         exportFileName(props.boardName || "未命名项目", "镜头清单打印版", "html"),
-        "text/html;charset=utf-8",
+        HTML_MIME,
       );
       props.showNotice(saveNoticeText(result, "打开后可直接打印或存 PDF"),);
     } finally {

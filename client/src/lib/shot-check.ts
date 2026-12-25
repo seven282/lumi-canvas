@@ -1,12 +1,12 @@
 // Shot list check-off （镜头清单核对): walk the timeline
 
-export interface ShotCheckShot {
+interface ShotCheckShot {
   id: number;
   title: string;
   data: Record<string, string>;
 }
 
-export interface ShotCheckRow {
+interface ShotCheckRow {
   id: number;
   seqLabel: string;
   title: string;
@@ -14,7 +14,7 @@ export interface ShotCheckRow {
   issues: string[];
 }
 
-export interface ShotCheck {
+interface ShotCheck {
   rows: ShotCheckRow[];
   checkedCount: number;
   total: number;

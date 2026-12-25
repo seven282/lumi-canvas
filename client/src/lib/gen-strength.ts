@@ -11,7 +11,7 @@ export interface GenStrength {
 
 export const DEFAULT_GEN_STRENGTH: GenStrength = { referenceWeight: 70, styleStrength: 50, styleRefWeight: 50, };
 
-export function clampStrength(value: number): number {
+function clampStrength(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.min(100, Math.max(0, Math.round(value)));
 }

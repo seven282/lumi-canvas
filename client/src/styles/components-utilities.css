@@ -60,7 +60,7 @@
 .ui-hint-mt { margin-top: var(--s15); }
 .ui-hint-mt2 { margin-top: var(--s2); }
 .ui-field-label, .ui-field-row, .ui-label, .ui-hint-inline,
-.ui-num-dim, .ui-trunc-dim { font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--dim); }
+.ui-num-dim, .ui-trunc-dim, .u-xs-dim { font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--dim); }
 .ui-field-label { width: var(--s10); flex-shrink: 0; font-weight: 500; }
 .ui-field-row { display: flex; align-items: center; gap: var(--s2); font-weight: 500; }
 .ui-label { font-weight: 500; }
@@ -80,8 +80,6 @@
 .ui-icon-inset { pointer-events: none; position: absolute; left: var(--s3); top: 50%; transform: translateY(-50%); color: var(--dim); }
 .ui-soft-card { border-radius: var(--radius-card); background: var(--surface-2); padding: var(--s3); }
 /* Colour-picker swatch chrome (static; was inline style). */
-.swatch-none { background: var(--swatch-none); }
-.swatch-rainbow { background: var(--swatch-rainbow); }
 /* Review18 bundle displacement: repeated utility triples named
    once (values mirror the Tailwind utilities they replace). */
 .u-cc { align-items: center; justify-content: center; }
@@ -92,6 +90,5 @@
 .u-row2 { display: flex; align-items: center; gap: var(--s2); }
 .u-row15 { display: flex; align-items: center; gap: var(--s15); }
 .u-wrap15 { display: flex; flex-wrap: wrap; gap: var(--s15); }
-.u-xs-dim { font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--dim); }
 .u-kids0 > * { flex-shrink: 0; }
 .u-fl0 { --scroll-fade-left: 0px; }

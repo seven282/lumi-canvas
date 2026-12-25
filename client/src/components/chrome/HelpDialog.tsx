@@ -10,10 +10,10 @@ import { Input } from "../ui/Input";
 import { MousePointerClick, Search } from "lucide-react";
 import { HELP_GROUPS, countHelpItems, filterHelpGroups } from "../../lib/help-content";
 import { APP_RELEASE_NOTE, APP_VERSION } from "../../lib/constants";
-import type { SetBoolState, Setter } from "../../lib/app-shared";
+import type { SetBoolState, Setter, Presence } from "../../lib/app-shared";
 
 export const HelpDialog = memo(function HelpDialog(props: {
-  helpPresence: { mounted: boolean; leaving: boolean; };
+  helpPresence: Presence;
   setGuideStep: Setter<number>;
   setShowGuide: SetBoolState;
   setShowHelp: SetBoolState;

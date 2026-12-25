@@ -1,3 +1,4 @@
+import type { Point } from "../lib/types";
 import { api } from "../api";
 import { classifyImportFile, imageUploadProblem } from "../lib/import-files";
 import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
@@ -5,21 +6,21 @@ import { processImageFile } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useCallback, type RefObject } from "react";
-import type { ShowNotice, SetSelectedId, InvalidateBoard, RevealSpot } from "../lib/app-shared";
+import type { ShowNotice, SetSelectedId, InvalidateBoard, RevealSpot, CenterWorldFn, FindFreeSpotFn, FileInputRef, IdFn } from "../lib/app-shared";
 
 export function useImageUpload(props: {
   activeBoardId: number | null;
-  centerWorld: () => { x: number; y: number; };
-  fileInputRef: RefObject<HTMLInputElement | null>;
-  findFreeSpot: (w: number, h: number, center: { x: number; y: number; }) => { x: number; y: number; };
+  centerWorld: CenterWorldFn;
+  fileInputRef: FileInputRef;
+  findFreeSpot: FindFreeSpotFn;
   invalidateBoard: InvalidateBoard;
   patchBoard: PatchBoard;
-  markFreshNode: (id: number) => void;
+  markFreshNode: IdFn;
   revealSpot: RevealSpot;
   setSelectedId: SetSelectedId;
   showNotice: ShowNotice;
   uploadImage: UseMutationResult<{ imageUrl: string; thumbUrl: string | null; imageBlobKey: string; thumbBlobKey: string | null; updatedAt: string; }, Error, { nodeId: number; dataBase64: string; mimeType: string; thumbBase64?: string | undefined; thumbMimeType?: string | undefined; }, unknown>;
-  uploadSpotRef: RefObject<{ x: number; y: number; } | null>;
+  uploadSpotRef: RefObject<Point | null>;
   uploadTargetRef: RefObject<number | null>;
 }) {
   const {

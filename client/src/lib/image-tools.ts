@@ -9,7 +9,7 @@ import { fileToBase64 } from "@hatch/space-sdk/client";
 import { loadImageElement, parseAnnotations } from "./image-hash-annotations";
 import { CONTENT_PAPER } from "./tokens";
 
-export interface ProcessedImage {
+interface ProcessedImage {
   dataBase64: string;
   mimeType: string;
   thumbBase64?: string;
@@ -57,14 +57,14 @@ export function referenceNodeFor(
   );
 }
 
-export interface ReferencePayload {
+interface ReferencePayload {
   dataBase64: string;
   mimeType: "image/jpeg";
   title: string;
   /** 参考图标注 instruction: "" when the card is unmarked. */
   annotations: string;
 }
-export const referencePayloadCache = new Map<string, ReferencePayload>();
+const referencePayloadCache = new Map<string, ReferencePayload>();
 export async function referencePayloadFor(
   ref: CanvasNode | null,
 ): Promise<ReferencePayload | undefined> {

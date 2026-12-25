@@ -6,7 +6,7 @@ export const EDITOR_FPS = 30;
 /** A position on the timeline (ticks from zero). */
 export type TickPos = number & { readonly __tickPos: unique symbol };
 /** A length of time (ticks). Never mix with TickPos. */
-export type TickDur = number & { readonly __tickDur: unique symbol };
+type TickDur = number & { readonly __tickDur: unique symbol };
 
 const int = (v: number) => (Number.isFinite(v) ? Math.round(v) : 0);
 export const tickPos = (ticks: number): TickPos =>
@@ -35,7 +35,7 @@ export const durationFieldOf = (sec: number): string => {
 export const frameTicks = (fps: number = EDITOR_FPS): number =>
   Math.max(1, Math.round(TICKS_PER_SEC / Math.max(1, fps)));
 /** Snap ticks to the frame grid (nearest frame, half up). */
-export function snapTicksToFrame(
+function snapTicksToFrame(
   ticks: number, fps: number = EDITOR_FPS,
 ): number {
   const f = frameTicks(fps);
@@ -50,7 +50,7 @@ export const FRAME_SEC = ticksToSec(frameTicks());
 
 
 /** HH:MM:SS:FF timecode from ticks (display edge only). */
-export function timecodeOf(
+function timecodeOf(
   ticks: number, fps: number = EDITOR_FPS,
 ): string {
   const totalFrames = Math.max(0,

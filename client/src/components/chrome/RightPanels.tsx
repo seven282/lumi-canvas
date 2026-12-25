@@ -1,3 +1,4 @@
+import type { Presence } from "../../lib/app-shared";
 import { MessageSquarePlus } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { memo, type ReactElement } from "react";
@@ -19,9 +20,9 @@ export const RightPanels = memo(function RightPanels(props: {
   selectedIds: number[];
   selectedImageRefs: CanvasNode[];
   addCommentFor: (target: CanvasNode) => Promise<void>;
-  aiPresence: { mounted: boolean; leaving: boolean; };
-  generatePresence: { mounted: boolean; leaving: boolean; };
-  inspectorPresence: { mounted: boolean; leaving: boolean; };
+  aiPresence: Presence;
+  generatePresence: Presence;
+  inspectorPresence: Presence;
   readOnlyManual: boolean;
   renderAiChat: () => ReactElement;
   renderGeneratePanel: () => ReactElement | null;

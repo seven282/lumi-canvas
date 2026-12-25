@@ -7,7 +7,7 @@ type NativeButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   ref?: Ref<HTMLButtonElement>;
 };
 
-export type ButtonVariant =
+type ButtonVariant =
   | "primary"
   | "ghost"
   | "surface"
@@ -142,14 +142,14 @@ export function DarkBarDivider() {
   return <span aria-hidden="true" className="dark-bar-divider" />;
 }
 
-export type ToggleChipTone =
+type ToggleChipTone =
   | "accent"
   | "warning"
   | "selection"
   | "accentSoft"
   | "surface"
   | "overlay";
-export type ToggleChipSize = "xs" | "sm" | "md" | "lg";
+type ToggleChipSize = "xs" | "sm" | "md" | "lg";
 
 /** Selectable pill. `active` visual only (callers keep aria-pressed; no fake tablist). `inactive` picks the resting
  *  surface. Layout stays with the caller. */
@@ -183,13 +183,13 @@ export function ToggleChip({
   );
 }
 
-export type RowButtonVariant =
+type RowButtonVariant =
   | "plain"
   | "bare"
   | "surface"
   | "accentSoft"
   | "selected";
-export type RowButtonSize = "xs" | "sm" | "md" | "lg";
+type RowButtonSize = "xs" | "sm" | "md" | "lg";
 
 /** List-row button. `bare` = no chrome; `selected` = active surface. Width stays with the caller. */
 export function RowButton({

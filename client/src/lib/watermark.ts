@@ -20,7 +20,7 @@ export interface WatermarkSettings {
   opacity: number;
 }
 
-export const WATERMARK_DEFAULTS: WatermarkSettings = {
+const WATERMARK_DEFAULTS: WatermarkSettings = {
   text: "",
   position: "bottom-right",
   opacity: 45,

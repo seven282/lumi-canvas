@@ -11,7 +11,7 @@ export interface ShotNumberingRule {
   step: number;
 }
 
-export const DEFAULT_NUMBERING: ShotNumberingRule = { prefix: "", pad: 1, start: 1, step: 1, };
+const DEFAULT_NUMBERING: ShotNumberingRule = { prefix: "", pad: 1, start: 1, step: 1, };
 
 export const NUMBERING_PRESETS: {
   key: string;

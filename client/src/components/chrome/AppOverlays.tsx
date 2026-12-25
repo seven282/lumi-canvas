@@ -9,7 +9,7 @@ import { CanvasDialogs } from "./CanvasDialogs";
 import { HelpDialog } from "./HelpDialog";
 import { TailOverlays } from "./TailOverlays";
 
-export type AppOverlaysProps = ComponentProps<typeof ContextMenu> &
+type AppOverlaysProps = ComponentProps<typeof ContextMenu> &
   ComponentProps<typeof GenerationQueue> & ComponentProps<typeof DuplicateCleanup> &
   ComponentProps<typeof CanvasDialogs> & ComponentProps<typeof HelpDialog> &
   ComponentProps<typeof TailOverlays>;

@@ -10,12 +10,7 @@
 import { describe, expect, test } from "bun:test";
 import { snapDelta } from "../client/src/lib/canvas-snap";
 import { isMenuNavKey, nextMenuIndex } from "../client/src/lib/menu-nav";
-import {
-  isStringRecord,
-  parseInspectorDraft,
-  parseOfflineCache,
-  stringRecordOf,
-} from "../client/src/lib/prefs";
+import { isStringRecord, parseInspectorDraft, parseOfflineCache, stringRecordOf } from "../client/src/lib/prefs";
 import {
   DEFAULT_SHORTCUTS,
   isMinimapToggleKey,

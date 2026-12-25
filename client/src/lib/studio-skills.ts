@@ -34,8 +34,8 @@ export const SKILLS: Skill[] = [
     return { id: t.id, mode, cat, name: t.label, desc: t.text, need: "@资产", prompt: t.text, status: "可用" as const };
   }),
 ];
-export interface CustomSkill { id: string; name: string; prompt: string; mode: AssistantMode }
-export const CUSTOM_SKILL_MAX = 50;
+interface CustomSkill { id: string; name: string; prompt: string; mode: AssistantMode }
+const CUSTOM_SKILL_MAX = 50;
 export const CUSTOM_SKILL_NAME_MAX = 40;
 export const CUSTOM_SKILL_PROMPT_MAX = 2000;
 /** #524 strict shape: bounded trimmed fields, known mode,

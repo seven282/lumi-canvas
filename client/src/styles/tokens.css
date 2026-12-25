@@ -26,8 +26,6 @@
   --radius-xl: 24px;
   --radius-full: 999px;
   /* Colour-picker swatch chrome (picker data, not theme). */
-  --swatch-none: linear-gradient(to top right, transparent 46%, #ef4444 46%, #ef4444 54%, transparent 54%);
-  --swatch-rainbow: conic-gradient(#ef4444,#f59e0b,#6d9c2e,#1a9e8f,#2f8fc4,#8a6fd6,#ec4899,#ef4444);
   /* Shadow scale (light; dark overrides below). */
   --shadow-xs: 0 1px 2px rgb(20 20 30 / 0.08);
   --shadow-sm: 0 1px 4px rgb(20 20 30 / 0.12);

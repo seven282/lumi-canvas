@@ -1,5 +1,5 @@
 // Export image fetching:
-export type FetchedImage = { bytes: Blob; contentType: string } | null;
+type FetchedImage = { bytes: Blob; contentType: string } | null;
 
 /** Review #424: the one client fetch entry. An empty URL must never reach fetch("") — that downloads the page
  *  itself and callers then pack HTML as an image/video. */

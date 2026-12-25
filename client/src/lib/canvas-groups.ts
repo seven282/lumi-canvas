@@ -2,7 +2,7 @@
 
 import { LOCKED_GUIDES_CAP } from "./constants";
 export { LOCKED_GUIDES_CAP };
-export interface GroupableNode {
+interface GroupableNode {
   id: number;
   data: Record<string, string>;
 }

@@ -1,6 +1,6 @@
 // Music suggestion + storyboard batch-export manifest （配乐建议 /
 
-export interface MusicSuggestion {
+interface MusicSuggestion {
   mood: string;
   style: string;
   bpm: string;

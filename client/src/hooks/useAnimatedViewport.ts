@@ -1,10 +1,11 @@
+import type { Setter } from "../lib/app-shared";
 import { clamp } from "../lib/primitives";
 import { prefersReducedMotion, easeStandard } from "../lib/motion";
 import type { Viewport } from "../lib/types";
-import { useRef, useCallback, useEffect, type Dispatch, type SetStateAction } from "react";
+import { useRef, useCallback, useEffect } from "react";
 
 export function useAnimatedViewport(props: {
-  setViewport: Dispatch<SetStateAction<Viewport>>;
+  setViewport: Setter<Viewport>;
   viewport: Viewport;
 }) {
   const { setViewport, viewport } = props;

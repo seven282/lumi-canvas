@@ -2,14 +2,14 @@
 import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
 import { fetchRequired } from "../../lib/export-fetch";
-import { copyText as copyTextCompat, type ShowNotice, type VoidFn } from "../../lib/app-shared";
+import { copyText as copyTextCompat, type ShowNotice, type VoidFn, type InvalidateBoard, type IdFn } from "../../lib/app-shared";
 import { CUTOUT_DEFAULTS } from "../../lib/cutout";
 import { GRID_PRESETS, VIEW_PRESETS, cleanReversePrompt, gridTiles, splitLayerPixels, tileCardPositions, type ReversePromptResult } from "../../lib/image-refine";
 import { canvasToUpload, computeCutoutAsync, referencePayloadFor } from "../../lib/image-tools";
 import { loadImageElement } from "../../lib/image-hash-annotations";
 import { isLocked } from "../../lib/node-utils";
 import type { CanvasNode, StringMap } from "../../lib/types";
-import { type PatchBoard, patchOrRefetch } from "../../lib/board-patch";
+import { type PatchBoard, patchOrRefetch, patchOneNode } from "../../lib/board-patch";
 import { Button, RowButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { Segmented } from "../ui/Controls";
@@ -39,9 +39,9 @@ export function ImageRefineDialog(props: {
   node: CanvasNode;
   onClose: VoidFn;
   showNotice: ShowNotice;
-  invalidate: (reason: string) => void;
+  invalidate: InvalidateBoard;
   patchBoard: PatchBoard;
-  onSelectNode: (id: number) => void;
+  onSelectNode: IdFn;
   onRunViews: (angleKeys: string[]) => void;
 }) {
   const { node } = props;
@@ -139,7 +139,7 @@ export function ImageRefineDialog(props: {
     try {
       const data = { ...node.data, prompt: result.promptEn, negative: result.negative };
       const { updatedAt } = await api.updateNode({ id: node.id, data });
-      patchOrRefetch(props.patchBoard, props.invalidate, { nodePatches: new Map([[node.id, { data, updatedAt }]]), });
+      patchOneNode(props.patchBoard, props.invalidate, node.id, { data, updatedAt });
       props.showNotice("已写回本卡");
       props.onClose();
     } catch (e) {

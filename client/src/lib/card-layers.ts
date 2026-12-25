@@ -298,7 +298,7 @@ function parseLayerStateRaw(data: StringMap): Record<string, BuiltinLayerState> 
 const IMAGE_LAYER_KINDS: string[] = ["character", "subject", "image", "ipadapter", "instantid"];
 
 /** Built-in layers of a card, bottom-first, before user reordering. */
-export function builtinLayersOf(node: LayerNodeInput): { id: string; type: CardLayerType; name: string }[] {
+function builtinLayersOf(node: LayerNodeInput): { id: string; type: CardLayerType; name: string }[] {
   const bg = { id: "background", type: "background" as const, name: "背景" };
   const text = { id: "text", type: "text" as const, name: "文字" };
   const stroke = { id: "stroke", type: "stroke" as const, name: "描边" };

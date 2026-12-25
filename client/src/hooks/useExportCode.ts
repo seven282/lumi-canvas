@@ -6,7 +6,7 @@ import { saveZipEntries } from "../lib/zip-async";
 import { sanitizeFileBase } from "../lib/primitives";
 import type { ZipEntry } from "../lib/zip";
 import { blobToBase64 } from "../lib/image-tools";
-import { exportFileName, saveTextFile, saveNoticeText, requestSaveTarget, exportStamp } from "../lib/save-file";
+import { exportFileName, saveTextFile, saveNoticeText, requestSaveTarget, exportStamp, JSON_MIME, TEXT_MIME, HTML_MIME, cancelledNotice } from "../lib/save-file";
 import type { CanvasNode } from "../lib/types";
 import { exportHtml as exportUiHtml, exportReact as exportUiReact, exportTokens as exportUiTokens, codeExportFiles } from "../lib/ui-design-export";
 import { useCallback, useMemo } from "react";
@@ -37,7 +37,7 @@ export function useExportCode(props: ExportsProps) {
       const filename = `${base}.html`;
       const target = await requestSaveTarget(filename);
       if (target.kind === "cancelled") {
-        showNotice(saveNoticeText({ status: "cancelled", filename }));
+        showNotice(cancelledNotice(filename));
         return;
       }
       setExportBusy("uicode");
@@ -51,7 +51,7 @@ export function useExportCode(props: ExportsProps) {
           boardName: activeBoard.name,
           imageDataUrl: `data:${mime};base64,${await blobToBase64(blob)}`,
         });
-        const result = await saveTextFile(html, filename, "text/html;charset=utf-8", target,);
+        const result = await saveTextFile(html, filename, HTML_MIME, target,);
         showNotice(
           saveNoticeText(result, `已导出选中卡「${node.title || "视觉稿"}」的图片页，图片内嵌、离线可看`),
         );
@@ -102,12 +102,12 @@ export function useExportCode(props: ExportsProps) {
           const base = sanitizeFileBase(single.design.name, "UI设计");
           const file =
             kind === "html"
-              ? { name: `${base}.html`, content: exportUiHtml(single.design), mime: "text/html;charset=utf-8", hint: "双击浏览器预览，改 :root 变量换主题" }
+              ? { name: `${base}.html`, content: exportUiHtml(single.design), mime: HTML_MIME, hint: "双击浏览器预览，改 :root 变量换主题" }
               : kind === "react"
-                ? { name: `${base}.tsx`, content: exportUiReact(single.design), mime: "text/plain;charset=utf-8", hint: "引入同菜单导出的 tokens.css 后接入项目" }
+                ? { name: `${base}.tsx`, content: exportUiReact(single.design), mime: TEXT_MIME, hint: "引入同菜单导出的 tokens.css 后接入项目" }
                 : kind === "tokens"
                   ? { name: `${base}-tokens.css`, content: exportUiTokens(single.design), mime: "text/css;charset=utf-8", hint: ":root 变量，并入全局样式" }
-                  : { name: `${base}-design.json`, content: toSkillDesignJson(single.design), mime: "application/json;charset=utf-8", hint: "ui-designer 格式，可被 Agent 读写" };
+                  : { name: `${base}-design.json`, content: toSkillDesignJson(single.design), mime: JSON_MIME, hint: "ui-designer 格式，可被 Agent 读写" };
           const result = await saveTextFile(file.content, file.name, file.mime);
           showNotice(saveNoticeText(result, file.hint));
           return;
@@ -141,7 +141,7 @@ export function useExportCode(props: ExportsProps) {
           : exportFileName(activeBoard.name, label, "zip");
         const target = await requestSaveTarget(filename);
         if (target.kind === "cancelled") {
-          showNotice(saveNoticeText({ status: "cancelled", filename }));
+          showNotice(cancelledNotice(filename));
           return;
         }
         setExportBusy("uicode");

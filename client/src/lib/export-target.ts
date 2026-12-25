@@ -4,7 +4,7 @@ import { escapeHtml } from "./primitives";
 /** What the export menu's 代码 group acts on. The selection is the scope (Figma/Jimeng export-selected semantics): a
  *  selected UI frame exports its own code, a selected picture card exports that picture (PNG / image-page HTML) —
  *  never some other frame's code — and only an empty selection falls back to every UI frame. */
-export interface ExportTargetNode {
+interface ExportTargetNode {
   id: number;
   kind: string;
   title: string;

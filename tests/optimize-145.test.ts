@@ -5,17 +5,8 @@ import { describe, expect, test } from "bun:test";
 import { read } from "./source-read";
 import { subtitleCuesOf } from "../client/src/lib/timeline-keyframes";
 import { formatModelPrompt, shotPartsOf } from "../client/src/lib/video";
-import {
-  KEYFRAME_PRESETS,
-  alignedDurationSec,
-  filmSummary,
-  keyframePromptLine,
-  misalignedShots,
-  parseKeyframeNotes,
-  splitDialogueCues,
-  splitScriptToShots,
-  withKeyframeNote,
-} from "../client/src/lib/video-batch";
+import { KEYFRAME_PRESETS, filmSummary, keyframePromptLine, parseKeyframeNotes, splitScriptToShots, withKeyframeNote } from "../client/src/lib/video-batch";
+import { alignedDurationSec, misalignedShots, splitDialogueCues } from "../client/src/lib/subtitle-align";
 
 
 describe("多关键帧镜头：预设、描述与提示词", () => {
@@ -157,7 +148,8 @@ describe("接线：一个功能一个入口（时间线）", () => {
 
   test("包体积预算精确值与版本一致（以 VERSION 为准）", () => {
     const bundle = read("scripts/check-bundle.mjs");
-    expect(bundle).toContain("v1.4.5:");
+    // v1.7.10 dedup: budget step history condensed into CHANGELOG.
+    expect(bundle).toContain("history lives in CHANGELOG");
     const budget = bundle.match(
       /const BUDGET = \{ js: ([\d_]+), css: ([\d_]+), total: ([\d_]+) \};/,
     );

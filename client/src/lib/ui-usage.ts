@@ -8,7 +8,7 @@ export const UI_ELEMENT_LABELS: Record<UiElementType, string> = {
   card: "卡片", lottie: "Lottie 动画",
 };
 
-export interface UiUsageRow {
+interface UiUsageRow {
   type: UiElementType;
   label: string;
   count: number;

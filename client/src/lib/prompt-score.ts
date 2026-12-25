@@ -1,6 +1,6 @@
 // Prompt scoring （提示词评分): a transparent checklist over
 
-export interface PromptDimension {
+interface PromptDimension {
   key: string;
   label: string;
   hit: boolean;

@@ -2,9 +2,9 @@
 import { CARD_STATUSES, cardStatusOf, type CardStatusKey } from "./card-status";
 import { compareByDue, dueState, overdueCards, todayKey } from "./card-due";
 
-export type KanbanColumnKey = CardStatusKey | "none";
+type KanbanColumnKey = CardStatusKey | "none";
 
-export interface KanbanColumn<T> {
+interface KanbanColumn<T> {
   key: KanbanColumnKey;
   label: string;
   color: string;
@@ -56,7 +56,7 @@ export function kanbanMoveTarget(
   return next === "none" ? "" : next;
 }
 
-export interface KanbanSummary {
+interface KanbanSummary {
   total: number;
   done: number;
   overdue: number;

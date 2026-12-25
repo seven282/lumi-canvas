@@ -1,6 +1,6 @@
 // Marquee / multi-selection statistics （框选统计): what
 
-export interface SelectionStats {
+interface SelectionStats {
   total: number;
   byKind: { kind: string; count: number }[];
   withImage: number;

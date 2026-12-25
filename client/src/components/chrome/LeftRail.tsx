@@ -1,6 +1,6 @@
-import type { MenuKey } from "../../hooks/useCanvasUiState";
+
 import { Divider } from "../ui/Feedback";
-import { memo, useEffect, useRef, type RefObject } from "react";
+import { memo, useEffect, useRef } from "react";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { SHAPE_TYPES } from "../../lib/card-layers";
 import { CONTENT_BRAND, CONTENT_INK, CONTENT_SHAPE_FILL, ICON_SIZE } from "../../lib/tokens";
@@ -8,28 +8,28 @@ import { IconButton } from "../ui/Button";
 import { MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
 import { MousePointer2, Hand, Type, Shapes, Circle, Triangle, Diamond, MoveUpRight, Minus, Square, FileText, Image as ImageIcon, PersonStanding, Clapperboard, Film, ScrollText, Link2, Frame, Upload, MoreHorizontal, Fingerprint, LayoutDashboard, Sparkles, AudioLines, CirclePlay, Files, FolderUp, LayoutTemplate, StickyNote, MessageSquarePlus, Blend, ScanFace } from "lucide-react";
 import type { CanvasNode } from "../../lib/types";
-import type { ShowNotice, AddNodeFn, SetIdState, SetBoolState } from "../../lib/app-shared";
+import type { ShowNotice, AddNodeFn, SetIdState, SetBoolState, Presence, CloseMenusFn, PickForFn, NodesFn, FileInputRef, BoolFn } from "../../lib/app-shared";
 import { EDITOR_NODE } from "../../lib/studio";
 import { SCRIPT_NODE } from "../../lib/script";
 
 export const LeftRail = memo(function LeftRail(props: {
   addNode: AddNodeFn;
-  batchInputRef: RefObject<HTMLInputElement | null>;
-  closeMenus: (except?: MenuKey | undefined) => void;
+  batchInputRef: FileInputRef;
+  closeMenus: CloseMenusFn;
   closePanels: () => void;
   connectFromId: number | null;
-  createFrameAround: (targets: CanvasNode[]) => void;
-  folderInputRef: RefObject<HTMLInputElement | null>;
+  createFrameAround: NodesFn;
+  folderInputRef: FileInputRef;
   handTool: boolean;
-  moreToolsPresence: { mounted: boolean; leaving: boolean; };
-  pickAudioFor: (nodeId: number | null) => void;
-  pickImageFor: (nodeId: number | null) => void;
-  pickLottieFor: (nodeId: number | null) => void;
+  moreToolsPresence: Presence;
+  pickAudioFor: PickForFn;
+  pickImageFor: PickForFn;
+  pickLottieFor: PickForFn;
   readOnly: boolean;
   selected: CanvasNode | null;
   selectedNodes: CanvasNode[];
   setConnectFromId: SetIdState;
-  setHandTool: (v: boolean) => void;
+  setHandTool: BoolFn;
   setShowMoreTools: SetBoolState;
   setShowShapeMenu: SetBoolState;
   setShowTemplates: SetBoolState;

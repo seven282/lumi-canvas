@@ -1,6 +1,6 @@
 import type { CardSearchNav } from "../components/panels/AssetPanels";
 import type { ToastNotice } from "../components/ui/Feedback";
-import type { ContextMenuState, BoardStateSnapshot, BatchGenState, VoidFn } from "../lib/app-shared";
+import type { ContextMenuState, BoardStateSnapshot, BatchGenState, VoidFn, AssetsTab, PanelRef, MenuKey } from "../lib/app-shared";
 import { clamp } from "../lib/primitives";
 import { prefersReducedMotion } from "../lib/motion";
 import { observeResize } from "../lib/compat";
@@ -12,17 +12,6 @@ import { guidesFromRect, mergeGuides, type LockedGuide } from "../lib/canvas-gro
 import { EMPTY_SNAP_GUIDES, type BatchDialogMode, type SnapGuides, type Viewport, type Kind, type CanvasNode, type DuplicateGroup } from "../lib/types";
 import { useQueryClient, useIsMutating } from "@tanstack/react-query";
 import { useState, useCallback, useRef, useEffect } from "react";
-
-/** Transient menus that must never stack. */
-export type MenuKey =
-  | "boards"
-  | "export"
-  | "topMore"
-  | "moreTools"
-  | "shape"
-  | "bookmarks"
-  | "zoom"
-  | "batch";
 
 export function useCanvasUiState() {
   const queryClient = useQueryClient();
@@ -42,7 +31,7 @@ export function useCanvasUiState() {
   }, []);
   const [selectedEdgeId, setSelectedEdgeId] = useState<number | null>(null);
   // function, one at a time; deselect closes it.
-  const [openPanel, setOpenPanel] = useState<{ kind: "inspector" | "generate"; nodeId: number; } | null>(null);
+  const [openPanel, setOpenPanel] = useState<PanelRef | null>(null);
   const [inspectorWidth, setInspectorWidthState] = useState(readSavedInspectorWidth,);
   const setInspectorWidth = useCallback((w: number) => {
     const next = clamp(w, INSPECTOR_MIN_W, INSPECTOR_MAX_W);
@@ -99,7 +88,7 @@ export function useCanvasUiState() {
   const [staggerBoardId, setStaggerBoardId] = useState<number | null>(null);
   // 资产管理 drawer tabs, closed by default (full-screen canvas).
   const [showAssets, setShowAssets] = useState(false);
-  const [assetsTab, setAssetsTab] = useState<"list" | "library" | "subjects" | "history">("list");
+  const [assetsTab, setAssetsTab] = useState<AssetsTab>("list");
   // Card-search navigation: ordered hit ids + current hit,
   // owned here so the prev/next capsule survives panel close.
   const [cardSearchNav, setCardSearchNav] = useState<CardSearchNav | null>(null);

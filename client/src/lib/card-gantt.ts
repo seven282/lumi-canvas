@@ -1,14 +1,14 @@
 // Gantt view maths （甘特图): each card spans data.start →
 import { dayNumber, normalizeDue, todayKey } from "./card-due";
 
-export interface GanttCard {
+interface GanttCard {
   id: number;
   kind: string;
   title: string;
   data: Record<string, string>;
 }
 
-export interface GanttRow<T extends GanttCard = GanttCard> {
+interface GanttRow<T extends GanttCard = GanttCard> {
   card: T;
   start: string;
   end: string;
@@ -22,7 +22,7 @@ export interface GanttRow<T extends GanttCard = GanttCard> {
   done: boolean;
 }
 
-export interface GanttModel<T extends GanttCard = GanttCard> {
+interface GanttModel<T extends GanttCard = GanttCard> {
   rows: GanttRow<T>[];
   /** Cards with neither start nor due — listed for scheduling. */
   unscheduled: T[];

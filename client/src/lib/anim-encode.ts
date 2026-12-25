@@ -152,7 +152,7 @@ export function extractWebpFramePayload(bytes: Uint8Array): Uint8Array | null {
   return out;
 }
 
-export interface WebpFrameInput {
+interface WebpFrameInput {
   payload: Uint8Array;
   durationMs: number;
 }

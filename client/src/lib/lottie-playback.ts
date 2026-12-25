@@ -1,7 +1,7 @@
 // Lottie playback policy: one pure state machine decides whether
 // a Lottie card plays (visibility, reduced motion, quality).
 
-export type LottieIntent = "auto" | "play" | "pause";
+type LottieIntent = "auto" | "play" | "pause";
 
 export interface LottiePlaybackState {
   intent: LottieIntent;
@@ -10,7 +10,7 @@ export interface LottiePlaybackState {
   pageVisible: boolean;
 }
 
-export type LottiePlaybackEvent =
+type LottiePlaybackEvent =
   | { type: "toggle" }
   | { type: "reduced-motion"; value: boolean }
   | { type: "in-view"; value: boolean }
@@ -31,7 +31,7 @@ export function lottieIsPlaying(state: LottiePlaybackState): boolean {
   return !state.reducedMotion;
 }
 
-export type LottiePauseReason =
+type LottiePauseReason =
   | "manual"
   | "reduced-motion"
   | "offscreen"

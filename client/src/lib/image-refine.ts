@@ -1,6 +1,6 @@
 // Image refinement batch 1: pure geometry / pixel logic
 
-export interface GridPreset {
+interface GridPreset {
   key: string;
   label: string;
   cols: number;
@@ -16,7 +16,7 @@ export const GRID_PRESETS: GridPreset[] = [
   { key: "1x3", label: "竖排三格", cols: 1, rows: 3 },
 ];
 
-export interface GridTile {
+interface GridTile {
   row: number;
   col: number;
   /** Source-pixel rectangle to cut. */
@@ -80,7 +80,7 @@ export function tileCardPositions(
   }));
 }
 
-export interface ViewPreset {
+interface ViewPreset {
   key: string;
   label: string;
   desc: string;

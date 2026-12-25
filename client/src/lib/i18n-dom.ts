@@ -1,7 +1,6 @@
 // Bilingual UI, DOM layer: applies the glossary to text
 import { getLocale, hasChinese, isInstalled, localeTag, markInstalled, readSavedLocale, registerDomApplier, resolveLocale, setResolvedLocale, t, translateText, ensureGlossary } from "./i18n";
 import { translateAttr } from "./i18n-attr";
-export { translateAttr } from "./i18n-attr";
 
 const SKIP_SELECTOR =
   "[data-i18n-ignore], .node-card, " +

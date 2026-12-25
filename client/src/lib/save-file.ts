@@ -1,4 +1,5 @@
 // Saving an export where the user chooses (system save dialog with download fallback) plus export filename helpers.
+import type { AsyncVoidFn } from "./app-shared";
 import { sanitizeFileBase } from "./primitives";
 import { buildExportFileName, exportNamingOf, type ExportNamingKey } from "./export-naming";
 
@@ -10,7 +11,7 @@ interface SaveFileHandleLike {
   createWritable(): Promise<{
     write(data: Blob | Uint8Array): Promise<void>;
     close(): Promise<void>;
-    abort?: () => Promise<void>;
+    abort?: AsyncVoidFn;
   }>;
 }
 interface SavePickerOptions {
@@ -23,6 +24,14 @@ type SavePickerWindow = Window & {
     options: SavePickerOptions,
   ) => Promise<SaveFileHandleLike>;
 };
+
+/** Export text MIME types (UTF-8), one spelling everywhere. */
+export const JSON_MIME = "application/json;charset=utf-8";
+export const TEXT_MIME = "text/plain;charset=utf-8";
+export const MARKDOWN_MIME = "text/markdown;charset=utf-8";
+export const HTML_MIME = "text/html;charset=utf-8";
+export const CSV_MIME = "text/csv;charset=utf-8";
+export const XML_MIME = "application/xml;charset=utf-8";
 
 export type SaveResult = {
   status: "saved" | "downloaded" | "cancelled";
@@ -152,6 +161,11 @@ export function saveNoticeText(result: SaveResult, extra?: string): string {
       ? `已保存到所选文件夹：${result.filename}`
       : `已下载 ${result.filename}（浏览器默认下载文件夹）`;
   return extra ? `${head}，${extra}` : head;
+}
+
+/** The cancelled-save notice, one spelling. */
+export function cancelledNotice(filename: string): string {
+  return saveNoticeText({ status: "cancelled", filename });
 }
 
 export function exportStamp(d = new Date()): string {

@@ -1,7 +1,7 @@
 // Batch edit logic （批量重命名 / 颜色标记 / 尺寸批量调整，
 import { clampSize } from "./gen-size";
 
-export interface BatchRenameOptions {
+interface BatchRenameOptions {
   prefix: string;
   start: number;
   find: string;
@@ -61,7 +61,7 @@ export function colorMarkPatches(
 
 export type BatchResizeMode = "scale" | "width" | "height" | "same";
 
-export interface BatchResizeOptions {
+interface BatchResizeOptions {
   mode: BatchResizeMode;
   /** scale: percent (50-300); width/height: target px; same: ignored. */
   value: number;

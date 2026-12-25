@@ -108,7 +108,7 @@ export function parseGenPresets(raw: string | null): GenPreset[] {
 
 /** Model-parameter comparison （模型参数对比): two saved parameter presets side by side, one row per parameter, with
  *  differing rows flagged so the recipe difference is obvious before applying either. */
-export interface PresetCompareRow {
+interface PresetCompareRow {
   key: string;
   label: string;
   a: string;

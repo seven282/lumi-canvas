@@ -1,4 +1,5 @@
 // Kanban board dialog （看板视图): cards grouped by status
+import type { NodeFn } from "../../lib/app-shared";
 import { ChevronLeft, ChevronRight, SquareKanban } from "lucide-react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { KIND_META } from "../../lib/kind-meta";
@@ -16,7 +17,7 @@ export function KanbanBoard(props: {
   nodes: CanvasNode[];
   readOnly: boolean;
   onClose: () => void;
-  onLocate: (node: CanvasNode) => void;
+  onLocate: NodeFn;
   onSetStatus: (node: CanvasNode, status: CardStatusKey | "") => void;
   onSetDue: (node: CanvasNode, due: string) => void;
 }) {

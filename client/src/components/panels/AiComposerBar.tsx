@@ -3,6 +3,7 @@
 // (major-product pattern: no text labels, tooltip + aria-label
 // name each icon); selected skill, attachments and references
 // show as removable chips that keep their names.
+import type { IdFn } from "../../lib/app-shared";
 import { ArrowUp, AtSign, Plus, Wand2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
@@ -13,9 +14,9 @@ import { MentionChips } from "./MentionPicker";
 import { IconButton } from "../ui/Button";
 import { MenuItem } from "../ui/Menu";
 import { FileInput } from "../ui/Input";
-import { AiModelPicker } from "./AiModelSettings";
+import { AiModelPicker } from "./AiModelPicker";
 
-export interface ComposerUpload {
+interface ComposerUpload {
   name: string; thumb: string | null; nodeId: number | null;
 }
 
@@ -53,8 +54,8 @@ export function ComposerChips(props: {
 export function RefChips(props: {
   activeRefs: CanvasNode[]; nodeChip: CanvasNode | null;
   mentioned: CanvasNode[];
-  onRemoveMention: (id: number) => void;
-  onDismiss: (id: number) => void;
+  onRemoveMention: IdFn;
+  onDismiss: IdFn;
 }) {
   if (!props.activeRefs.length && !props.nodeChip && !props.mentioned.length)
     return null;

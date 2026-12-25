@@ -3,17 +3,6 @@
 import { HEX, IOS_FONT_SIZES, IOS_LAYOUT, IOS_TYPE_SCALE, resolveColor, type UiDesign, type UiElement } from "./ui-design";
 import { fontHierarchyIssues } from "./ui-font";
 import { hasEmoji, isIndigoPurple, slopCopyIn, spacingIssues, uiContrast } from "./ui-critique-fix";
-export {
-  applyFindingFix,
-  spacingIssues,
-  type SpacingIssue,
-  hasEmoji,
-  isIndigoPurple,
-  slopCopyIn,
-  stripEmojiText,
-  stripSlopCopy,
-  uiContrast,
-} from "./ui-critique-fix";
 import type { UiFinding } from "./ui-critique-types";
 export type { UiFinding } from "./ui-critique-types";
 
@@ -224,7 +213,7 @@ export function critiqueDesign(design: UiDesign): UiFinding[] {
 }
 
 /** Contrast report: theme token pairs vs WCAG AA (4.5:1 body, 3:1 large/controls). */
-export interface ContrastRow {
+interface ContrastRow {
   label: string;
   ratio: number;
   need: number;

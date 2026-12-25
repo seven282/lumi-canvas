@@ -5,6 +5,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   patchBoardData,
+  patchOneNode,
   patchOrRefetch,
   removeBoardEdges,
   removeBoardNodes,
@@ -117,6 +118,26 @@ describe("patchOrRefetch (v1.6.55)", () => {
     expect(reasons).toEqual([]);
     cached = undefined;
     patchOrRefetch(patchBoard, invalidate, { removeNodeIds: [1] }, 2);
+    expect(reasons).toEqual(["no-cache-fallback"]);
+  });
+});
+
+describe("patchOneNode (v1.7.10 dedup)", () => {
+  test("patches exactly the target card and bumps rev once", () => {
+    const reasons: string[] = [];
+    let cached: BoardData | undefined = board();
+    const patchBoard = (fn: (old: BoardData | undefined) => BoardData | null, rev = 0) => {
+      const next = fn(cached);
+      if (!cached || !next) return false;
+      cached = { ...next, rev: next.rev + rev };
+      return true;
+    };
+    patchOneNode(patchBoard, (r) => reasons.push(r), 2, { title: "改" });
+    expect(cached!.nodes.map((n) => n.title)).toEqual(["n1", "改", "n3"]);
+    expect(cached!.rev).toBe(8);
+    expect(reasons).toEqual([]);
+    cached = undefined;
+    patchOneNode(patchBoard, (r) => reasons.push(r), 2, { title: "改" });
     expect(reasons).toEqual(["no-cache-fallback"]);
   });
 });

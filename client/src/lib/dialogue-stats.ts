@@ -1,7 +1,7 @@
 // Dialogue word count （台词字数统计): per-shot characters,
 
 /** Speaking pace for estimates, chars per second. */
-export const DIALOGUE_CHARS_PER_SEC = 4.5;
+const DIALOGUE_CHARS_PER_SEC = 4.5;
 
 export function dialogueChars(text: string): number {
   return text.replace(/\s+/g, "").length;
@@ -11,7 +11,7 @@ export function dialogueSeconds(text: string): number {
   return dialogueChars(text) / DIALOGUE_CHARS_PER_SEC;
 }
 
-export interface ShotDialogueStat {
+interface ShotDialogueStat {
   index: number;
   title: string;
   chars: number;
@@ -21,7 +21,7 @@ export interface ShotDialogueStat {
   over: boolean;
 }
 
-export interface DialogueStats {
+interface DialogueStats {
   perShot: ShotDialogueStat[];
   totalChars: number;
   totalSeconds: number;

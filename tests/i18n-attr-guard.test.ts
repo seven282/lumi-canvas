@@ -5,7 +5,7 @@
 // Chinese mode with nothing translated must not observe/walk.
 import { describe, expect, test } from "bun:test";
 import { read } from "./source-read";
-import { translateAttr } from "../client/src/lib/i18n-dom";
+import { translateAttr } from "../client/src/lib/i18n-attr";
 
 
 describe("translateAttr 「」标题保护", () => {

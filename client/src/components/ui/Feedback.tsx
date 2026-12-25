@@ -29,7 +29,7 @@ const BADGE_TONES = {
   danger: "bg-danger-soft text-danger", info: "bg-info-soft text-info",
   overlay: "bg-overlay text-on-solid", accentSolid: "bg-accent text-on-accent",
 } as const;
-export type BadgeTone = keyof typeof BADGE_TONES;
+type BadgeTone = keyof typeof BADGE_TONES;
 /** Read-only pill badge; layout/position via className. */
 export function Badge({ tone = "neutral", size = "sm", className = "", ...rest }:
   HTMLAttributes<HTMLSpanElement> & { tone?: BadgeTone; size?: "xs" | "sm" }) {

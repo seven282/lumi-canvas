@@ -1,3 +1,4 @@
+import type { NodeFn, IdFn } from "../../lib/app-shared";
 import { localeTag } from "../../lib/i18n"; import { staggerDelay } from "../../lib/motion";
 import { ICON_SIZE } from "../../lib/tokens";
 import { fetchRequired } from "../../lib/export-fetch";
@@ -20,9 +21,9 @@ import { ChevronLeft, ChevronRight, Copy, Download, Eye, GitCompare, History, Ma
 import { useCallback, useEffect, useState } from "react";
 import { FIELDS } from "../../lib/fields";
 
-export type SnapshotItem = ApiResponse<typeof api, "listSnapshots">["snapshots"][number];
+type SnapshotItem = ApiResponse<typeof api, "listSnapshots">["snapshots"][number];
 
-export type SnapshotPreview = ApiResponse<typeof api, "getSnapshotPreview">;
+type SnapshotPreview = ApiResponse<typeof api, "getSnapshotPreview">;
 
 export function HistoryPanel(props: {
   snapshots: SnapshotItem[];
@@ -34,8 +35,8 @@ export function HistoryPanel(props: {
   restoring: boolean;
   onClose: () => void;
   onSaveManual: (name: string) => void;
-  onRestore: (id: number) => void;
-  onDelete: (id: number) => void;
+  onRestore: IdFn;
+  onDelete: IdFn;
   currentNodes: BoardDiffNode[];
   /** Read-only: preview/compare only, no save/restore/delete (v1.7.3 audit). */
   readOnly?: boolean;
@@ -300,12 +301,12 @@ export function HistoryPanel(props: {
 export function ImagePreview(props: {
   nodes: CanvasNode[];
   currentId: number;
-  onSelect: (id: number) => void;
+  onSelect: IdFn;
   onClose: () => void;
-  onCopy: (n: CanvasNode) => void;
-  onFocus: (n: CanvasNode) => void;
-  onEdit?: (n: CanvasNode) => void;
-  onExportPng?: (n: CanvasNode) => void;
+  onCopy: NodeFn;
+  onFocus: NodeFn;
+  onEdit?: NodeFn;
+  onExportPng?: NodeFn;
   onNotice?: (text: string) => void;
 }) {
   const sorted = [...props.nodes].sort((a, b) => a.y - b.y || a.x - b.x || a.z - b.z,);

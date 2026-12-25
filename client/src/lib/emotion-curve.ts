@@ -1,6 +1,6 @@
 // Shot emotion curve （镜头情绪曲线): scores each shot
 
-export interface EmotionPoint {
+interface EmotionPoint {
   index: number;
   score: number;
   label: string;
@@ -53,7 +53,7 @@ export function emotionCurve(
   });
 }
 
-export interface EmotionSummary {
+interface EmotionSummary {
   peakIndex: number;
   valleyIndex: number;
   range: number;

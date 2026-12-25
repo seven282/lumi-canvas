@@ -1,9 +1,9 @@
 // Duplicate classification + card version comparison （重复检测
 import { AVERAGE_HASH_BITS, DUPLICATE_EXACT_DISTANCE } from "./constants";
 
-export type DuplicateKind = "same-file" | "same-picture" | "near";
+type DuplicateKind = "same-file" | "same-picture" | "near";
 
-export interface DuplicateGroupInfo {
+interface DuplicateGroupInfo {
   kind: DuplicateKind;
   /** 0-100, from the closest pair's hash distance (100 = identical). */
   similarity: number;
@@ -43,7 +43,7 @@ export function duplicateGroupInfo(input: {
   };
 }
 
-export interface CardVersionDiff {
+interface CardVersionDiff {
   field: string;
   /** Value on the keeper / left version ("" = empty). */
   left: string;

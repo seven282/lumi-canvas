@@ -10,7 +10,7 @@ export const PROMPT_FIELDS = [
 ] as const;
 
 export type PromptFieldKey = (typeof PROMPT_FIELDS)[number]["key"];
-export type StructuredPrompt = Record<PromptFieldKey, string>;
+type StructuredPrompt = Record<PromptFieldKey, string>;
 
 const LABEL_TO_KEY = new Map<string, PromptFieldKey>(PROMPT_FIELDS.map((f) => [f.label, f.key]),);
 const MARKER = /(主体|场景|动作|风格|光线|镜头)\s*[:：]/g;

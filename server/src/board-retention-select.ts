@@ -6,7 +6,7 @@ import type { Ctx } from "@hatch/space-sdk";
 import { and, asc, count, isNull, ne, sql } from "drizzle-orm";
 import * as schema from "./schema";
 
-export type StaleRow = Record<string, unknown> & { id: number };
+type StaleRow = Record<string, unknown> & { id: number };
 
 export async function selectStaleRetention(
   ctx: Ctx,

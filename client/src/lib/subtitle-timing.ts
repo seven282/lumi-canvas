@@ -1,7 +1,7 @@
 // Subtitle timing tweak （字幕时间轴微调): per-shot cue
 
-export const SUB_OFFSET_MIN = -3;
-export const SUB_OFFSET_MAX = 3;
+const SUB_OFFSET_MIN = -3;
+const SUB_OFFSET_MAX = 3;
 export const SUB_OFFSET_STEPS = [-0.5, -0.1, 0.1, 0.5] as const;
 
 /** Stored offset clamped to ±3s, one decimal; junk reads as 0. */

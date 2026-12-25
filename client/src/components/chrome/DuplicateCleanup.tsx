@@ -1,20 +1,21 @@
+import type { DeleteNodesMutation, NodeFn } from "../../lib/app-shared";
 import { memo, type Dispatch, type SetStateAction } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { duplicateKeeperScore } from "../../lib/reliability";
-import type { UseMutationResult } from "@tanstack/react-query";
+
 import { CopyCheck, X } from "lucide-react";
 import type { CanvasNode, CanvasEdge, DuplicateGroup } from "../../lib/types";
 import { diffCardVersions, diffSummary } from "../../lib/asset-compare";
 import { Button, IconButton, TileButton, ToggleChip } from "../ui/Button";
 
 export const DuplicateCleanup = memo(function DuplicateCleanup(props: {
-  deleteNodes: UseMutationResult<{ deleted: number; }, Error, number[], unknown>;
+  deleteNodes: DeleteNodesMutation;
   duplicateGroups: DuplicateGroup[] | null;
   duplicateKeeper: Record<number, number>;
   duplicateMerging: boolean;
   edges: CanvasEdge[];
-  focusNode: (node: CanvasNode) => void;
+  focusNode: NodeFn;
   mergeDuplicateGroup: (group: CanvasNode[], keeperId: number) => Promise<void>;
   setDuplicateGroups: Dispatch<SetStateAction<DuplicateGroup[] | null>>;
   setDuplicateKeeper: Dispatch<SetStateAction<Record<number, number>>>;
