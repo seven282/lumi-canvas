@@ -9,7 +9,7 @@ linked freely, with AI generation, card-face playback, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.7.16-blue)
+![version](https://img.shields.io/badge/version-1.7.17-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -30,6 +30,13 @@ and code/workflow export in one place.
 > shapes, locally and in CI). Closed-source or SaaS commercial
 > use needs a separate written commercial license (see
 > "License").
+>
+> **Two editions**: the original keeps BYOK (your own model
+> key) and sendToChat; the public edition is generated from
+> the same code by `scripts/make-public.mjs` — no key-entry
+> UI, secret-handling code physically excluded, sendToChat
+> becomes copy-prompt, and it opens on an empty canvas. See
+> [`docs/PUBLIC.md`](docs/PUBLIC.md).
 
 ## Contents
 

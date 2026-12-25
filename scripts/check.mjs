@@ -10,7 +10,7 @@ const root = new URL("..", import.meta.url).pathname;
 /** @type {[string,string[]][]} */ const steps = [
   ["版本一致性", ["scripts/check-version.mjs"]], ["lint", ["scripts/lint.mjs"]], ["typecheck", ["scripts/check-typecheck.mjs"]],
   ["令牌覆盖", ["scripts/check-tokens.mjs"]], ["format", ["scripts/format-check.mjs"]], ["依赖卫生", ["scripts/check-deps.mjs"]],
-  ["资产防泄漏", ["scripts/check-leak.mjs"]], ["工作流护栏", ["scripts/check-workflows.mjs"]], ["shim 漂移", ["scripts/check-shim-drift.mjs"]],
+  ["资产防泄漏", ["scripts/check-leak.mjs"]], ["公开版敏感面", ["scripts/check-public.mjs"]], ["工作流护栏", ["scripts/check-workflows.mjs"]], ["shim 漂移", ["scripts/check-shim-drift.mjs"]],
   ["迁移备份表", ["scripts/check-migrations.mjs"]], ["API 文档新鲜度", ["scripts/gen-api-docs.mjs", "--check"]],
   ["性能预算", ["scripts/check-bundle.mjs"]], ["测试 + 覆盖率", ["scripts/check-coverage.mjs"]],
 ];

@@ -55,7 +55,7 @@ export function checkWiring({ readSrc, fail, clientFiles, serverFiles = [] }) {
     ["位置锁定", "锁定位置（防误拖", ["client/src/components/canvas/cards/CardTopBarTail.tsx"]],
     ["重做", 'aria-label="重做"', ["client/src/components/chrome/ZoomBar.tsx", "client/src/components/chrome/EditorWorkspace.tsx", "client/src/components/panels/UiDesign.tsx"]], // canvas / editor / UI-editor surfaces
     ["版本历史", 'aria-label="版本历史"', ["client/src/components/chrome/TopBar.tsx", "client/src/components/chrome/TopBarMoreMenu.tsx", "client/src/components/panels/HistoryPanel.tsx"]], // desktop / mobile XOR / panel title
-    ["复制提示词", "复制提示词", ["client/src/components/canvas/cards/CardTopBar.tsx", "client/src/components/canvas/cards/MoreCardMenu.tsx", "client/src/components/panels/HistoryPanel.tsx"]], // bar XOR menu / history row
+    ["复制提示词", "复制提示词", ["client/src/components/canvas/cards/CardTopBar.tsx", "client/src/components/canvas/cards/MoreCardMenu.tsx", "client/src/components/panels/HistoryPanel.tsx", "client/src/components/panels/AiChatComposer.tsx"]], // bar XOR menu / history row / public-edition copy-send (mutually exclusive with sendToChat)
   ];
   for (const [name, needle, allowed] of ENTRY_REGISTRY) {
     for (const file of clientFiles) {

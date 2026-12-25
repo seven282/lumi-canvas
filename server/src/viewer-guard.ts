@@ -20,6 +20,7 @@
 // schedule (SDK contract: such work runs with no ctx.viewer),
 // so it is treated as the owner; see SECURITY.md.
 import type { Ctx } from "@hatch/space-sdk";
+import { PUBLIC_BLOCKED_ACTIONS, PUBLIC_BUILD } from "./flavor";
 
 /** Actions a read-only viewer may run: pure reads, plus the two
  *  bounded telemetry sinks the client fires on errors (redacted,
@@ -113,6 +114,9 @@ function assertViewerMayRun(
   actionName: string,
   args?: unknown,
 ): void {
+  if (PUBLIC_BUILD && PUBLIC_BLOCKED_ACTIONS.has(actionName)) {
+    throw new Error("Not available in the public edition.");
+  }
   if (isReadOnlyViewer(ctx) && !VIEWER_READ_ACTIONS.has(actionName)) {
     throw new Error("你只有查看权限，不能修改这个画布。");
   }

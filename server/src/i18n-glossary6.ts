@@ -312,4 +312,6 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 不能把卡片连到它自己。=A card cannot link to itself.
 这两张卡不在同一个项目里，不能连线。=These cards are in different projects.
 这两张卡之间已经有一条连线了。=These cards are already linked.
+
+公开版=public edition|复制失败，手动选中文字复制=Copy failed; select the text and copy manually|提示词已复制，粘贴到你的 AI 工具里用=Prompt copied; paste it into your AI tool|公开版不带视频生成=No video generation in the public edition|公开版没有填密钥入口：复制分镜提示词到你的视频工具生成，再把成片传回画布。缺真视频的镜标缺失，不用图片顶替。=No key entry in the public edition: copy the shot prompt to your video tool, then upload the result back. Shots without real video stay marked missing; images never stand in.|公开版只读取画布自己的资源，已暂停外部地址。=The public edition only reads the canvas's own assets; external addresses are paused.
 `;

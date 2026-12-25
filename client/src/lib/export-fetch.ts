@@ -1,4 +1,18 @@
 // Export image fetching:
+import { PUBLIC_BUILD } from "./flavor";
+
+/** Public-edition fetch allowlist (v1.7.17): the public build
+ *  may only read its own blobs/assets (blob:, data:, same-origin
+ *  relative paths). Any absolute external URL is refused, so a
+ *  shared/imported board cannot make a visitor's browser call
+ *  arbitrary hosts. The original edition is unchanged. */
+export function publicFetchAllowed(url: string): boolean {
+  if (!PUBLIC_BUILD) return true;
+  const u = url.trim();
+  return u.startsWith("blob:") || u.startsWith("data:") ||
+    (u.startsWith("/") && !u.startsWith("//")) ||
+    u.startsWith("./") || u.startsWith("../");
+}
 type FetchedImage = { bytes: Blob; contentType: string } | null;
 
 /** Review #424: the one client fetch entry. An empty URL must never reach fetch("") — that downloads the page
@@ -9,6 +23,9 @@ export function fetchRequired(
 ): Promise<Response> {
   if (!url || !url.trim()) {
     return Promise.reject(new Error("资源地址为空，已暂停读取。"));
+  }
+  if (!publicFetchAllowed(url)) {
+    return Promise.reject(new Error("公开版只读取画布自己的资源，已暂停外部地址。"));
   }
   return fetch(url, init);
 }

@@ -1,23 +1,15 @@
 // AI chat composer （AI助手）, split from AiPanels.tsx.
-import { api } from "../../api";
-import { ICON_SIZE } from "../../lib/tokens";
-import { hasCardImage } from "../../lib/card-layers";
-import { KIND_META } from "../../lib/kind-meta";
-import type { CanvasEdge, CanvasNode, StringMap } from "../../lib/types";
-import { type PatchBoard, patchOrRefetch, patchOneNode } from "../../lib/board-patch";
-import { ScrollRow } from "../ui/ScrollRow";
-import { Textarea } from "../ui/Input";
-import { Button, IconButton, Pressable, ToggleChip } from "../ui/Button";
-import { classifyImportFile, imageUploadProblem } from "../../lib/import-files"; import { processImageFile } from "../../lib/image-tools";
-import { useMutation } from "@tanstack/react-query";
-import { Bot, ChevronRight, History, Plus, Settings2, Sparkles, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { FIELDS } from "../../lib/fields";
-import { AiChatResult, type AiChatResultData } from "./AiChatResult";
-import { SkillPickerDialog } from "./SkillPanel";
+import { api } from "../../api"; import { ICON_SIZE } from "../../lib/tokens";
+import { hasCardImage } from "../../lib/card-layers"; import { KIND_META } from "../../lib/kind-meta";
+import type { CanvasEdge, CanvasNode, StringMap } from "../../lib/types"; import { type PatchBoard, patchOrRefetch, patchOneNode } from "../../lib/board-patch";
+import { ScrollRow } from "../ui/ScrollRow"; import { Textarea } from "../ui/Input";
+import { Button, IconButton, Pressable, ToggleChip } from "../ui/Button"; import { classifyImportFile, imageUploadProblem } from "../../lib/import-files"; import { processImageFile } from "../../lib/image-tools";
+import { useMutation } from "@tanstack/react-query"; import { Bot, ChevronRight, History, Plus, Settings2, Sparkles, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react"; import { FIELDS } from "../../lib/fields";
+import { AiChatResult, type AiChatResultData } from "./AiChatResult"; import { SkillPickerDialog } from "./SkillPanel";
 import { ASSISTANT_MODES, SKILLS, type AssistantMode, type Skill } from "../../lib/studio-skills";
 import { safeGet, writeJson } from "../../lib/prefs";
-import { readClipboardText } from "../../lib/compat";
+import { copyTextCompat, readClipboardText } from "../../lib/compat"; import { PUBLIC_BUILD } from "../../lib/flavor";
 import { sheetLabel } from "../../lib/ai-sheet";
 import { useAiSheet } from "../../hooks/useAiSheet";
 import { useAtMention } from "../../hooks/useAtMention";
@@ -125,16 +117,24 @@ export function AiChatComposer(props: {
   useEffect(() => { setAiResult(null); }, [singleId]);
 
   const send = useMutation({
-    mutationFn: () =>
-      api.sendToChat({
+    mutationFn: async () => {
+      // Public edition: copy prompt text instead of sendToChat.
+      if (PUBLIC_BUILD) {
+        const text = [skill ? `【技能：${skill.name}】` : "", input.trim()].filter(Boolean).join("\n");
+        if (!await copyTextCompat(text)) throw new Error("复制失败，手动选中文字复制");
+        return { count: 0, reply: "", engine: "", fellBack: false, fellBackReason: "" };
+      }
+      return api.sendToChat({
         boardId: props.boardId ?? 0,
         nodeIds: [...new Set([...activeRefs.map((n) => n.id), ...at.imageIds, ...uploads.flatMap((u) => u.nodeId ? [u.nodeId] : [])])].slice(0, 12),
         contextNodeId: nodeChip?.id ?? at.context?.id ?? null,
         instruction: [skill ? `【技能：${skill.name}】` : "", input.trim(), ...uploads.filter((u) => !u.nodeId).map((u) => `（附件：${u.name}）`)].filter(Boolean).join("\n"),
         modelId: activeModelId,
-      }),
+      });
+    },
     onSuccess: ({ count, reply, engine, fellBack, fellBackReason }) => {
-      const note = reply ? `${engine} 已回复`
+      const note = PUBLIC_BUILD ? "提示词已复制，粘贴到你的 AI 工具里用"
+        : reply ? `${engine} 已回复`
         : fellBack ? fellBackNotice(fellBackReason, "发到主对话")
         : count > 0 ? `已发到主对话 · 带 ${count} 张图引用，改好放回画布新卡`
         : nodeChip ? `已发到主对话 · 引用「${nodeChip.title || KIND_META[nodeChip.kind].label}」`
@@ -343,7 +343,7 @@ export function AiChatComposer(props: {
         <IconButton aria-label="历史对话" size={36} className="ai-cb"
             onClick={() => setShowHistory(!showHistory)}>
             <History size={ICON_SIZE.sm} /></IconButton>
-        {!props.readOnly && (
+        {!props.readOnly && !PUBLIC_BUILD && (
           <IconButton aria-label="AI 模型设置" size={36}
             className="ai-cb" onClick={() => setShowModelSettings(true)}>
             <Settings2 size={ICON_SIZE.sm} /></IconButton>
@@ -473,9 +473,10 @@ export function AiChatComposer(props: {
           }} placeholder={placeholder} className="capsule-input max-h-24 min-w-0 w-full resize-none overflow-y-auto bg-transparent px-2.5 py-1.5 text-sm text-text outline-none placeholder:text-dim" />
         <ComposerBar readOnly={props.readOnly} canSend={canSend}
           sending={send.isPending} showSkills={showSkills}
-          sendLabel={activeRefs.length > 0
-            ? `发送到对话，带上 ${Math.min(activeRefs.length, 12)} 张引用图`
-            : "发送到对话"}
+          sendLabel={PUBLIC_BUILD ? "复制提示词"
+            : activeRefs.length > 0
+              ? `发送到对话，带上 ${Math.min(activeRefs.length, 12)} 张引用图`
+              : "发送到对话"}
           onToggleSkills={() => setShowSkills(!showSkills)}
           onModelChange={setActiveModelId}
           onOpenModelSettings={() => setShowModelSettings(true)}
@@ -503,7 +504,7 @@ export function AiChatComposer(props: {
       {showSkills && (
         <SkillPickerDialog mode={mode} onPick={pickSkill} onClose={() => setShowSkills(false)} />
       )}
-      {showModelSettings && (
+      {showModelSettings && !PUBLIC_BUILD && (
         <AiModelSettings onClose={() => setShowModelSettings(false)}
           showNotice={props.showNotice} />
       )}

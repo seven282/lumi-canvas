@@ -7,7 +7,7 @@
 AI 生成、卡面播放、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.7.16-blue)
+![版本](https://img.shields.io/badge/version-1.7.17-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -25,6 +25,12 @@ AI 生成、卡面播放、资产包与代码/工作流导出，一处完成。
 > 门禁拦截数据库/blobs/.env/白名单外媒体/密钥样式，
 > 本地与 CI 同跑）。商用闭源/SaaS 须另行取得书面商用
 > 授权（见「许可证」）。
+>
+> **双版本**：原版保留 BYOK（填自己的模型 Key）与
+> sendToChat 自用；公开版由 `scripts/make-public.mjs`
+> 从同一份代码生成——无填密钥界面、密钥代码物理隔离
+> 不打包、sendToChat 改复制提示词、打开为空画布。
+> 边界与生成步骤见 [`docs/PUBLIC.md`](docs/PUBLIC.md)。
 
 ## 目录
 

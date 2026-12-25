@@ -4,6 +4,25 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.7.17] - 2026-12-25
+
+### 公开版双版本（原版不动，构建开关裁剪）
+
+- 一份代码双版本：`PUBLIC_BUILD` 开关（client/server flavor）
+  默认关 = 原版（BYOK 填密钥 + sendToChat 自用不变）；
+  `scripts/make-public.mjs` 生成公开版树：开关打开、10 个
+  密钥模块（BYOK/自定义 baseUrl/视频厂商调用/模型设置 UI）
+  物理替换为拒绝桩，不打包进公开版。
+- 公开版无填密钥界面（模型设置/选择器/视频模型配置入口
+  裁掉），sendToChat 改复制提示词文本；服务端 guard 直接
+  拒绝 BYOK/sendToChat action，外部 fetch 白名单（只读
+  自己 blobs/资产），导入校验沿用既有分类+大小守卫。
+- `scripts/check-public.mjs` 敏感面门禁进 check.mjs（本地+
+  CI）：开关默认、服务端拒绝、入口裁剪、复制提示词、fetch
+  白名单、密钥模块隔离清单、README 无资产图。公开版打开
+  为空画布、无作者 lumi 资产；AGPL-3.0 + 商用授权不变。
+  生成与验收步骤见 `docs/PUBLIC.md`。
+
 ## [1.7.16] - 2026-12-25
 
 ### 仓库资产防泄漏审计与门禁
