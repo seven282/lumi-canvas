@@ -36,6 +36,7 @@ import { useDebouncedValue } from "../client/src/hooks/useDebouncedValue";
 import { useExportCode } from "../client/src/hooks/useExportCode";
 import { useExportDocs } from "../client/src/hooks/useExportDocs";
 import { useExports } from "../client/src/hooks/useExports";
+import { useFlowMutations } from "../client/src/hooks/useFlowMutations";
 import { useGenPresets } from "../client/src/hooks/useGenPresets";
 import { useGenerationQueue } from "../client/src/hooks/useGenerationQueue";
 import { useHistory } from "../client/src/hooks/useHistory";
@@ -291,6 +292,7 @@ const HOOKS: [string, HookFn][] = [
   ["useExportCode", useExportCode as HookFn],
   ["useExportDocs", useExportDocs as HookFn],
   ["useExports", useExports as HookFn],
+  ["useFlowMutations", useFlowMutations as HookFn],
   ["useGenPresets", useGenPresets as HookFn],
   ["useGenerationQueue", useGenerationQueue as HookFn],
   ["useHistory", useHistory as HookFn],
