@@ -7,6 +7,10 @@ interface SelectionStats {
   favorites: number;
   width: number;
   height: number;
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
 }
 
 export function selectionStats(
@@ -49,5 +53,11 @@ export function selectionStats(
     favorites,
     width: nodes.length === 0 ? 0 : Math.round(maxX - minX),
     height: nodes.length === 0 ? 0 : Math.round(maxY - minY),
+    // v1.7.21: raw bounds so the multi-select bar reuses this
+    // pass instead of four spread-map scans of its own.
+    minX: nodes.length === 0 ? 0 : minX,
+    minY: nodes.length === 0 ? 0 : minY,
+    maxX: nodes.length === 0 ? 0 : maxX,
+    maxY: nodes.length === 0 ? 0 : maxY,
   };
 }

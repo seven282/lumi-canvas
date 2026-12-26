@@ -57,9 +57,9 @@ export const SET_FAILED_NOTICE = "设置失败，请再试一次";
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.7.20";
+export const APP_VERSION = "1.7.21";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "去冗余减体积 + 热路径单次遍历：看板/日历/清理/框选/智能资产去重复扫描";
+  "去冗余减体积 + 组件层单次遍历：多选栏/生成队列去重复扫描";

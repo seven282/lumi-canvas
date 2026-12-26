@@ -91,3 +91,18 @@ export function batchDoneNotice(
   if (done < total) return `${label}完成，${total - done} ${unit}失败可在队列里重试`;
   return `${label}完成，${done} ${doneSuffix}`;
 }
+
+/** Queue item counts in one pass (v1.7.21): the queue panel
+ *  used to filter the items three times per render (finished,
+ *  failed list, done count in the finished copy). */
+export function queueItemCounts<T extends { status: string }>(
+  items: T[],
+): { done: number; finished: number; failedItems: T[] } {
+  let done = 0;
+  const failedItems: T[] = [];
+  for (const item of items) {
+    if (item.status === "done") done += 1;
+    else if (item.status === "failed") failedItems.push(item);
+  }
+  return { done, finished: done + failedItems.length, failedItems };
+}

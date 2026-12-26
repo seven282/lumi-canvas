@@ -2,7 +2,7 @@ import { memo, type RefObject } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { chromePropsEqual } from "../../lib/memo-chrome";
 import { queueEtaMs, formatDurationMs } from "../../lib/reliability";
-import { generationCostHint } from "../../lib/generation-queue";
+import { generationCostHint, queueItemCounts } from "../../lib/generation-queue";
 import { Button, IconButton } from "../ui/Button";
 import { Badge, Spinner } from "../ui/Feedback";
 import { Check, ChevronDown, Square, RefreshCw, X, AlertTriangle, Clock } from "lucide-react";
@@ -25,9 +25,9 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
             cancel one waiting job or the whole queue, retry failures */}
         {batchGen && (() => {
           const elapsed = Math.max(0, queueNow - batchGen.startedAt);
-          const finishedCount = batchGen.items.filter((i) => i.status === "done" || i.status === "failed").length;
+          const { done: doneCount, finished: finishedCount, failedItems } =
+            queueItemCounts(batchGen.items);
           const eta = batchGen.finished ? null : queueEtaMs(finishedCount, batchGen.total, elapsed);
-          const failedItems = batchGen.items.filter((i) => i.status === "failed");
           const statusMeta = {
             waiting: { label: "排队中", cls: "text-dim" },
             running: { label: "生成中", cls: "text-accent" },
@@ -50,8 +50,8 @@ export const GenerationQueue = memo(function GenerationQueue(props: {
               <p className="u-mf text-sm font-medium">
                 {batchGen.finished
                   ? batchGen.cancelled
-                    ? `${batchGen.label}已取消（${batchGen.items.filter((i) => i.status === "done").length}/${batchGen.total} 完成）`
-                    : `${batchGen.label}完成（${batchGen.items.filter((i) => i.status === "done").length}/${batchGen.total} 成功）`
+                    ? `${batchGen.label}已取消（${doneCount}/${batchGen.total} 完成）`
+                    : `${batchGen.label}完成（${doneCount}/${batchGen.total} 成功）`
                   : `${batchGen.label}队列 ${batchGen.done}/${batchGen.total} · 正在生成「${batchGen.current}」`}
                 {!batchGen.finished && (
                   <span className="block text-xs font-normal text-dim">

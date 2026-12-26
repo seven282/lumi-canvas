@@ -4,6 +4,37 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.7.21] - 2026-12-26
+
+### 去冗余减体积 + 组件层重复扫描审计
+
+- 审计结论（对照 tldraw v5.7.0/v5.6.2 与 Iris）：
+  旧 WebView 兼容已覆盖——`Intl.Segmenter` 等新
+  API 零使用且 `scripts/lint-compat.mjs` 棘轮禁用
+  直用（clipboard/ResizeObserver/pointer capture
+  走 `lib/compat.ts` 特性检测回退），无缺口可补；
+  tooltip 显示偏好已存在（`lib/tooltip.ts`
+  持久化开关）；对齐菜单已有双轴居中
+  （center-both，v1.5.9）。三项均不重复建设、
+  不新增入口，改走去冗余下一层。
+- 组件层单次遍历（行为/文案逐字等价，接
+  v1.7.20 明确保留的下一层）：多选栏包围盒四趟
+  spread-map 扫描、第二次框选统计扫描与三处
+  `some(hasCardImage)` 合并为一次
+  `selectionStats`（新增原始包围盒字段，
+  `withImage > 0` 与原门控同谓词）；生成队列
+  三趟 `items.filter`（已完成数/失败列表/完成
+  文案计数）合并为 `queueItemCounts` 一趟。
+- 新增等价回归测试（包围盒/有图门控/队列计数
+  与多扫描版逐项一致 + 源码守卫防重复扫描
+  回潮）；不新增入口、不删功能、不动数据结构。
+- 脚手架残留清理：package.json 去 recharts/zod
+  与 /home file: 路径，lucide/lottie 回 npm 精确
+  版本，version/license 齐全；bun.lock 同步干净版。
+- 2,770 个测试通过（196 文件），总行覆盖 95.47%
+  （不缩分母）；JS 1474/1484KB、CSS 105/107KB，
+  预算未抬。旧 Android/Windows 真机待检查。
+
 ## [1.7.20] - 2026-12-26
 
 ### 去冗余减体积 + 渲染热路径重复扫描审计

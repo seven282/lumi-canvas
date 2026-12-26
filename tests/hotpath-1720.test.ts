@@ -126,9 +126,11 @@ describe("v1.7.20 热路径单次遍历等价", () => {
         { kind: "note", count: 1 },
       ],
       withImage: 1, favorites: 2, width: 220, height: 70,
+      minX: -10, minY: 0, maxX: 210, maxY: 70,
     });
     expect(selectionStats([])).toEqual({
       total: 0, byKind: [], withImage: 0, favorites: 0, width: 0, height: 0,
+      minX: 0, minY: 0, maxX: 0, maxY: 0,
     });
   });
 

@@ -1,6 +1,6 @@
 // Component engineering: extracted from App.tsx — see docs/COMPONENTS.md.
  import { makeChromePropsEqual } from "../../lib/memo-chrome";
-import { GENERATABLE_KINDS, type SetBoolState, type Setter, type VoidFn, type CloseMenusFn, type RunBatchGenerateFn, type NodesFn, type SetCardStatusFn, type SetCardDueFn, type SetSelectedId } from "../../lib/app-shared"; import { clamp } from "../../lib/primitives"; import { hasCardImage } from "../../lib/card-layers";
+import { GENERATABLE_KINDS, type SetBoolState, type Setter, type VoidFn, type CloseMenusFn, type RunBatchGenerateFn, type NodesFn, type SetCardStatusFn, type SetCardDueFn, type SetSelectedId } from "../../lib/app-shared"; import { clamp } from "../../lib/primitives";
 import type { AlignMode } from "../../lib/layout-smart";
 import type { FlipAxis } from "../../lib/card-flip";
 import { isLayerLocked } from "../../lib/node-utils";
@@ -66,10 +66,11 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                 删除直达，复制、收藏、置顶收进「更多」。 */}
             {!readOnly && selectedIds.length > 1 && selectedNodes.length > 1 &&
               (() => {
-                const minX = Math.min(...selectedNodes.map((n) => n.x));
-                const minY = Math.min(...selectedNodes.map((n) => n.y));
-                const maxX = Math.max(...selectedNodes.map((n) => n.x + n.w),);
-                const maxY = Math.max(...selectedNodes.map((n) => n.y + n.h),);
+                // v1.7.21: one stats pass feeds bounds + counts +
+                // has-image gates (was 4 spread-map scans, a second
+                // stats scan and 3 hasCardImage scans per render).
+                const stats = selectionStats(selectedNodes);
+                const { minX, minY, maxX, maxY } = stats;
                 const k = viewport.k;
                 const counter = clamp(1 / k, 0.4, 3.5);
                 const cx = (minX + maxX) / 2;
@@ -113,7 +114,6 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                     >
                       <ScrollRow label="批量操作" tone="dark" size="sm" className="u-mf" contentClassName="items-center gap-0.5">
                         {(() => {
-                          const stats = selectionStats(selectedNodes);
                           const kinds = stats.byKind .slice(0, 3)
                             .map(({ kind, count }) => `${KIND_META[kind as keyof typeof KIND_META]?.label ?? kind} ${count}`)
                             .join(" · ");
@@ -140,7 +140,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             <Sparkles size={ICON_SIZE.md} className="text-cat-orange" />
                           </DarkBarButton>
                         )}
-                        {selectedNodes.some((n) => hasCardImage(n)) && (
+                        {stats.withImage > 0 && (
                           <DarkBarButton
                             type="button"
                             aria-label="批量导出透明 PNG 打包 ZIP"
@@ -153,7 +153,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             <Download size={ICON_SIZE.md} />
                           </DarkBarButton>
                         )}
-                        {selectedNodes.some((n) => hasCardImage(n)) && (
+                        {stats.withImage > 0 && (
                           <DarkBarButton
                             type="button"
                             aria-label="批量导出动态表情包 GIF 打包 ZIP"
@@ -322,7 +322,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                                 <Ungroup size={ICON_SIZE.sm} className="shrink-0" /> 解组
                               </MenuItem>
                             )}
-                            {selectedNodes.some((n) => hasCardImage(n)) && (
+                            {stats.withImage > 0 && (
                               <>
                                 <MenuItem type="button" role="menuitem" aria-label="批量打水印：给所选有图卡加同一个水印导出 ZIP"  onClick={() => { setShowBatchMore(false); onBatchImageTool("watermark", selectedNodes); }}>
                                   <Stamp size={ICON_SIZE.sm} className="shrink-0" /> 批量打水印
