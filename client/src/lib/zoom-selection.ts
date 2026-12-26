@@ -1,7 +1,5 @@
-// Zoom to selection: fit viewport to selected cards.
-// selectionBounds is also the shared one-pass bounding box
-// (v1.7.22): snap/align/flip/frame/PNG-export/size-extend
-// reuse it instead of four spread-map scans each.
+// Zoom to selection. selectionBounds: shared one-pass bounding
+// box (v1.7.22) for snap/align/flip/frame/PNG-export/size-extend.
 import { clamp } from "./primitives";
 import type { Viewport } from "./types";
 
@@ -25,8 +23,7 @@ interface ZoomBounds {
   maxY: number;
 }
 
-/** Bounding box of the rects, or null when there is nothing to frame (empty selection, or every rect non-finite).
- *  Negative w/h normalise instead of inverting the box. */
+/** Bounding box, or null if empty/all non-finite. Negative w/h normalise. */
 export function selectionBounds(rects: ZoomRect[]): ZoomBounds | null {
   let bounds: ZoomBounds | null = null;
   for (const r of rects) {
@@ -47,8 +44,7 @@ export function selectionBounds(rects: ZoomRect[]): ZoomBounds | null {
   return bounds;
 }
 
-/** Chrome insets the framed box must clear: header pills on top, left rail / asset column on the sides, dock + zoom
- *  below. These insets are the margin around the framed selection. */
+/** Chrome insets (header/rail/dock) the framed box must clear. */
 export function chromeInsets(viewWidth: number): {
   side: number;
   top: number;

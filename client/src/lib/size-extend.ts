@@ -67,9 +67,8 @@ export function baseTitleOf(title: string): string {
   return base || "未命名";
 }
 
-/** Plan every copy: columns = sizes, rows = source cards, grid starting right of the selection bounding box.
- *  Unknown preset keys are ignored; no sizes or no sources plans nothing. `templateFromFirst` templates
- *  colour/tags/collection from the first source onto all copies. */
+/** Plan copies: columns=sizes, rows=sources, grid right of the
+ *  selection box. Unknown presets ignored. */
 export function sizeExtendPlan(
   sources: ExtendSource[],
   presetKeys: string[],

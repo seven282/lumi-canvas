@@ -11,7 +11,7 @@ import type { CanvasEdge, CanvasNode } from "./types";
 import { corridorObstacles, createSharedDecode, mapWithConcurrency, pngExportScale } from "./canvas-png-scale";
 import { drawFlippedImage, flipStateOf } from "./card-flip";
 import { selectionBounds } from "./zoom-selection";
-/** Yield to the next frame so a big-board draw loop cannot freeze the page in one long task. */
+/** Yield a frame so big-board drawing cannot freeze the page. */
 function nextFrame(): Promise<void> {
   return new Promise((resolve) => {
     if (typeof requestAnimationFrame === "function") {
@@ -29,7 +29,7 @@ export async function renderCanvasPng(
   const bounds = selectionBounds(nodes); // empty -> readable error, no Infinity canvas
   if (!bounds) throw new Error("画布为空，无法导出图片");
   const css = getComputedStyle(document.documentElement);
-  // Fallbacks come from lib/tokens (mirroring tokens.css) so they cannot drift from the token values again.
+  // Fallbacks from lib/tokens (mirrors tokens.css), no drift.
   const token = (name: string) =>
     css.getPropertyValue(name).trim() || LIGHT_TOKEN_FALLBACK[name] || "";
   const bg = token("--canvas");

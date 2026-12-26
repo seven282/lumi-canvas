@@ -1,13 +1,7 @@
-// Card flip （水平 / 垂直翻转， v1.6.84): image-bearing cards and
-// shape cards mirror their picture / shape only — card text,
-// labels and chrome never mirror, so words stay readable.
-// State lives in the card's existing data JSON (flipH / flipV
-// === "1"); old cards without the fields are unflipped. No
-// schema change. Multi-selection flip mirrors every movable
-// card's position around the selection centre and toggles the
-// flippable ones; text cards only travel. Locked cards
-// (layerLocked, or a locked character/subject reference) and
-// frames never move — same guard family as align (planAlign).
+// Card flip （水平/垂直翻转）: picture/shape mirrors only — text
+// never mirrors. State in data JSON (flipH/flipV==="1"). Multi-
+// flip mirrors movable cards around the selection centre; locked
+// cards and frames never move (same guard as planAlign).
 import type { Kind, StringMap } from "./types";
 import { selectionBounds } from "./zoom-selection";
 
@@ -18,9 +12,8 @@ export interface FlipState {
   v: boolean;
 }
 
-/** Kinds whose picture/shape can mirror (canFlip opt-in, tldraw-style).
- *  Shot covers stay out: the canvas PNG export does not draw them,
- *  so a flipped cover would export unflipped. */
+/** Kinds whose picture/shape can mirror. Shot covers stay out
+ *  (PNG export does not draw them). */
 const FLIPPABLE_KINDS: readonly Kind[] = [
   "image",
   "character",
