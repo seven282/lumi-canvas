@@ -1,11 +1,11 @@
 import type { AssetsTab, NodeFn } from "../../lib/app-shared"; import { buildSearchIndex, searchIndexQuery } from "../../lib/search-index";
 import { orderSearchHits, searchHitCountLabel } from "../../lib/search-hits";
 import { KIND_META } from "../../lib/kind-meta";
-import { frameMembers, groupShownByFrame, isFavorite, tagsOf } from "../../lib/node-utils";
+import { groupShownByFrame, isFavorite, tagsOf } from "../../lib/node-utils";
 import { CARD_COLORS, ICON_SIZE } from "../../lib/tokens";
 import { COLOR_MARKS } from "../../lib/batch-edit";
 import { assetUsageCounts, similarNodes, smartGroupsOf, sameNodeContent, smartTagCounts, smartTagsOf, sortAssets, type AssetSortMode } from "../../lib/smart-assets";
-import { assetListMarkdown, collectionCounts, collectionOf } from "../../lib/collections";
+import { assetListMarkdown, collectionOf } from "../../lib/collections";
 import { exportStamp, saveNoticeText, saveTextFile, MARKDOWN_MIME } from "../../lib/save-file";
 import type { CanvasEdge, CanvasNode, Kind } from "../../lib/types";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
@@ -22,7 +22,7 @@ import { smartAlbums, type SmartAlbum } from "../../lib/smart-album";
 import { cardStatusOf } from "../../lib/card-status";
 import { ChevronDown, ChevronUp, Download, FolderHeart, Layers, Search, SlidersHorizontal, Sparkles, Star, X } from "lucide-react";
 import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from "react";
-/** Card-search navigation state, owned by the canvas so it outlives the asset panel (see the floating capsule). */
+/** Card-search nav state, owned by the canvas (outlives panel). */
 export interface CardSearchNav {
   boardId: number | null;
   query: string;
@@ -71,57 +71,62 @@ export function AssetList(props: {
     return stableRef.current;
   }, [props.nodes]);
   const usageCounts = useMemo(() => assetUsageCounts(stableNodes, props.edges), [stableNodes, props.edges]);
-  // Big boards: render in slices so opening the list stays instant.
   const [visibleLimit, setVisibleLimit] = useState(150);
-  // #614: a new board/filter starts from the first slice again;
-  // the cap keeps thousands of rows out of the DOM on old phones.
+  // #614: new board/filter restarts slicing (old-phone DOM cap).
   const filterKey = [props.boardId, query, kindFilter, tagFilter, favOnly,
     collectionFilter, colorFilter, cleanupFilter?.key, statusFilter,
     albumFilter?.key].join("|");
   const [limitKey, setLimitKey] = useState(filterKey);
   if (limitKey !== filterKey) { setLimitKey(filterKey); setVisibleLimit(150); }
   const order: Kind[] = ["frame", "ui", "text", "shape", "subject", "character", "audio", "lottie", "ipadapter", "instantid", "shot", "prompt", "image", "comment", "note"];
-  const allTags = useMemo(() => [...new Set(stableNodes.flatMap((n) => tagsOf(n)))].sort((a, b) => a.localeCompare(b, "zh-CN")), [stableNodes]);
-  const favCount = useMemo(() => stableNodes.filter((n) => isFavorite(n)).length, [stableNodes]);
-  // Derived tags (not saved on cards): filter chips + search merge.
-  const smartTags = useMemo(() => smartTagCounts(stableNodes, allTags), [stableNodes, allTags]);
+  // v1.7.23 one-pass derivations (was ~9 traversals).
+  const derived = useMemo(() => {
+    const tagsById = new Map<number, string[]>(), smartById = new Map<number, string[]>();
+    const tagSet = new Set<string>(), kindsPresent = new Set<Kind>(), colorsPresent = new Set<string>();
+    const collMap = new Map<string, number>();
+    let favCount = 0;
+    for (const n of stableNodes) {
+      const tags = tagsOf(n);
+      tagsById.set(n.id, tags); smartById.set(n.id, smartTagsOf(n));
+      for (const t of tags) tagSet.add(t);
+      if (isFavorite(n)) favCount++;
+      kindsPresent.add(n.kind); colorsPresent.add(n.color);
+      const c = collectionOf(n); if (c) collMap.set(c, (collMap.get(c) ?? 0) + 1);
+    }
+    return { tagsById, smartById, favCount, kindsPresent, colorsPresent,
+      allTags: [...tagSet].sort((a, b) => a.localeCompare(b, "zh-CN")),
+      collections: [...collMap.entries()].map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "zh-CN")) };
+  }, [stableNodes]);
+  const { allTags, favCount, kindsPresent, colorsPresent, collections, tagsById, smartById } = derived;
+  const smartTags = useMemo(() => smartTagCounts(stableNodes, allTags, 8, smartById), [stableNodes, allTags, smartById]);
   const similarFor = props.nodes.find((n) => n.id === similarForId) ?? null;
   const similar = useMemo(() => (similarFor ? similarNodes(similarFor, stableNodes) : []), [similarFor, stableNodes]);
-  const kindsPresent = useMemo(() => new Set(stableNodes.map((n) => n.kind)), [stableNodes]);
-  const colorsPresent = useMemo(() => new Set(stableNodes.map((n) => n.color)), [stableNodes]);
-  const collections = useMemo(() => collectionCounts(stableNodes), [stableNodes]);
-  const tagEntries = useMemo(() => tagCloud(stableNodes, (n) => tagsOf(n as CanvasNode)), [stableNodes]);
-  const cleanup = useMemo(() => cleanupSuggestions(stableNodes, props.edges, (n) => tagsOf(n as CanvasNode)), [stableNodes, props.edges]);
+  const tagEntries = useMemo(() => tagCloud(stableNodes, (n) => tagsById.get((n as CanvasNode).id) ?? []), [stableNodes, tagsById]);
+  const cleanup = useMemo(() => cleanupSuggestions(stableNodes, props.edges, (n) => tagsById.get(n.id) ?? []), [stableNodes, props.edges, tagsById]);
   const albums = useMemo(() => (albumView ? smartAlbums(stableNodes, Date.now()) : []), [albumView, stableNodes]);
   const nodeById = useMemo(() => new Map(stableNodes.map((n) => [n.id, n])), [stableNodes]);
-  const assetSearchIndex = useMemo(
-    () =>
-      buildSearchIndex(
-        stableNodes.map((n) => ({
-          id: n.id,
-          title: n.title || "",
-          tags: [...tagsOf(n), ...smartTagsOf(n)].join(" "),
-          kind: n.kind,
-          color: n.color,
-          kindLabel: KIND_META[n.kind].label,
-          fieldValues: Object.entries(n.data).filter(([k]) => k !== "uiDesign" && k !== "layers").map(([, v]) => v),
-        })),
-      ),
-    [stableNodes],
-  );
+  const assetSearchIndex = useMemo(() => buildSearchIndex(stableNodes.map((n) => ({
+    id: n.id, title: n.title || "", kind: n.kind, color: n.color,
+    tags: [...(tagsById.get(n.id) ?? []), ...(smartById.get(n.id) ?? [])].join(" "),
+    kindLabel: KIND_META[n.kind].label,
+    fieldValues: Object.entries(n.data).filter(([k]) => k !== "uiDesign" && k !== "layers").map(([, v]) => v),
+  }))), [stableNodes, tagsById, smartById]);
   const matchedIds = useMemo(() => query.trim() ? new Set(searchIndexQuery(assetSearchIndex, query, props.nodes.length).map((hit) => hit.id)) : null, [assetSearchIndex, query, props.nodes.length]);
-  const filtered = useMemo(() => props.nodes.filter((n) => {
-    if (kindFilter !== "all" && n.kind !== kindFilter) return false;
-    if (tagFilter && !tagsOf(n).includes(tagFilter) && !smartTagsOf(n).includes(tagFilter)) return false;
-    if (favOnly && !isFavorite(n)) return false;
-    if (collectionFilter && collectionOf(n) !== collectionFilter) return false;
-    if (colorFilter && n.color !== colorFilter) return false;
-    if (cleanupFilter && !cleanupFilter.nodeIds.includes(n.id)) return false;
-    if (statusFilter && (cardStatusOf(n.data)?.key ?? "none") !== statusFilter) return false;
-    if (albumFilter && !albumFilter.nodeIds.includes(n.id)) return false;
-    return matchedIds == null || matchedIds.has(n.id);
-  }), [props.nodes, kindFilter, tagFilter, favOnly, collectionFilter, colorFilter, cleanupFilter, statusFilter, albumFilter, matchedIds]);
-  // panel closes; the current hit survives list changes as long as it is still a hit.
+  const filtered = useMemo(() => {
+    const cleanupIds = cleanupFilter ? new Set(cleanupFilter.nodeIds) : null;
+    const albumIds = albumFilter ? new Set(albumFilter.nodeIds) : null;
+    return props.nodes.filter((n) => {
+      if (kindFilter !== "all" && n.kind !== kindFilter) return false;
+      if (tagFilter && !(tagsById.get(n.id) ?? tagsOf(n)).includes(tagFilter) && !(smartById.get(n.id) ?? smartTagsOf(n)).includes(tagFilter)) return false;
+      if (favOnly && !isFavorite(n)) return false;
+      if (collectionFilter && collectionOf(n) !== collectionFilter) return false;
+      if (colorFilter && n.color !== colorFilter) return false;
+      if ((cleanupIds && !cleanupIds.has(n.id)) || (albumIds && !albumIds.has(n.id))) return false;
+      if (statusFilter && (cardStatusOf(n.data)?.key ?? "none") !== statusFilter) return false;
+      return matchedIds == null || matchedIds.has(n.id);
+    });
+  }, [props.nodes, kindFilter, tagFilter, favOnly, collectionFilter, colorFilter, cleanupFilter, statusFilter, albumFilter, matchedIds, tagsById, smartById]);
   const searchHits = useMemo(() => (query.trim() ? orderSearchHits(filtered) : []), [query, filtered]);
   const searchHitIds = searchHits.map((n) => n.id);
   const searchHitKey = searchHitIds.join(",");
@@ -132,8 +137,7 @@ export function AssetList(props: {
     const wasSearching = prevQueryRef.current !== "";
     prevQueryRef.current = q;
     if (!q) {
-      // Only clear when the user cleared a search in this panel;
-      // a fresh mount (panel reopened) must not wipe the capsule.
+      // Only a user-cleared search wipes the capsule, not remount.
       if (wasSearching) onSearchNavChange(null);
       return;
     }
@@ -152,7 +156,6 @@ export function AssetList(props: {
     props.searchNav && props.searchNav.boardId === props.boardId ? props.searchNav.currentId : null;
   const currentHitIndex =
     currentHitId == null ? -1 : searchHitIds.indexOf(currentHitId);
-  // Keep the current hit's row in view while stepping.
   useEffect(() => {
     if (currentHitId == null) return;
     document
@@ -160,8 +163,7 @@ export function AssetList(props: {
       ?.scrollIntoView({ block: "nearest" });
   }, [currentHitId]);
 
-  // Jimeng grouping: cards inside a frame list under that frame's
-  // title (indented, thumbnail + name); the rest group by kind.
+  // Frame members list under their frame; rest group by kind.
   const shown = useMemo(() => sortAssets(filtered, sortMode, usageCounts).slice(0, visibleLimit), [filtered, sortMode, usageCounts, visibleLimit]);
   const frames = useMemo(() => shown.filter((n) => n.kind === "frame"), [shown]);
   const smartGroups = useMemo(() => (smartGroup ? smartGroupsOf(shown) : []), [smartGroup, shown]);
@@ -189,7 +191,7 @@ export function AssetList(props: {
       onToggleSimilar={(id) => setSimilarForId((cur) => (cur === id ? null : id))}
       sortMode={sortMode}
       usageCount={usageCounts.get(n.id) ?? 0}
-      frameMemberCount={n.kind === "frame" ? frameMembers(n, props.nodes).length : 0}
+      frameMemberCount={n.kind === "frame" ? (grouping.memberCounts.get(n.id) ?? 0) : 0}
       onFocus={props.onFocus}
       onPreview={props.onPreview}
       onToggleHidden={props.onToggleHidden}

@@ -57,7 +57,7 @@ export const SET_FAILED_NOTICE = "设置失败，请再试一次";
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.7.22";
+export const APP_VERSION = "1.7.23";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */

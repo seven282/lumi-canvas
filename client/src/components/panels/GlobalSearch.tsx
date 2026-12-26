@@ -1,4 +1,3 @@
-// in lib/core (parseSearchQuery) and is shared with the asset-list search.
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -18,9 +17,6 @@ import { DialogHeader, DialogPanel } from "../ui/Dialog";
 import { EmptyState, Spinner } from "../ui/Feedback";
 import { Input } from "../ui/Input";
 
-/* ---- Round 5 components: onboarding, global search, empty states,
-   resilient images ---- */
-
 interface SearchItem {
   key: string;
   title: string;
@@ -32,8 +28,18 @@ interface SearchItem {
   insertId?: number;
 }
 
-/** Global search (Ctrl/Cmd+K): cards, prompts, tags and projects in
- *  one palette; empty query shows recent + favourite/pinned cards. */
+function useRecentList(key: string, parse: (raw: string | null) => string[]) {
+  const [list, setList] = useState<string[]>(() => {
+    try { return parse(window.localStorage.getItem(key)); } catch { return []; }
+  });
+  const persist = useCallback((next: string[]) => {
+    setList(next);
+    try { window.localStorage.setItem(key, JSON.stringify(next)); } catch { /* best-effort */ }
+  }, [key]);
+  return [list, persist] as const;
+}
+
+/** Global search (Ctrl/Cmd+K) palette: cards/tags/projects/commands. */
 export function GlobalSearch(props: {
   nodes: CanvasNode[];
   boards: Board[];
@@ -48,35 +54,12 @@ export function GlobalSearch(props: {
 }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
-    try {
-      return parseRecentSearches(window.localStorage.getItem("canvas-recent-searches"));
-    } catch {
-      return [];
-    }
-  });
-  const persistRecentSearches = useCallback((next: string[]) => {
-    setRecentSearches(next);
-    try {
-      window.localStorage.setItem("canvas-recent-searches", JSON.stringify(next));
-    } catch { /* best-effort */ }
-  }, []);
-  const [recentCommands, setRecentCommands] = useState<string[]>(() => {
-    try {
-      return parseRecentCommands(window.localStorage.getItem("canvas-recent-commands"));
-    } catch {
-      return [];
-    }
-  });
-  const persistRecentCommands = useCallback((next: string[]) => {
-    setRecentCommands(next);
-    try {
-      window.localStorage.setItem("canvas-recent-commands", JSON.stringify(next));
-    } catch { /* best-effort */ }
-  }, []);
+  const [recentSearches, persistRecentSearches] =
+    useRecentList("canvas-recent-searches", parseRecentSearches);
+  const [recentCommands, persistRecentCommands] =
+    useRecentList("canvas-recent-commands", parseRecentCommands);
   const inputRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => { inputRef.current?.focus({ preventScroll: true }); }, []);
-  // whole library (up to 5000 rows) into the browser.
   const debouncedQ = useDebouncedValue(query.trim());
   const library = useQuery({
     queryKey: ["library-search", debouncedQ],
@@ -85,26 +68,35 @@ export function GlobalSearch(props: {
     retry: 1,
     staleTime: 60_000,
   });
-  const boardName = useCallback(
-    (id: number) => props.boards.find((b) => b.id === id)?.name ?? "项目",
+  const boardNames = useMemo(
+    () => new Map(props.boards.map((b) => [b.id, b.name])),
     [props.boards],
   );
-  const q = query.trim().toLowerCase();
-  const searchIndex = useMemo(
-    () =>
-      buildSearchIndex(
-        props.nodes.map((n) => ({
-          id: n.id,
-          title: n.title || "",
-          tags: tagsOf(n).join(" "),
-          kind: n.kind,
-          color: n.color,
-          kindLabel: KIND_META[n.kind].label,
-          fieldValues: Object.entries(n.data).filter(([k]) => k !== "uiDesign" && k !== "layers").map(([, v]) => v),
-        })),
-      ),
-    [props.nodes],
+  const boardName = useCallback(
+    (id: number) => boardNames.get(id) ?? "项目",
+    [boardNames],
   );
+  const q = query.trim().toLowerCase();
+  // v1.7.23: index/suggest/byId/frequent, one pass per board.
+  const { searchIndex, suggestCards, byId, frequent } = useMemo(() => {
+    const byId = new Map<number, CanvasNode>();
+    const suggestCards: { title: string; kind: Kind; kindLabel: string; tags: string[] }[] = [];
+    const frequent: CanvasNode[] = [];
+    const entries = props.nodes.map((n) => {
+      byId.set(n.id, n);
+      const tags = tagsOf(n);
+      const kindLabel = KIND_META[n.kind].label;
+      suggestCards.push({ title: n.title || "", kind: n.kind, kindLabel, tags });
+      if (frequent.length < 6 && (isFavorite(n) || isPinned(n)))
+        frequent.push(n);
+      return {
+        id: n.id, title: n.title || "", tags: tags.join(" "),
+        kind: n.kind, color: n.color, kindLabel,
+        fieldValues: Object.entries(n.data).filter(([k]) => k !== "uiDesign" && k !== "layers").map(([, v]) => v),
+      };
+    });
+    return { searchIndex: buildSearchIndex(entries), suggestCards, byId, frequent };
+  }, [props.nodes]);
 
   const sections = useMemo(() => {
     const out: { label: string; items: SearchItem[]; action?: { label: string; run: () => void } }[] = [];
@@ -119,9 +111,7 @@ export function GlobalSearch(props: {
         c.run();
       },
     });
-    // Empty query: recent commands get their own group and leave the
-    // fixed list (one entry per command). With a query, matched
-    // commands keep the same matching, recent ones first.
+    // Empty query: recent commands leave the fixed list.
     const split = q ? null : splitRecentCommands(recentCommands, props.commands, 6);
     const recentCommandItems: SearchItem[] = (split?.recent ?? []).map(toCommandItem);
     const commandItems: SearchItem[] = (
@@ -132,12 +122,6 @@ export function GlobalSearch(props: {
             recentCommands,
           ).slice(0, 8)
     ).map(toCommandItem);
-    const suggestCards = props.nodes.map((n) => ({
-      title: n.title || "",
-      kind: n.kind,
-      kindLabel: KIND_META[n.kind].label,
-      tags: tagsOf(n),
-    }));
     const suggestionItems = (list: ReturnType<typeof emptyQuerySuggestions>): SearchItem[] =>
       list.map((sug) => ({
         key: `sug-${sug.query}`,
@@ -146,6 +130,12 @@ export function GlobalSearch(props: {
         icon: <Sparkles size={ICON_SIZE.sm} />,
         run: () => setQuery(sug.query),
       }));
+    const boardItem = (b: Board): SearchItem => ({
+      key: `board-${b.id}`, title: b.name,
+      subtitle: b.id === props.activeBoardId ? "当前项目" : "切换到这个项目",
+      icon: <Layers size={ICON_SIZE.sm} />,
+      run: () => props.onSwitchBoard(b.id),
+    });
     const nodeItem = (n: CanvasNode, subtitle: string): SearchItem => ({
       key: `node-${n.id}`,
       title: n.title || KIND_META[n.kind].label,
@@ -174,7 +164,7 @@ export function GlobalSearch(props: {
       const smart = suggestionItems(emptyQuerySuggestions(suggestCards));
       if (smart.length > 0) out.push({ label: "智能建议（本项目常用）", items: smart });
       const recentItems: SearchItem[] = props.recent
-        .filter((r) => props.boards.some((b) => b.id === r.boardId))
+        .filter((r) => boardNames.has(r.boardId))
         .slice(0, 6)
         .map((r) => ({
           key: `recent-${r.boardId}-${r.nodeId}`,
@@ -185,14 +175,13 @@ export function GlobalSearch(props: {
         }));
       if (recentItems.length > 0)
         out.push({ label: "最近使用", items: recentItems });
-      const frequent = props.nodes .filter((n) => isFavorite(n) || isPinned(n)) .slice(0, 6)
-        .map((n) =>
+      const frequentItems = frequent.map((n) =>
           nodeItem(
             n,
             `${KIND_META[n.kind].label}${isPinned(n) ? " · 已置顶" : ""}${isFavorite(n) ? " · 已收藏" : ""}`,
           ),
         );
-      if (frequent.length > 0) out.push({ label: "常用卡片", items: frequent });
+      if (frequentItems.length > 0) out.push({ label: "常用卡片", items: frequentItems });
       if (recentCommandItems.length > 0)
         out.push({
           label: "最近命令",
@@ -200,17 +189,7 @@ export function GlobalSearch(props: {
           items: recentCommandItems,
         });
       if (commandItems.length > 0) out.push({ label: "命令（输入 > 只看命令）", items: commandItems });
-      out.push({
-        label: "项目",
-        items: props.boards.map((b) => ({
-          key: `board-${b.id}`,
-          title: b.name,
-          subtitle:
-            b.id === props.activeBoardId ? "当前项目" : "切换到这个项目",
-          icon: <Layers size={ICON_SIZE.sm} />,
-          run: () => props.onSwitchBoard(b.id),
-        })),
-      });
+      out.push({ label: "项目", items: props.boards.map(boardItem) });
       return out;
     }
     if (query.trim().startsWith(">")) {
@@ -218,9 +197,6 @@ export function GlobalSearch(props: {
       return out;
     }
     if (commandItems.length > 0) out.push({ label: "命令", items: commandItems });
-    // Prebuilt index (normalised once per board change) instead of
-    // re-joining every field of every card on each keystroke.
-    const byId = new Map(props.nodes.map((n) => [n.id, n]));
     const scored = searchIndexQuery(searchIndex, q, 12)
       .map((hit) => {
         const n = byId.get(hit.id);
@@ -270,18 +246,10 @@ export function GlobalSearch(props: {
       out.push({ label: "资产（点开跳转原卡）", items: others });
     const boardHits = props.boards
       .filter((b) => matchesAllTerms(b.name, q, ""))
-      .map(
-        (b): SearchItem => ({
-          key: `board-${b.id}`,
-          title: b.name,
-          subtitle: b.id === props.activeBoardId ? "当前项目" : "切换到这个项目",
-          icon: <Layers size={ICON_SIZE.sm} />,
-          run: () => props.onSwitchBoard(b.id),
-        }),
-      );
+      .map(boardItem);
     if (boardHits.length > 0) out.push({ label: "项目", items: boardHits });
     return out;
-  }, [q, query, props.nodes, props.boards, props.recent, props.activeBoardId, props.commands, props.onClose, props.onJump, props.onSwitchBoard, props.onInsert, library.data, searchIndex, recentSearches, persistRecentSearches, recentCommands, persistRecentCommands, boardName]);
+  }, [q, query, props.nodes, props.boards, props.recent, props.activeBoardId, props.commands, props.onClose, props.onJump, props.onSwitchBoard, props.onInsert, library.data, searchIndex, suggestCards, byId, frequent, boardNames, recentSearches, persistRecentSearches, recentCommands, persistRecentCommands, boardName]);
 
   const flat = sections.flatMap((sec) => sec.items);
   const runItem = (item: SearchItem | undefined) => {

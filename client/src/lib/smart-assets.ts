@@ -62,11 +62,12 @@ export function smartTagCounts(
   nodes: SmartAssetNode[],
   manualTags: string[],
   limit = 8,
+  precomputed?: Map<number, string[]>,
 ): { tag: string; count: number }[] {
   const manual = new Set(manualTags);
   const counts = new Map<string, number>();
   for (const node of nodes) {
-    for (const tag of smartTagsOf(node)) {
+    for (const tag of precomputed?.get(node.id) ?? smartTagsOf(node)) {
       if (manual.has(tag)) continue;
       counts.set(tag, (counts.get(tag) ?? 0) + 1);
     }

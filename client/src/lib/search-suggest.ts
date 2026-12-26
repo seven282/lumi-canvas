@@ -13,14 +13,20 @@ export interface SuggestCard {
   tags: string[];
 }
 
-function topCounts(values: string[], limit: number): [string, number][] {
-  const counts = new Map<string, number>();
-  for (const v of values) {
-    const key = v.trim();
-    if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
+// v1.7.23 one-pass tag+kind counts; desc, ties first-seen.
+function countCards(cards: SuggestCard[]) {
+  const tags = new Map<string, number>(), kinds = new Map<string, number>();
+  const bump = (m: Map<string, number>, v: string) => {
+    const k = v.trim();
+    if (k) m.set(k, (m.get(k) ?? 0) + 1);
+  };
+  for (const c of cards) {
+    for (const t of c.tags) bump(tags, t);
+    bump(kinds, c.kindLabel);
   }
-  // Count desc; ties keep first-seen order (stable sort).
-  return [...counts.entries()] .sort((a, b) => b[1] - a[1]) .slice(0, limit);
+  const sorted = (m: Map<string, number>) =>
+    [...m.entries()].sort((a, b) => b[1] - a[1]);
+  return { tags: sorted(tags), kinds: sorted(kinds) };
 }
 
 /** Empty-query suggestions: the board's own vocabulary, most used
@@ -28,14 +34,15 @@ function topCounts(values: string[], limit: number): [string, number][] {
 export function emptyQuerySuggestions(
   cards: SuggestCard[],
 ): SearchSuggestion[] {
-  const tags = topCounts(cards.flatMap((c) => c.tags), 4).map(
+  const counts = countCards(cards);
+  const tags = counts.tags.slice(0, 4).map(
     ([tag, n]): SearchSuggestion => ({
       query: `#${tag}`,
       label: `#${tag}`,
       hint: `${n} 张卡带这个标签`,
     }),
   );
-  const kinds = topCounts(cards.map((c) => c.kindLabel), 3).map(
+  const kinds = counts.kinds.slice(0, 3).map(
     ([label, n]): SearchSuggestion => ({
       query: `类型:${label}`,
       label: `只看${label}`,
@@ -75,13 +82,14 @@ export function querySuggestions(
       out.push(s);
     }
   };
-  const allTags = topCounts(cards.flatMap((c) => c.tags), 40);
+  const counts = countCards(cards);
+  const allTags = counts.tags.slice(0, 40);
   for (const [tag, n] of allTags) {
     if (tag.toLowerCase().includes(q.replace(/^#/, ""))) {
       push({ query: `#${tag}`, label: `#${tag}`, hint: `标签 · ${n} 张` });
     }
   }
-  for (const [label, n] of topCounts(cards.map((c) => c.kindLabel), 20)) {
+  for (const [label, n] of counts.kinds.slice(0, 20)) {
     if (label.includes(q) || q.includes(label)) {
       push({ query: `类型:${label}`, label: `只看${label}`, hint: `${n} 张` });
     }

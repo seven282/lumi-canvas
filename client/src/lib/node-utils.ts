@@ -183,13 +183,16 @@ export function groupShownByFrame(
   shown: CanvasNode[],
 ): {
   membersByFrameId: Map<number, CanvasNode[]>;
+  memberCounts: Map<number, number>;
   groupedIds: Set<number>;
   ungrouped: CanvasNode[];
 } {
   const shownIds = new Set(shown.map((n) => n.id));
   const membersByFrameId = new Map<number, CanvasNode[]>();
+  const memberCounts = new Map<number, number>();
   const groupedIds = new Set<number>();
   for (const [frameId, members] of frameMembersById(nodes)) {
+    memberCounts.set(frameId, members.length);
     if (!shownIds.has(frameId)) continue;
     const visible = members.filter((m) => shownIds.has(m.id));
     membersByFrameId.set(frameId, visible);
@@ -202,6 +205,7 @@ export function groupShownByFrame(
   }
   return {
     membersByFrameId,
+    memberCounts,
     groupedIds,
     ungrouped: shown.filter((n) => n.kind !== "frame" && !groupedIds.has(n.id)),
   };
