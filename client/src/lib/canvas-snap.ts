@@ -1,5 +1,6 @@
 // Component engineering: alignment/spacing snapping
 import { snapGapCandidates } from "./layout-smart";
+import { selectionBounds } from "./zoom-selection";
 import { preferredGap } from "./prefs";
 import type { LockedGuide } from "./canvas-groups";
 
@@ -40,11 +41,12 @@ export function snapDelta(
     dx: rawDx, dy: rawDy, guideX: null, guideY: null,
     labelX: null, labelY: null, atX: 0, atY: 0, measures: [],
   };
-  if (positions.length === 0) return empty;
-  const minX = Math.min(...positions.map((p) => p.x)) + rawDx;
-  const maxX = Math.max(...positions.map((p) => p.x + p.w)) + rawDx;
-  const minY = Math.min(...positions.map((p) => p.y)) + rawDy;
-  const maxY = Math.max(...positions.map((p) => p.y + p.h)) + rawDy;
+  const bounds = selectionBounds(positions);
+  if (!bounds) return empty;
+  const minX = bounds.minX + rawDx;
+  const maxX = bounds.maxX + rawDx;
+  const minY = bounds.minY + rawDy;
+  const maxY = bounds.maxY + rawDy;
   const anchorsX = [minX, (minX + maxX) / 2, maxX];
   const anchorsY = [minY, (minY + maxY) / 2, maxY];
   const threshold = 8 / drag.startViewport.k;

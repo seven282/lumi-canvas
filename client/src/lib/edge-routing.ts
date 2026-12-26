@@ -1,3 +1,4 @@
+import { selectionBounds } from "./zoom-selection";
 
 interface EdgeRect {
   x: number;
@@ -72,8 +73,9 @@ export function routeEdge(
   if (blockers.length === 0) return plain;
   const midX = (x1 + x2) / 2;
   const midY = (y1 + y2) / 2;
-  const aboveY = Math.min(...blockers.map((o) => o.y)) - CLEARANCE;
-  const belowY = Math.max(...blockers.map((o) => o.y + o.h)) + CLEARANCE;
+  const blockerBounds = selectionBounds(blockers);
+  const aboveY = (blockerBounds ? blockerBounds.minY : midY) - CLEARANCE;
+  const belowY = (blockerBounds ? blockerBounds.maxY : midY) + CLEARANCE;
   const detourY =
     Math.abs(aboveY - midY) <= Math.abs(belowY - midY) ? aboveY : belowY;
   const half = Math.max(40, Math.abs(midX - x1) / 2);

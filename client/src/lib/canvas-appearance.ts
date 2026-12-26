@@ -47,25 +47,27 @@ export function batchStackPatches(
   const others = all.filter((n) => !targetIds.has(n.id));
   if (others.length === 0) return [];
   const ordered = [...targets].sort((a, b) => a.z - b.z || a.id - b.id);
-  if (
-    mode === "front" && Math.min(...ordered.map((n) => n.z)) > Math.max(...others.map((n) => n.z))
-  ) {
-    return [];
+  // ordered is z-sorted, so its ends are the target min/max;
+  // others get one pass (was six spread-map scans).
+  const targetMinZ = ordered[0]?.z ?? 0;
+  const targetMaxZ = ordered[ordered.length - 1]?.z ?? 0;
+  let othersMinZ = Infinity;
+  let othersMaxZ = -Infinity;
+  for (const n of others) {
+    if (n.z < othersMinZ) othersMinZ = n.z;
+    if (n.z > othersMaxZ) othersMaxZ = n.z;
   }
-  if (
-    mode === "back" && Math.max(...ordered.map((n) => n.z)) < Math.min(...others.map((n) => n.z))
-  ) {
-    return [];
-  }
+  if (mode === "front" && targetMinZ > othersMaxZ) return [];
+  if (mode === "back" && targetMaxZ < othersMinZ) return [];
   const patches: { id: number; z: number }[] = [];
   if (mode === "front") {
-    const base = Math.max(...others.map((n) => n.z));
+    const base = othersMaxZ;
     ordered.forEach((n, i) => {
       const z = Math.min(Z_LIMIT, base + 1 + i);
       if (z !== n.z) patches.push({ id: n.id, z });
     });
   } else {
-    const base = Math.min(...others.map((n) => n.z));
+    const base = othersMinZ;
     ordered.forEach((n, i) => {
       const z = Math.max(-Z_LIMIT, base - ordered.length + i);
       if (z !== n.z) patches.push({ id: n.id, z });

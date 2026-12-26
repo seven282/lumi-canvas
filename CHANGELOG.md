@@ -4,6 +4,40 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.7.22] - 2026-12-26
+
+### 去冗余减体积：包围盒单源 + 尺寸延展帧矩阵
+
+- 审计结论（对照 tldraw v5.7.0 与 dotlottie-web 近期
+  更新）：命令面板/任务列表/tooltip 偏好/双轴居中/
+  翻转 opt-in、Lottie 离屏冻结与 reduced-motion、
+  外链 scheme 白名单画布均已覆盖，不重复建设、
+  不新增入口；dotlottie WASM/WebGPU 体积与旧
+  WebView 兼容不合算，不引入。
+- 包围盒单源（行为等价）：吸附（拖拽热路径）、
+  对齐/智能分布、翻转、分组框、画布 PNG 导出、
+  连线绕障、尺寸延展起点原各用四趟 spread-map
+  扫描求同一包围盒，现统一走已有的单趟
+  `selectionBounds`（负宽高归一、非有限跳过）；
+  批量置顶/置底用已排序目标两端 + 未选一趟，
+  去六趟扫描；尺寸延展帧矩阵只算一次
+  （原每格 `extendedFrame` 三次）。
+- 空/非有限更稳：PNG 导出空画布在 DOM 访问前
+  可读报错（原 Infinity 包围盒产坏画布）；吸附
+  非有限拖拽原样返回；对齐全非有限原地不动。
+- 新增等价回归测试（包围盒/对齐/吸附/翻转/
+  绕障/置顶/延展与多扫描版一致 + 源码守卫防
+  四趟扫描回潮）；不新增入口、不删功能、
+  不动数据结构。
+- 脚手架残留清理：package.json 去 recharts/zod
+  与 /home file: 路径，lucide/lottie 回 npm 精确
+  版本，version/license 齐全。
+- 2,779 个测试通过（197 文件，分片口径），总行覆盖
+  95.47%（不缩分母）；JS 1474/1484KB、CSS 105/107KB，
+  预算未抬。bun.lock 脚手架残留（/home 路径 +
+  recharts）待同步前清理，依赖门禁仅此一项红。
+- 旧 Android/Windows 真机待检查。
+
 ## [1.7.21] - 2026-12-26
 
 ### 去冗余减体积 + 组件层重复扫描审计

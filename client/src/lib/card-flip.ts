@@ -9,6 +9,7 @@
 // (layerLocked, or a locked character/subject reference) and
 // frames never move — same guard family as align (planAlign).
 import type { Kind, StringMap } from "./types";
+import { selectionBounds } from "./zoom-selection";
 
 export type FlipAxis = "h" | "v";
 
@@ -144,12 +145,9 @@ export function planFlip(
       blocked: skippedLocked > 0 ? "locked" : "not-flippable",
     };
   }
-  const minX = Math.min(...movable.map((c) => c.x));
-  const minY = Math.min(...movable.map((c) => c.y));
-  const maxX = Math.max(...movable.map((c) => c.x + c.w));
-  const maxY = Math.max(...movable.map((c) => c.y + c.h));
-  const cx = (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2;
+  const bounds = selectionBounds(movable);
+  const cx = bounds ? (bounds.minX + bounds.maxX) / 2 : 0;
+  const cy = bounds ? (bounds.minY + bounds.maxY) / 2 : 0;
 
   const updates: FlipUpdate[] = [];
   let flipped = 0;

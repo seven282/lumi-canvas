@@ -1,5 +1,6 @@
 // Batch template + size extension （批量套版 / 尺寸延展）: one
 import { clampSize } from "./gen-size";
+import { selectionBounds } from "./zoom-selection";
 
 interface SizeExtendPreset {
   key: string;
@@ -77,16 +78,20 @@ export function sizeExtendPlan(
   const presets = presetKeys .map(sizeExtendPreset) .filter((p): p is SizeExtendPreset => p != null);
   if (sources.length === 0 || presets.length === 0) return [];
   const first = sources[0] as ExtendSource;
-  const originX = Math.max(...sources.map((s) => s.x + s.w)) + 72;
-  const originY = Math.min(...sources.map((s) => s.y));
+  const bounds = selectionBounds(sources);
+  const originX = (bounds ? bounds.maxX : 0) + 72;
+  const originY = bounds ? bounds.minY : 0;
   const gap = 40;
-  const colW = presets.map((preset) => Math.max(...sources.map((s) => extendedFrame(s, preset).w)),);
-  const rowH = sources.map((s) => Math.max(...presets.map((preset) => extendedFrame(s, preset).h)),);
+  // Frame matrix once (was extendedFrame 3x per cell:
+  // column widths, row heights, then the copy itself).
+  const frames = sources.map((s) => presets.map((preset) => extendedFrame(s, preset)));
+  const colW = presets.map((_, col) => Math.max(...frames.map((row) => row[col]?.w ?? 0)));
+  const rowH = frames.map((row) => Math.max(...row.map((f) => f.h)));
   const copies: ExtendCopy[] = [];
   sources.forEach((source, row) => {
     const y = originY + rowH.slice(0, row).reduce((a, b) => a + b + gap, 0);
     presets.forEach((preset, col) => {
-      const frame = extendedFrame(source, preset);
+      const frame = frames[row]?.[col] ?? extendedFrame(source, preset);
       const x = originX + colW.slice(0, col).reduce((a, b) => a + b + gap, 0);
       const data: Record<string, string> = {
         ...source.data,

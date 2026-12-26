@@ -3,6 +3,7 @@ import type { ExportScope, BatchGenState, ShowNotice, AddNodeFn, UpdateNodeMutat
 import { ANGLE_DEFS } from "../lib/generation-presets";
 import { clamp, sanitizeFileBase } from "../lib/primitives";
 import { type AlignMode, planAlign } from "../lib/layout-smart";
+import { selectionBounds } from "../lib/zoom-selection";
 import { type FlipAxis, planFlip } from "../lib/card-flip";
 import { referencePayloadFor, referenceNodeFor } from "../lib/image-tools";
 import { KIND_META } from "../lib/kind-meta";
@@ -259,10 +260,11 @@ export function useLibraryActions(props: {
         return;
       }
       const pad = 40;
-      const minX = Math.min(...cards.map((n) => n.x)) - pad;
-      const minY = Math.min(...cards.map((n) => n.y)) - pad - 28;
-      const maxX = Math.max(...cards.map((n) => n.x + n.w)) + pad;
-      const maxY = Math.max(...cards.map((n) => n.y + n.h)) + pad;
+      const bounds = selectionBounds(cards);
+      const minX = (bounds ? bounds.minX : 0) - pad;
+      const minY = (bounds ? bounds.minY : 0) - pad - 28;
+      const maxX = (bounds ? bounds.maxX : 0) + pad;
+      const maxY = (bounds ? bounds.maxY : 0) + pad;
       const frameCount = nodes.filter((n) => n.kind === "frame").length;
       createNode.mutate({
         boardId: activeBoardId,

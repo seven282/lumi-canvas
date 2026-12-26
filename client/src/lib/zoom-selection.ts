@@ -1,4 +1,7 @@
 // Zoom to selection: fit viewport to selected cards.
+// selectionBounds is also the shared one-pass bounding box
+// (v1.7.22): snap/align/flip/frame/PNG-export/size-extend
+// reuse it instead of four spread-map scans each.
 import { clamp } from "./primitives";
 import type { Viewport } from "./types";
 

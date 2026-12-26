@@ -1,4 +1,5 @@
 // Canvas layout engine: align/distribute/snap spacing. Pure logic, unit-tested; no DOM, no React.
+import { selectionBounds } from "./zoom-selection";
 
 export type AlignMode =
   | "left" | "center-x" | "right"
@@ -17,11 +18,9 @@ export function alignCards(
   mode: AlignMode,
   gap = 24,
 ): { id: number; x: number; y: number }[] {
-  if (cards.length < 2) return cards.map((c) => ({ id: c.id, x: c.x, y: c.y }));
-  const minX = Math.min(...cards.map((c) => c.x));
-  const maxX = Math.max(...cards.map((c) => c.x + c.w));
-  const minY = Math.min(...cards.map((c) => c.y));
-  const maxY = Math.max(...cards.map((c) => c.y + c.h));
+  const bounds = cards.length < 2 ? null : selectionBounds(cards);
+  if (!bounds) return cards.map((c) => ({ id: c.id, x: c.x, y: c.y }));
+  const { minX, maxX, minY, maxY } = bounds;
   const round = (n: number) => Math.round(n);
   switch (mode) {
     case "left": return cards.map((c) => ({ id: c.id, x: round(minX), y: round(c.y) }));
@@ -132,16 +131,18 @@ export function smartDistribute(
   for (const band of bands) {
     if (useRows) {
       const sorted = [...band].sort((a, b) => a.x - b.x || a.y - b.y);
-      const top = Math.min(...sorted.map((c) => c.y));
-      let x = Math.min(...sorted.map((c) => c.x));
+      const bandBounds = selectionBounds(sorted);
+      const top = bandBounds ? bandBounds.minY : 0;
+      let x = bandBounds ? bandBounds.minX : 0;
       for (const c of sorted) {
         out.push({ id: c.id, x: Math.round(x), y: Math.round(top) });
         x += c.w + gap;
       }
     } else {
       const sorted = [...band].sort((a, b) => a.y - b.y || a.x - b.x);
-      const left = Math.min(...sorted.map((c) => c.x));
-      let y = Math.min(...sorted.map((c) => c.y));
+      const bandBounds = selectionBounds(sorted);
+      const left = bandBounds ? bandBounds.minX : 0;
+      let y = bandBounds ? bandBounds.minY : 0;
       for (const c of sorted) {
         out.push({ id: c.id, x: Math.round(left), y: Math.round(y) });
         y += c.h + gap;

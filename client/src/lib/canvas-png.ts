@@ -10,6 +10,7 @@ import { CONTENT_PAPER, LIGHT_TOKEN_FALLBACK, tintOf } from "./tokens";
 import type { CanvasEdge, CanvasNode } from "./types";
 import { corridorObstacles, createSharedDecode, mapWithConcurrency, pngExportScale } from "./canvas-png-scale";
 import { drawFlippedImage, flipStateOf } from "./card-flip";
+import { selectionBounds } from "./zoom-selection";
 /** Yield to the next frame so a big-board draw loop cannot freeze the page in one long task. */
 function nextFrame(): Promise<void> {
   return new Promise((resolve) => {
@@ -25,6 +26,8 @@ export async function renderCanvasPng(
   edges: CanvasEdge[],
   opts?: { onDownscaled?: (width: number, height: number) => void },
 ): Promise<Blob> {
+  const bounds = selectionBounds(nodes); // empty -> readable error, no Infinity canvas
+  if (!bounds) throw new Error("画布为空，无法导出图片");
   const css = getComputedStyle(document.documentElement);
   // Fallbacks come from lib/tokens (mirroring tokens.css) so they cannot drift from the token values again.
   const token = (name: string) =>
@@ -40,10 +43,7 @@ export async function renderCanvasPng(
 
   const pad = 56;
   const titleH = 52;
-  const minX = Math.min(...nodes.map((n) => n.x));
-  const minY = Math.min(...nodes.map((n) => n.y));
-  const maxX = Math.max(...nodes.map((n) => n.x + n.w));
-  const maxY = Math.max(...nodes.map((n) => n.y + n.h));
+  const { minX, minY, maxX, maxY } = bounds;
   const worldW = maxX - minX + pad * 2;
   const worldH = maxY - minY + pad * 2 + titleH;
   const { scale, width, height, capped } = pngExportScale(worldW, worldH);
