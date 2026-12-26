@@ -6,6 +6,7 @@ import { sanitizeFileBase } from "../lib/primitives";
 import { canvasToUpload, computeCutoutAsync, cropCanvas, cutoutBBox, cutoutToCanvas, resizeCanvasToLongEdge, writeCutoutPixels } from "../lib/image-tools";
 import { loadImageElement } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
+import { LINK_FAILED_SUFFIX } from "../lib/constants";
 import { drawOverlaysOnCanvas } from "../lib/overlay-canvas";
 import { requestSaveTarget, saveBlob, saveNoticeText, cancelledNotice } from "../lib/save-file";
 import { drawWatermark, normalizeWatermark, type WatermarkPosition } from "../lib/watermark";
@@ -301,7 +302,7 @@ export function usePngExport(props: PngExportDialogProps) {
       props.showNotice(
         linked
           ? `透明版已存为新卡「${created.title}」，原图不动`
-          : `透明版已存为新卡「${created.title}」，原图不动，但连线没连上，可手动连`,
+          : `透明版已存为新卡「${created.title}」，原图不动${LINK_FAILED_SUFFIX}`,
       );
       props.onClose();
     } catch (e) {

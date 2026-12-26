@@ -1,5 +1,5 @@
 // Calendar view + card reminders （日历视图 / 卡片提醒):
-import { dueDaysLeft, dueKeyOf, dueOf, todayKey } from "./card-due";
+import { dayNumber, dueKeyOf, dueOf, todayKey } from "./card-due";
 
 export interface CalendarCard {
   id: number;
@@ -47,7 +47,9 @@ export function calendarMonth<T extends CalendarCard>(
     if (card.kind === "frame") continue;
     const due = dueOf(card.data);
     if (!due) continue;
-    byDue.set(due, [...(byDue.get(due) ?? []), card]);
+    const sameDay = byDue.get(due);
+    if (sameDay) sameDay.push(card);
+    else byDue.set(due, [card]);
   }
   return Array.from({ length: 42 }, (_, i) => {
     const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
@@ -80,18 +82,28 @@ export function cardReminders(
   cards: CalendarCard[],
   today: string = todayKey(),
 ): CardReminders {
-  const open = cards.filter((c) => c.kind !== "frame" && c.data.status !== "done" && dueOf(c.data),);
-  const byDue = (a: CalendarCard, b: CalendarCard) =>
-    dueOf(a.data).localeCompare(dueOf(b.data));
-  const overdue = open.filter((c) => (dueDaysLeft(c.data, today) ?? 0) < 0).sort(byDue);
-  const dueToday = open.filter((c) => dueDaysLeft(c.data, today) === 0);
-  const tomorrow = open.filter((c) => dueDaysLeft(c.data, today) === 1);
+  // v1.7.20: one pass, each due derived once (was four scans);
+  // overdue due-ascending via the derived key, stable on ties.
+  const overdue: { card: CalendarCard; due: string }[] = [];
+  const dueToday: CalendarCard[] = [];
+  const tomorrow: CalendarCard[] = [];
+  const todayNum = dayNumber(today);
+  for (const card of cards) {
+    if (card.kind === "frame" || card.data.status === "done") continue;
+    const due = dueOf(card.data);
+    if (!due) continue;
+    const left = dayNumber(due) - todayNum;
+    if (left < 0) overdue.push({ card, due });
+    else if (left === 0) dueToday.push(card);
+    else if (left === 1) tomorrow.push(card);
+  }
+  overdue.sort((a, b) => a.due.localeCompare(b.due));
   const parts: string[] = [];
   if (overdue.length) parts.push(`${overdue.length} 张已逾期`);
   if (dueToday.length) parts.push(`${dueToday.length} 张今天截止`);
   if (!parts.length && tomorrow.length) parts.push(`${tomorrow.length} 张明天截止`);
   return {
-    overdue,
+    overdue: overdue.map((entry) => entry.card),
     today: dueToday,
     tomorrow,
     label: parts.length ? `卡片提醒：${parts.join("，")}` : "",
@@ -111,12 +123,21 @@ export function calendarSummary(
   monthKey: string,
   today: string = todayKey(),
 ): string {
-  const dated = cards.filter((c) => c.kind !== "frame" && dueOf(c.data).startsWith(monthKey),);
-  const done = dated.filter((c) => c.data.status === "done").length;
-  const reminders = cardReminders(cards, today);
-  const bits = [`本月 ${dated.length} 张有截止日期`];
-  if (dated.length) bits.push(`已完成 ${done}`);
-  if (reminders.overdue.length) bits.push(`逾期 ${reminders.overdue.length}`);
-  bits.push(`未排期 ${undatedCards(cards).length}`);
+  // v1.7.20: one pass (was filters + reminder/undated rescans).
+  let dated = 0, done = 0, overdue = 0, undated = 0;
+  for (const card of cards) {
+    if (card.kind === "frame") continue;
+    const due = dueOf(card.data);
+    if (!due) { undated += 1; continue; }
+    if (due.startsWith(monthKey)) {
+      dated += 1;
+      if (card.data.status === "done") done += 1;
+    }
+    if (card.data.status !== "done" && due < today) overdue += 1;
+  }
+  const bits = [`本月 ${dated} 张有截止日期`];
+  if (dated) bits.push(`已完成 ${done}`);
+  if (overdue) bits.push(`逾期 ${overdue}`);
+  bits.push(`未排期 ${undated}`);
   return bits.join(" · ");
 }

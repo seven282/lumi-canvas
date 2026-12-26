@@ -67,50 +67,29 @@ export function cleanupSuggestions(
     const t = n.title.trim();
     if (t) titleCounts.set(t, (titleCounts.get(t) ?? 0) + 1);
   }
+  // v1.7.20: one distribution pass (was six filter+map scans);
+  // group order and per-group id order unchanged.
   const groups: CleanupSuggestion[] = [
-    {
-      key: "untitled",
-      label: "还没起名",
-      hint: "补个名字，搜索和导出都好认",
-      nodeIds: nodes.filter((n) => !n.title.trim()).map((n) => n.id),
-    },
-    {
-      key: "untagged",
-      label: "没有标签",
-      hint: "打上标签后能按标签筛选和分组",
-      nodeIds: nodes .filter((n) => n.kind !== "frame" && tagsOfNode(n).length === 0) .map((n) => n.id),
-    },
-    {
-      key: "hidden",
-      label: "隐藏中",
-      hint: "确认还要不要，点眼睛可恢复显示",
-      nodeIds: nodes.filter((n) => n.data.hidden === "1").map((n) => n.id),
-    },
-    {
-      key: "unconnected",
-      label: "没连线",
-      hint: "孤立卡：连到相关卡，或确认是独立素材",
-      nodeIds: nodes .filter((n) => n.kind !== "frame" && !connected.has(n.id)) .map((n) => n.id),
-    },
-    {
-      key: "duplicate-title",
-      label: "标题重复",
-      hint: "同名卡容易混，改名或批量重命名区分",
-      nodeIds: nodes .filter((n) => (titleCounts.get(n.title.trim()) ?? 0) > 1) .map((n) => n.id),
-    },
-    {
-      key: "empty",
-      label: "内容为空",
-      hint: "没图也没填字段，补内容或删掉",
-      nodeIds: nodes
-        .filter(
-          (n) =>
-            n.kind !== "frame" &&
-            !n.imageUrl &&
-            !CONTENT_KEYS.some((k) => (n.data[k] ?? "").trim()),
-        )
-        .map((n) => n.id),
-    },
+    { key: "untitled", label: "还没起名", hint: "补个名字，搜索和导出都好认", nodeIds: [] },
+    { key: "untagged", label: "没有标签", hint: "打上标签后能按标签筛选和分组", nodeIds: [] },
+    { key: "hidden", label: "隐藏中", hint: "确认还要不要，点眼睛可恢复显示", nodeIds: [] },
+    { key: "unconnected", label: "没连线", hint: "孤立卡：连到相关卡，或确认是独立素材", nodeIds: [] },
+    { key: "duplicate-title", label: "标题重复", hint: "同名卡容易混，改名或批量重命名区分", nodeIds: [] },
+    { key: "empty", label: "内容为空", hint: "没图也没填字段，补内容或删掉", nodeIds: [] },
   ];
+  const [untitled, untagged, hidden, unconnected, duplicateTitle, empty] =
+    groups as [CleanupSuggestion, CleanupSuggestion, CleanupSuggestion,
+      CleanupSuggestion, CleanupSuggestion, CleanupSuggestion];
+  for (const n of nodes) {
+    if (!n.title.trim()) untitled.nodeIds.push(n.id);
+    if (n.data.hidden === "1") hidden.nodeIds.push(n.id);
+    if ((titleCounts.get(n.title.trim()) ?? 0) > 1)
+      duplicateTitle.nodeIds.push(n.id);
+    if (n.kind === "frame") continue;
+    if (tagsOfNode(n).length === 0) untagged.nodeIds.push(n.id);
+    if (!connected.has(n.id)) unconnected.nodeIds.push(n.id);
+    if (!n.imageUrl && !CONTENT_KEYS.some((k) => (n.data[k] ?? "").trim()))
+      empty.nodeIds.push(n.id);
+  }
   return groups.filter((g) => g.nodeIds.length > 0);
 }

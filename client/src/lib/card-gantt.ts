@@ -82,13 +82,25 @@ export function ganttModel<T extends GanttCard>(
   // Pad the range by a day each side so bars never touch the edges,
   // and always include today so the marker is meaningful.
   const firstDay = Math.min(dayNumber(dated[0]?.start ?? today), dayNumber(today),) - 1;
-  const lastDay = Math.max(...dated.map((d) => dayNumber(d.end)), dayNumber(today),) + 1;
+  // v1.7.20: end-day max + row counts in plain loops (was a
+  // spread-map for the max plus two filter scans over rows).
+  let lastDay = dayNumber(today);
+  for (const d of dated) {
+    const endDay = dayNumber(d.end);
+    if (endDay > lastDay) lastDay = endDay;
+  }
+  lastDay += 1;
   const totalDays = lastDay - firstDay + 1;
   const pct = (day: number) => ((day - firstDay) / totalDays) * 100;
+  let overdueCount = 0;
+  let doneCount = 0;
   const rows = dated.map(({ card, start, end }) => {
     const from = dayNumber(start);
     const to = dayNumber(end);
     const done = card.data.status === "done";
+    const overdue = !done && end < today;
+    if (overdue) overdueCount += 1;
+    if (done) doneCount += 1;
     return {
       card,
       start,
@@ -97,12 +109,10 @@ export function ganttModel<T extends GanttCard>(
       widthPct: Math.max(((to - from + 1) / totalDays) * 100, 1.5),
       days: to - from + 1,
       progress: PROGRESS[card.data.status ?? ""] ?? 0,
-      overdue: !done && end < today,
+      overdue,
       done,
     };
   });
-  const overdueCount = rows.filter((r) => r.overdue).length;
-  const doneCount = rows.filter((r) => r.done).length;
   return {
     rows,
     unscheduled,

@@ -50,12 +50,16 @@ export const BATCH_VARIANT_COUNT = 2;
 export const EMPTY_CANVAS_EXPORT_NOTICE = "画布还是空的，先建一张卡再导出";
 export const CONNECT_HINT_NOTICE = "再点一张卡片，就把它们连起来";
 export const IMAGE_READ_FAILED = "图片读取失败，确认这张卡的图片能打开";
+/** Suffix when a saved card could not be linked (v1.7.20 dedup). */
+export const LINK_FAILED_SUFFIX = "，但连线没连上，可手动连";
+export const PLACE_BACK_FAILED_NOTICE = "放回画布失败，请再试一次";
+export const SET_FAILED_NOTICE = "设置失败，请再试一次";
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.7.19";
+export const APP_VERSION = "1.7.20";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "去冗余减体积：重复入口/文案审计，共享守卫与提示单源";
+  "去冗余减体积 + 热路径单次遍历：看板/日历/清理/框选/智能资产去重复扫描";

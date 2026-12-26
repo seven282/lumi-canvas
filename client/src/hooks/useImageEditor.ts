@@ -6,6 +6,7 @@ import { upscaleCanvas, upscaleCanvasAsync } from "../lib/anim-export";
 import { CONTENT_BLACK, CONTENT_BRAND, CONTENT_PAPER } from "../lib/tokens";
 import { MAX_OVERLAY_LAYERS, type OverlayLayer, cardLayersOf, parseOverlayLayers, serializeOverlayLayers, overlayDefaults } from "../lib/card-layers";
 import { clamp } from "../lib/primitives";
+import { LINK_FAILED_SUFFIX } from "../lib/constants";
 import { capturePointer, observeResize } from "../lib/compat";
 import { blobToBase64, canvasToUpload, referencePayloadFor } from "../lib/image-tools";
 import { type Annotation, type ImageTextLayer, loadImageElement, parseAnnotations } from "../lib/image-hash-annotations";
@@ -386,7 +387,7 @@ export function useImageEditor(props: ImageEditorProps) {
         const { linked, ...link } = await linkNewCard(node.id, created.id, "编辑自");
         patchCreatedCard(created, uploaded, link);
         props.onSelectNode(created.id);
-        props.showNotice(`已存为新卡「${created.title}」，图层可继续改${linked ? "" : "，但连线没连上，可手动连"}`);
+        props.showNotice(`已存为新卡「${created.title}」，图层可继续改${linked ? "" : LINK_FAILED_SUFFIX}`);
       }
       props.onClose();
     } catch (e) {
@@ -461,7 +462,7 @@ export function useImageEditor(props: ImageEditorProps) {
             const { linked, ...link } = await linkNewCard(node.id, created.id, "编辑自");
             patchCreatedCard(created, uploaded, link, [gen.node], [gen.edge], 1);
             props.onSelectNode(created.id);
-            props.showNotice(`局部重绘好了，已存为新卡「${created.title}」${linked ? "" : "，但连线没连上，可手动连"}`);
+            props.showNotice(`局部重绘好了，已存为新卡「${created.title}」${linked ? "" : LINK_FAILED_SUFFIX}`);
           }
           props.onClose();
         } finally {
@@ -511,7 +512,7 @@ export function useImageEditor(props: ImageEditorProps) {
         const { linked, ...link } = await linkNewCard(node.id, created.id, "编辑自");
         patchCreatedCard(created, uploaded, link);
         props.onSelectNode(created.id);
-        props.showNotice(`已存为新卡「${created.title}」${linked ? "" : "，但连线没连上，可手动连"}`);
+        props.showNotice(`已存为新卡「${created.title}」${linked ? "" : LINK_FAILED_SUFFIX}`);
       }
       props.onClose();
     } catch (e) {

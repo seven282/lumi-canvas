@@ -1,5 +1,6 @@
 import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
+import { PLACE_BACK_FAILED_NOTICE, SET_FAILED_NOTICE } from "../../lib/constants";
 
 import { ANGLE_DEFS } from "../../lib/generation-presets";
 import { VIEW_PRESETS } from "../../lib/image-refine";
@@ -180,7 +181,7 @@ export function VariantPicker(props: {
         props.showNotice("选中的版本已放回画布");
       }
     } catch {
-      props.showNotice("放回画布失败，请再试一次");
+      props.showNotice(PLACE_BACK_FAILED_NOTICE);
     } finally {
       setBusyAction(false);
     }
@@ -204,7 +205,7 @@ export function VariantPicker(props: {
       props.showNotice("候选版本已全部排到画布上，慢慢挑");
       props.onClose();
     } catch {
-      props.showNotice("放回画布失败，请再试一次");
+      props.showNotice(PLACE_BACK_FAILED_NOTICE);
     } finally {
       setBusyAction(false);
     }
@@ -229,7 +230,7 @@ export function VariantPicker(props: {
       props.showNotice("已设为这张卡的参考图");
       props.onClose();
     } catch {
-      props.showNotice("设置失败，请再试一次");
+      props.showNotice(SET_FAILED_NOTICE);
     } finally {
       setBusyAction(false);
     }

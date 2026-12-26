@@ -4,13 +4,11 @@
 // graph + final-cut checklist.
 import { describe, expect, test } from "bun:test";
 import {
-  compareByDue,
   dueDaysLeft,
   dueLabel,
   duePresets,
   dueState,
   normalizeDue,
-  overdueCards,
 } from "../client/src/lib/card-due";
 import {
   kanbanColumns,
@@ -78,9 +76,11 @@ describe("画布：卡片截止日期", () => {
       { kind: "frame", data: { due: "2026-12-01" } },
       { kind: "image", data: { due: "2026-12-18" } },
     ];
-    expect(overdueCards(nodes, TODAY)).toHaveLength(2);
-    const sorted = [...nodes].sort(compareByDue);
-    expect(sorted[0]?.data.due).toBe("2026-12-01");
+    // v1.7.20: overdueCards/compareByDue removed as dead API
+    // (kanban single-pass owns both); dueState still classifies.
+    expect(nodes.filter((n) => n.kind !== "frame" &&
+      n.data.status !== "done" && dueState(n.data, TODAY) === "overdue"))
+      .toHaveLength(2);
   });
 });
 

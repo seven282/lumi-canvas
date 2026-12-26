@@ -22,6 +22,9 @@ import { buildAss, subtitleCuesOf, subtitleFontSize, subtitleStyleOf, translatio
 import { useCallback } from "react";
 import type { ExportsProps } from "./useExportsProps";
 import { useWholeBoard, WHOLE_BOARD_INCOMPLETE, type WholeBoard } from "./useWholeBoard";
+
+/** SRT/ASS 共用空态提示（v1.7.20 单源，原四处重复）。 */
+const NO_DIALOGUE_NOTICE = "还没有带台词的镜头，先给镜头填台词再导出字幕";
 export function useExportDocs(props: ExportsProps) {
   const {
     activeBoard, edges, logClient, nodes, showNotice,
@@ -233,13 +236,13 @@ export function useExportDocs(props: ExportsProps) {
     await withShots(filename, async (shots, target) => {
       const cues = subtitleCuesOf(shots, shotTimeRanges(shots.map((x) => x.durationSec)));
       if (cues.length === 0) {
-        showNotice("还没有带台词的镜头，先给镜头填台词再导出字幕");
+        showNotice(NO_DIALOGUE_NOTICE);
         return;
       }
       const result = await saveTextFile(buildSrt(cues), filename, TEXT_MIME, target);
       const cov = translationCoverage(shots);
       showNotice(saveNoticeText(result, `${cues.length} 条字幕，按镜头时长对齐${cov.translated ? `，${cov.translated}/${cov.total} 条带英文双语` : ""}`));
-    }, "还没有带台词的镜头，先给镜头填台词再导出字幕");
+    }, NO_DIALOGUE_NOTICE);
   }, [activeBoard, withShots, showNotice]);
   const exportSubtitlesAss = useCallback(async () => {
     if (!activeBoard) return;
@@ -247,7 +250,7 @@ export function useExportDocs(props: ExportsProps) {
     await withShots(filename, async (shots, target) => {
       const cues = subtitleCuesOf(shots, shotTimeRanges(shots.map((x) => x.durationSec)));
       if (cues.length === 0) {
-        showNotice("还没有带台词的镜头，先给镜头填台词再导出字幕");
+        showNotice(NO_DIALOGUE_NOTICE);
         return;
       }
       const baseStyle = subtitleStyleOf(shots[0]?.data.subtitleStyle);
@@ -255,7 +258,7 @@ export function useExportDocs(props: ExportsProps) {
       const result = await saveTextFile(buildAss(cues, style), filename, TEXT_MIME, target);
       const cov = translationCoverage(shots);
       showNotice(saveNoticeText(result, `${cues.length} 条字幕 · ${style.label}，导入剪辑软件即带样式${cov.translated ? `，${cov.translated}/${cov.total} 条带英文双语` : ""}`));
-    }, "还没有带台词的镜头，先给镜头填台词再导出字幕");
+    }, NO_DIALOGUE_NOTICE);
   }, [activeBoard, withShots, showNotice]);
   const exportEditList = useCallback(async () => {
     if (!activeBoard) return;

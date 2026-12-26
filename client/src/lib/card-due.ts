@@ -108,31 +108,3 @@ export function duePresets(
     { key: "next-monday", label: "下周一", due: add(toMonday) },
   ];
 }
-
-/** Cards past due and not finished, most overdue first. */
-export function overdueCards<T extends { kind: string; data: StringMap }>(
-  nodes: T[],
-  today: string = todayKey(),
-): T[] {
-  return nodes
-    .filter(
-      (n) =>
-        n.kind !== "frame" &&
-        n.data.status !== "done" &&
-        dueState(n.data, today) === "overdue",
-    )
-    .sort((a, b) => dueOf(a.data).localeCompare(dueOf(b.data)));
-}
-
-/** Sort comparator: dated cards first (earliest first), undated last. */
-export function compareByDue(
-  a: { data: StringMap },
-  b: { data: StringMap },
-): number {
-  const da = dueOf(a.data);
-  const db = dueOf(b.data);
-  if (da && db) return da.localeCompare(db);
-  if (da) return -1;
-  if (db) return 1;
-  return 0;
-}

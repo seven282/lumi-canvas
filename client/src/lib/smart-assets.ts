@@ -94,6 +94,20 @@ export function similarNodes<T extends SmartAssetNode>(
 ): { node: T; score: number; reasons: string[] }[] {
   const targetTags = new Set(smartTagsOf(target));
   const targetTokens = titleTokens(target.title);
+  // v1.7.20: target derivations hoisted out of the per-node
+  // loop (subject/collection/lineage/prompt tokens were
+  // recomputed for every candidate card).
+  const subjectOf = (n: SmartAssetNode) =>
+    (n.data.subjectName || n.data.atName || "").trim();
+  const collectionOf = (n: SmartAssetNode) => (n.data.collection || "").trim();
+  const lineageOf = (n: SmartAssetNode) =>
+    n.data.generatedFrom || n.data.extendedFrom || "";
+  const promptTokens = (n: SmartAssetNode) =>
+    titleTokens(`${n.data.prompt || ""} ${n.data.caption || ""}`);
+  const targetSubject = subjectOf(target);
+  const targetCollection = collectionOf(target);
+  const targetLineage = lineageOf(target);
+  const targetPrompt = promptTokens(target);
   const scored: { node: T; score: number; reasons: string[] }[] = [];
   for (const node of nodes) {
     if (node.id === target.id) continue;
@@ -111,30 +125,23 @@ export function similarNodes<T extends SmartAssetNode>(
     }
     if (node.kind === target.kind) score += 1;
     // Multi-signal: subject/collection/lineage/prompt overlap, each with its reason label.
-    const subjectOf = (n: SmartAssetNode) =>
-      (n.data.subjectName || n.data.atName || "").trim();
-    if (subjectOf(target) && subjectOf(node) === subjectOf(target)) {
+    if (targetSubject && subjectOf(node) === targetSubject) {
       score += 4;
-      reasons.push(`同主体 ${subjectOf(target)}`);
+      reasons.push(`同主体 ${targetSubject}`);
     }
-    const collectionOf = (n: SmartAssetNode) => (n.data.collection || "").trim();
-    if (collectionOf(target) && collectionOf(node) === collectionOf(target)) {
+    if (targetCollection && collectionOf(node) === targetCollection) {
       score += 2;
-      reasons.push(`同收藏夹 ${collectionOf(target)}`);
+      reasons.push(`同收藏夹 ${targetCollection}`);
     }
-    const lineageOf = (n: SmartAssetNode) =>
-      n.data.generatedFrom || n.data.extendedFrom || "";
+    const nodeLineage = lineageOf(node);
     if (
-      lineageOf(node) === String(target.id) ||
-      lineageOf(target) === String(node.id) ||
-      (lineageOf(target) && lineageOf(node) === lineageOf(target))
+      nodeLineage === String(target.id) ||
+      targetLineage === String(node.id) ||
+      (targetLineage && nodeLineage === targetLineage)
     ) {
       score += 3;
       reasons.push("同来源生成/延展");
     }
-    const promptTokens = (n: SmartAssetNode) =>
-      titleTokens(`${n.data.prompt || ""} ${n.data.caption || ""}`);
-    const targetPrompt = promptTokens(target);
     const sharedPrompt = [...promptTokens(node)].filter((t) => targetPrompt.has(t));
     if (sharedPrompt.length >= 2) {
       score += Math.min(sharedPrompt.length, 3);
@@ -158,10 +165,13 @@ export function smartGroupsOf<T extends SmartAssetNode>(
     for (const n of favourites) placed.add(n.id);
   }
   const kindTagValues = new Set(Object.values(KIND_TAGS));
+  // v1.7.20: derive each card's smart tags once (was recomputed
+  // for counting and again per group tag while filtering).
+  const tagsById = new Map(nodes.map((n) => [n.id, smartTagsOf(n)]));
   const counts = new Map<string, number>();
   for (const node of nodes) {
     if (placed.has(node.id)) continue;
-    for (const tag of smartTagsOf(node)) {
+    for (const tag of tagsById.get(node.id) ?? []) {
       if (kindTagValues.has(tag) || tag === "有图") continue;
       counts.set(tag, (counts.get(tag) ?? 0) + 1);
     }
@@ -171,7 +181,9 @@ export function smartGroupsOf<T extends SmartAssetNode>(
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-CN"))
     .map(([tag]) => tag);
   for (const tag of groupTags) {
-    const members = nodes.filter((n) => !placed.has(n.id) && smartTagsOf(n).includes(tag),);
+    const members = nodes.filter(
+      (n) => !placed.has(n.id) && (tagsById.get(n.id) ?? []).includes(tag),
+    );
     if (members.length < 2) continue;
     groups.push({ label: `智能 · ${tag}`, nodes: members });
     for (const n of members) placed.add(n.id);
@@ -194,8 +206,12 @@ export function suggestedBatchTags(
       counts.set(tag, (counts.get(tag) ?? 0) + 1);
     }
   }
-  const alreadyAll = (tag: string) =>
-    nodes.every((n) => (n.data.tags ?? "").split(/\s+/).includes(tag),);
+  // v1.7.20: manual tag sets built once (was split+includes
+  // over every card for each candidate tag).
+  const manualSets = nodes.map(
+    (n) => new Set((n.data.tags ?? "").split(/\s+/)),
+  );
+  const alreadyAll = (tag: string) => manualSets.every((s) => s.has(tag));
   return [...counts.entries()] .filter(([, count]) => count * 2 >= nodes.length) .map(([tag]) => tag)
     .filter((tag) => !alreadyAll(tag))
     .sort((a, b) => a.localeCompare(b, "zh-CN"))

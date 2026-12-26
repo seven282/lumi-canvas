@@ -2,6 +2,7 @@
 import { api } from "../api";
 import { type PatchBoard, patchOrRefetch } from "./board-patch";
 import { KIND_META } from "./kind-meta";
+import { LINK_FAILED_SUFFIX } from "./constants";
 import type { CanvasNode } from "./types";
 import type { ShowNotice, InvalidateBoard } from "./app-shared";
 
@@ -40,7 +41,7 @@ export async function saveAiResultAsNote(deps: {
       props.showNotice(
         linked
           ? "已存为便签卡，连在这张卡旁边"
-          : "已存为便签卡，但连线没连上，可手动连",
+          : `已存为便签卡${LINK_FAILED_SUFFIX}`,
       );
     } catch {
       props.showNotice("存便签失败，请再试一次");

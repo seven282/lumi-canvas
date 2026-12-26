@@ -1,5 +1,6 @@
 import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
+import { PLACE_BACK_FAILED_NOTICE, SET_FAILED_NOTICE } from "../../lib/constants";
 import { referencePayloadFor } from "../../lib/image-tools";
 import { NEGATIVE_GROUPS, negativeTermsOf, toggleNegativeTerm } from "../../lib/prompt-history";
 import { deleteGenPreset, togglePromptFavoriteStored, readGenStrength, writeGenStrength } from "../../lib/prefs";
@@ -196,7 +197,7 @@ export function GeneratePanel(props: {
         (patch) => patchOneNode(props.patchBoard, props.invalidate, placed.id, patch));
       props.onSelectNode(placed.id);
     },
-    onError: () => props.showNotice("放回画布失败，请再试一次"),
+    onError: () => props.showNotice(PLACE_BACK_FAILED_NOTICE),
   });
   const applyGeneration = useMutation({
     mutationFn: (generationId: number) =>
@@ -213,7 +214,7 @@ export function GeneratePanel(props: {
       attachGeneratedThumbnail(node.id, applied.imageBlobKey, applied.imageUrl,
         (patch) => patchOneNode(props.patchBoard, props.invalidate, node.id, patch));
     },
-    onError: () => props.showNotice("设置失败，请再试一次"),
+    onError: () => props.showNotice(SET_FAILED_NOTICE),
   });
   const deleteGeneration = useMutation({
     mutationFn: (id: number) => api.deleteGeneration({ id }),
@@ -235,7 +236,7 @@ export function GeneratePanel(props: {
       patchOneNode(props.patchBoard, props.invalidate, node.id, { data, updatedAt });
       props.showNotice(key === "firstFrameId" ? "已设为首帧" : "已设为尾帧");
     } catch {
-      props.showNotice("设置失败，请再试一次");
+      props.showNotice(SET_FAILED_NOTICE);
     }
   };
 

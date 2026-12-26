@@ -20,27 +20,34 @@ export function selectionStats(
     data: Record<string, string>;
   }[],
 ): SelectionStats {
+  // v1.7.20: one pass for counts/bounds/flags (was four
+  // spread-map bounds scans plus two filter scans).
   const counts = new Map<string, number>();
+  let withImage = 0;
+  let favorites = 0;
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
   for (const node of nodes) {
     counts.set(node.kind, (counts.get(node.kind) ?? 0) + 1);
+    if (node.imageUrl && node.kind !== "audio" && node.kind !== "lottie")
+      withImage += 1;
+    if (node.data.favorite === "1") favorites += 1;
+    if (node.x < minX) minX = node.x;
+    if (node.y < minY) minY = node.y;
+    if (node.x + node.w > maxX) maxX = node.x + node.w;
+    if (node.y + node.h > maxY) maxY = node.y + node.h;
   }
   const byKind = [...counts.entries()]
     .map(([kind, count]) => ({ kind, count }))
     .sort((a, b) => b.count - a.count || a.kind.localeCompare(b.kind));
-  const width =
-    nodes.length === 0
-      ? 0
-      : Math.round(Math.max(...nodes.map((n) => n.x + n.w)) - Math.min(...nodes.map((n) => n.x)),);
-  const height =
-    nodes.length === 0
-      ? 0
-      : Math.round(Math.max(...nodes.map((n) => n.y + n.h)) - Math.min(...nodes.map((n) => n.y)),);
   return {
     total: nodes.length,
     byKind,
-    withImage: nodes.filter((n) => n.imageUrl && n.kind !== "audio" && n.kind !== "lottie",).length,
-    favorites: nodes.filter((n) => n.data.favorite === "1").length,
-    width,
-    height,
+    withImage,
+    favorites,
+    width: nodes.length === 0 ? 0 : Math.round(maxX - minX),
+    height: nodes.length === 0 ? 0 : Math.round(maxY - minY),
   };
 }

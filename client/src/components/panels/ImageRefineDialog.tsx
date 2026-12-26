@@ -1,7 +1,7 @@
 // 图片精修： one dialog, four tools for a card with a picture
 import { api } from "../../api";
 import { ICON_SIZE } from "../../lib/tokens";
-import { IMAGE_READ_FAILED } from "../../lib/constants";
+import { IMAGE_READ_FAILED, LINK_FAILED_SUFFIX } from "../../lib/constants";
 import { fetchRequired } from "../../lib/export-fetch";
 import { copyText as copyTextCompat, type ShowNotice, type VoidFn, type InvalidateBoard, type IdFn } from "../../lib/app-shared";
 import { CUTOUT_DEFAULTS } from "../../lib/cutout";
@@ -125,7 +125,7 @@ export function ImageRefineDialog(props: {
         "反推自",
       );
       props.onSelectNode(id);
-      props.showNotice(linked ? "已存为提示词卡" : "已存为提示词卡，但连线没连上，可手动连");
+      props.showNotice(linked ? "已存为提示词卡" : `已存为提示词卡${LINK_FAILED_SUFFIX}`);
       props.onClose();
     } catch (e) {
       props.showNotice(e instanceof Error ? e.message : "存提示词卡失败，请再试一次");
@@ -237,7 +237,7 @@ export function ImageRefineDialog(props: {
         "拆图层自",
       );
       props.onSelectNode(subjectCard.id);
-      const linkNote = bg.linked && subjectCard.linked ? "" : "，但连线没连上，可手动连";
+      const linkNote = bg.linked && subjectCard.linked ? "" : LINK_FAILED_SUFFIX;
       props.showNotice(
         (cutout.alreadyTransparent
           ? "拆图层完成：主体层透明、背景层为底色补齐版，两层叠回可还原"

@@ -1,6 +1,6 @@
 // the dialog renders it and moves cards by writing data.status.
 import { CARD_STATUSES, cardStatusOf, type CardStatusKey } from "./card-status";
-import { compareByDue, dueState, overdueCards, todayKey } from "./card-due";
+import { dueOf, todayKey } from "./card-due";
 
 type KanbanColumnKey = CardStatusKey | "none";
 
@@ -24,22 +24,35 @@ export function kanbanColumns<T extends KanbanNode>(
     ...CARD_STATUSES.map((s) => ({ key: s.key as KanbanColumnKey, label: s.label, color: s.color, })),
     { key: "none", label: "未标记", color: "var(--status-none)" },
   ];
+  // v1.7.20: one pass buckets every card (was a filter scan
+  // per column); due derived once, reused by sort + overdue.
+  const buckets = new Map<KanbanColumnKey, { node: T; due: string }[]>(
+    defs.map((def) => [def.key, []]),
+  );
+  const overdueByKey = new Map<KanbanColumnKey, number>();
+  for (const node of nodes) {
+    if (node.kind === "frame") continue;
+    const key = cardStatusOf(node.data)?.key ?? "none";
+    const due = dueOf(node.data);
+    buckets.get(key)?.push({ node, due });
+    // due < today is exactly dueState "overdue" for valid keys.
+    if (key !== "done" && due && due < today)
+      overdueByKey.set(key, (overdueByKey.get(key) ?? 0) + 1);
+  }
   return defs.map((def) => {
-    const cards = nodes
-      .filter(
-        (n) =>
-          n.kind !== "frame" &&
-          (cardStatusOf(n.data)?.key ?? "none") === def.key,
-      )
+    const cards = (buckets.get(def.key) ?? [])
       .sort(
         (a, b) =>
-          compareByDue(a, b) || a.title.localeCompare(b.title, "zh-CN"),
-      );
-    return {
-      ...def,
-      cards,
-      overdueCount: cards.filter((n) => def.key !== "done" && dueState(n.data, today) === "overdue",).length,
-    };
+          (a.due && b.due
+            ? a.due.localeCompare(b.due)
+            : a.due
+              ? -1
+              : b.due
+                ? 1
+                : 0) || a.node.title.localeCompare(b.node.title, "zh-CN"),
+      )
+      .map((entry) => entry.node);
+    return { ...def, cards, overdueCount: overdueByKey.get(def.key) ?? 0 };
   });
 }
 
@@ -70,14 +83,20 @@ export function kanbanSummary(
   nodes: KanbanNode[],
   today: string = todayKey(),
 ): KanbanSummary {
-  const cards = nodes.filter((n) => n.kind !== "frame");
-  const done = cards.filter((n) => cardStatusOf(n.data)?.key === "done").length;
-  const overdue = overdueCards(nodes, today).length;
-  const dueToday = cards.filter((n) => n.data.status !== "done" && dueState(n.data, today) === "today",).length;
-  const progress =
-    cards.length === 0 ? null : Math.round((done / cards.length) * 100);
-  const parts = [`共 ${cards.length} 张`, `已完成 ${done}`];
+  // v1.7.20: single pass; raw data.status checks kept exact.
+  let total = 0, done = 0, overdue = 0, dueToday = 0;
+  for (const node of nodes) {
+    if (node.kind === "frame") continue;
+    total += 1;
+    if (cardStatusOf(node.data)?.key === "done") done += 1;
+    if (node.data.status === "done") continue;
+    const due = dueOf(node.data);
+    if (due && due < today) overdue += 1;
+    else if (due === today) dueToday += 1;
+  }
+  const progress = total === 0 ? null : Math.round((done / total) * 100);
+  const parts = [`共 ${total} 张`, `已完成 ${done}`];
   if (overdue > 0) parts.push(`逾期 ${overdue}`);
   if (dueToday > 0) parts.push(`今天截止 ${dueToday}`);
-  return { total: cards.length, done, overdue, dueToday, progress, label: parts.join(" · "), };
+  return { total, done, overdue, dueToday, progress, label: parts.join(" · ") };
 }

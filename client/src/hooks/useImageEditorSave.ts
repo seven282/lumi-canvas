@@ -1,6 +1,7 @@
 // Image-editor save/patch helpers (review 163 split from
 import { api } from "../api";
 import { applyNodeEdgePatch, patchOrRefetch } from "../lib/board-patch";
+import { LINK_FAILED_SUFFIX } from "../lib/constants";
 import type { Annotation } from "../lib/image-hash-annotations";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
 import type { ImageEditorProps } from "../components/panels/ImageEditorProps";
@@ -115,7 +116,7 @@ export async function saveEditorAnnotations(deps: {
         }, revDelta);
       props.showNotice(
         annotations.length > 0
-          ? `已保存 ${annotations.length} 处标注${makeComment ? (commentLinked ? "，批注卡已连上" : "，批注卡已建，但连线没连上，可手动连") : ""}`
+          ? `已保存 ${annotations.length} 处标注${makeComment ? (commentLinked ? "，批注卡已连上" : `，批注卡已建${LINK_FAILED_SUFFIX}`) : ""}`
           : "标注已清除",
       );
       props.onClose();
