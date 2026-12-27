@@ -6,7 +6,7 @@ import { frameMembers, isLayerLocked } from "../lib/node-utils";
 
 import { useEffect, type RefObject } from "react";
 import type { CanvasNode, NodeMap, Point } from "../lib/types";
-import { isMinimapToggleKey, shortcutActionOf } from "../lib/shortcuts";
+import { isMinimapToggleKey, shortcutActionOf, zoomShortcutOf } from "../lib/shortcuts";
 import { type FlipAxis, flipKeyAxis } from "../lib/card-flip";
 import { isComposingKey, nextFocusZone, shouldYieldNativeKey, type FocusZone, type KeyTargetInfo } from "../lib/keyboard-yield";
 import { readShortcuts } from "../lib/prefs";
@@ -29,6 +29,7 @@ export function useKeyboardShortcuts(props: {
   flipSelection: (axis: FlipAxis) => void;
   fitAll: FitAllFn;
   zoomToSelection: VoidFn;
+  zoomActual: VoidFn;
   toggleMinimap: VoidFn;
   handTool: boolean;
   selectAllWhole: VoidFn;
@@ -89,7 +90,7 @@ export function useKeyboardShortcuts(props: {
 }) {
   const {
     batchUpdateNodes, canRedo, canUndo, cancelGesture, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround, historyBusy,
-    deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, fitAll, zoomToSelection, toggleMinimap, handTool, selectAllWhole,
+    deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, fitAll, zoomToSelection, zoomActual, toggleMinimap, handTool, selectAllWhole,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
@@ -236,10 +237,14 @@ export function useKeyboardShortcuts(props: {
         return;
       }
       if (typing || previewId != null) return;
-      // fit-all inside zoomToSelection.
-      if (e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && e.code === "Digit2") {
+      // Figma zoom trio Shift+1/2/0 (lib/shortcuts zoomShortcutOf);
+      // zoomToSelection falls back to fit-all with no selection.
+      const zoomKey = zoomShortcutOf(e);
+      if (zoomKey) {
         e.preventDefault();
-        zoomToSelection();
+        if (zoomKey === "fit") fitAll();
+        else if (zoomKey === "selection") zoomToSelection();
+        else zoomActual();
         return;
       }
       if (isMinimapToggleKey(e)) {
@@ -425,7 +430,7 @@ export function useKeyboardShortcuts(props: {
     canRedo, canUndo, historyBusy, selectedIds, selectedEdgeId,
     selectedNodes, nodeById, undo, redo, copySelectionToClipboard,
     pasteClipboard, duplicateSelection, deleteSelection, createFrameAround, flipSelection,
-    zoomStep, fitAll, zoomToSelection, toggleMinimap, batchUpdateNodes, deleteEdge, setSelection,
+    zoomStep, fitAll, zoomToSelection, zoomActual, toggleMinimap, batchUpdateNodes, deleteEdge, setSelection,
     setSelectedId, showNotice,
   ]);
 

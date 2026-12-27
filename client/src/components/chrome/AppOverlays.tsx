@@ -35,7 +35,7 @@ export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
     setShowHistory, setShowTemplates, setShowUiGenerate, setUiEditorId, showHistory, showStory, showTemplates, smoothMode,
     showUiGenerate, snapshotsQuery, toggleSmoothMode, uiEditorId, updateNode, variantInstruction, variantNodeId, visibleNodes,
     helpPresence, setGuideStep, setShowGuide, setShowHelp, setShowSearch, batchInputRef, boards, dismissNotice,
-    exportMarkdown, finishGuide, zoomToSelection, folderInputRef, guideStep, handTool, insertFromLibrary, jumpToCard,
+    exportMarkdown, finishGuide, zoomToSelection, zoomActual, folderInputRef, guideStep, handTool, insertFromLibrary, jumpToCard,
     notice, noticeLeaving, opening, pickLottieFor, recentCards, selected, setHandTool, setShowAssets,
     setShowLayers, setShowMinimap, setShowShortcuts, setTextToolArmed, setTheme, showGuide, showMinimap,
     showSearch, showShortcuts, theme, gridDensity, setGridDensity, canvasBg, setCanvasBg, aiOpen,
@@ -82,7 +82,7 @@ export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
       />
       <TailOverlays
         activeBoardId={activeBoardId} addNode={addNode} batchInputRef={batchInputRef} boards={boards} dismissNotice={dismissNotice}
-        exportMarkdown={exportMarkdown} finishGuide={finishGuide} fitAll={fitAll} zoomToSelection={zoomToSelection} folderInputRef={folderInputRef} guideStep={guideStep}
+        exportMarkdown={exportMarkdown} finishGuide={finishGuide} fitAll={fitAll} zoomToSelection={zoomToSelection} zoomActual={zoomActual} folderInputRef={folderInputRef} guideStep={guideStep}
         handTool={handTool} insertFromLibrary={insertFromLibrary} jumpToCard={jumpToCard} nodes={nodes} notice={notice}
         noticeLeaving={noticeLeaving} opening={opening} pickLottieFor={pickLottieFor} readOnly={readOnly} recentCards={recentCards}
         selected={selected} setBoardId={setBoardId} setConnectFromId={setConnectFromId} setDataPanel={setDataPanel} setGuideStep={setGuideStep}

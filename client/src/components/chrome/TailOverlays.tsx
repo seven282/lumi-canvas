@@ -21,6 +21,7 @@ export const TailOverlays = memo(function TailOverlays(props: {
   finishGuide: VoidFn;
   fitAll: FitAllFn;
   zoomToSelection: VoidFn;
+  zoomActual: VoidFn;
   folderInputRef: FileInputRef;
   guideStep: number;
   handTool: boolean;
@@ -71,7 +72,7 @@ export const TailOverlays = memo(function TailOverlays(props: {
 }) {
   const {
     activeBoardId, addNode, batchInputRef, boards, dismissNotice, exportMarkdown,
-    finishGuide, fitAll, zoomToSelection, folderInputRef, guideStep, handTool, insertFromLibrary,
+    finishGuide, fitAll, zoomToSelection, zoomActual, folderInputRef, guideStep, handTool, insertFromLibrary,
     jumpToCard, nodes, notice, noticeLeaving, opening, pickLottieFor,
     readOnly, recentCards, selected, setBoardId, setConnectFromId, setDataPanel,
     setGuideStep, setHandTool, setPrototypeStartId, setSelectedEdgeId, setSelectedId, setShowAssets,
@@ -158,7 +159,8 @@ export const TailOverlays = memo(function TailOverlays(props: {
               { label: "打开资产管理", keywords: "assets zichan", run: () => { setShowLayers(false); setShowAssets(true); } },
               { label: showMinimap ? "关闭小地图" : "打开小地图", keywords: "minimap xiaoditu", run: () => setShowMinimap((v) => !v) },
               { label: theme === "dark" ? "切换浅色主题" : "切换深色主题", keywords: "theme zhuti dark light", run: () => setTheme((t) => (t === "dark" ? "light" : "dark")) },
-              { label: "适应全部卡片", keywords: "fit quanbu 缩放", run: () => fitAll() },
+              { label: "适应全部卡片", keywords: "fit quanbu shift+1 缩放", run: () => fitAll() },
+              { label: "缩放到 100%", keywords: "zoom actual 100 shift+0 suofang 缩放 实际大小", run: () => zoomActual() },
               { label: "缩放至选区", keywords: "zoom selection xuanqu xuanzhong suofang shift+2 缩放 选区 选中", run: () => zoomToSelection() },
               { mutating: true, label: "智能整理布局", keywords: "tidy zhengli 布局", run: () => tidyLayout() },
               { label: "导出 Markdown", keywords: "export daochu markdown", run: () => exportMarkdown() },

@@ -12,6 +12,13 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
     exportZip, importInputRef, nodes, selectedUiFrame, setSelectedId, setShowExportMenu,
     setShowExportMore, showExportMore, showNotice, uiFrameNodes,
   } = props;
+  const busy = exportBusy != null;
+  const scopeTitle = `导出「${activeBoard?.name ?? "项目"}」 · ${nodes.length} 张卡`;
+  const scopeHint = exportSelection.length === 0
+    ? "未选中 · 代码导出全部 UI 画板，其余导出整项目"
+    : exportSelection.length === 1
+      ? `已选中「${exportSelection[0]?.title || "未命名"}」· 单卡导出在卡片工具条，这里导整项目`
+      : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`;
   return (
     <>
             {exportPresence.mounted && (
@@ -25,7 +32,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     common exports only; low-frequency formats fold under
                     更多格式. Selection is the code-export scope. */}
                 <div className="u-row2 px-2.5 pb-0.5 pt-2">
-                  <p className="u-mf truncate text-sm font-semibold tracking-tight" title={`导出「${activeBoard?.name ?? "项目"}」 · ${nodes.length} 张卡`} data-tooltip-text={`导出「${activeBoard?.name ?? "项目"}」 · ${nodes.length} 张卡`}>
+                  <p className="u-mf truncate text-sm font-semibold tracking-tight" title={scopeTitle} data-tooltip-text={scopeTitle}>
                     导出「{activeBoard?.name ?? "项目"}」
                     <span className="ui-hint-inline">{nodes.length} 张卡</span>
                   </p>
@@ -39,13 +46,9 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 <p
                   className="truncate px-2.5 pb-1.5 u-xs-dim"
                   role="status"
-                  title={exportSelection.length === 0 ? "未选中 · 代码导出全部 UI 画板，其余导出整项目" : exportSelection.length === 1 ? `已选中「${exportSelection[0]?.title || "未命名"}」· 单卡导出在卡片工具条，这里导整项目` : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`} data-tooltip-text={exportSelection.length === 0 ? "未选中 · 代码导出全部 UI 画板，其余导出整项目" : exportSelection.length === 1 ? `已选中「${exportSelection[0]?.title || "未命名"}」· 单卡导出在卡片工具条，这里导整项目` : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`}
+                  title={scopeHint} data-tooltip-text={scopeHint}
                 >
-                  {exportSelection.length === 0
-                    ? "未选中 · 代码导出全部 UI 画板，其余导出整项目"
-                    : exportSelection.length === 1
-                      ? `已选中「${exportSelection[0]?.title || "未命名"}」· 单卡导出在卡片工具条，这里导整项目`
-                      : `已选中 ${exportSelection.length} 张卡 · 代码只导选中画板`}
+                  {scopeHint}
                 </p>
                 <ExportMenuItem
                   icon={<Archive size={ICON_SIZE.md} />}
@@ -54,7 +57,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                   badge="推荐"
                   ext=".zip"
                   busy={exportBusy === "zip"}
-                  disabled={exportBusy != null}
+                  disabled={busy}
                   onClick={() => {
                     setShowExportMenu(false);
                     void exportZip();
@@ -66,7 +69,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                   title="画布 PNG"
                   ext=".png"
                   busy={exportBusy === "png"}
-                  disabled={exportBusy != null}
+                  disabled={busy}
                   onClick={() => {
                     setShowExportMenu(false);
                     void exportCanvasPng();
@@ -79,7 +82,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     title="UI 代码包 ZIP"
                     badge="可编辑"
                     ext=".zip"
-                    disabled={exportBusy != null}
+                    disabled={busy}
                     onClick={() => {
                       setShowExportMenu(false);
                       showNotice(codeTarget.reason);
@@ -93,7 +96,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     badge="可编辑"
                     ext=".zip"
                     busy={exportBusy === "uicode"}
-                    disabled={exportBusy != null}
+                    disabled={busy}
                     onClick={() => {
                       setShowExportMenu(false);
                       void exportUiCode("package");
@@ -105,7 +108,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                   tone=""
                   title="项目数据 JSON"
                   ext=".json"
-                  disabled={exportBusy != null}
+                  disabled={busy}
                   onClick={() => {
                     setShowExportMenu(false);
                     void exportProjectJson();
@@ -118,7 +121,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                   ariaLabel="导入项目 / .canvas"
                   ext="导入"
                   busy={exportBusy === "import"}
-                  disabled={exportBusy != null}
+                  disabled={busy}
                   onClick={() => {
                     setShowExportMenu(false);
                     importInputRef.current?.click();
@@ -148,7 +151,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                             tone=""
                             title="HTML/CSS 单文件"
                             ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".html" : ".zip"}
-                            disabled={exportBusy != null}
+                            disabled={busy}
                             onClick={() => {
                               setShowExportMenu(false);
                               void exportUiCode("html");
@@ -159,7 +162,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                             tone=""
                             title="React + Tailwind"
                             ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".tsx" : ".zip"}
-                            disabled={exportBusy != null}
+                            disabled={busy}
                             onClick={() => {
                               setShowExportMenu(false);
                               void exportUiCode("react");
@@ -170,7 +173,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                             tone=""
                             title="设计令牌 CSS"
                             ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".css" : ".zip"}
-                            disabled={exportBusy != null}
+                            disabled={busy}
                             onClick={() => {
                               setShowExportMenu(false);
                               void exportUiCode("tokens");
@@ -181,7 +184,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                             tone=""
                             title="design.json 设计源"
                             ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".json" : ".zip"}
-                            disabled={exportBusy != null}
+                            disabled={busy}
                             onClick={() => {
                               setShowExportMenu(false);
                               void exportUiCode("design");
@@ -194,7 +197,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       tone=""
                       title="Markdown 资产包"
                       ext=".md"
-                      disabled={exportBusy != null}
+                      disabled={busy}
                       onClick={() => {
                         setShowExportMenu(false);
                         exportMarkdown();
@@ -205,7 +208,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       tone=""
                       title="CSV 资产清单"
                       ext=".csv"
-                      disabled={exportBusy != null}
+                      disabled={busy}
                       onClick={() => {
                         setShowExportMenu(false);
                         exportCsv();
@@ -216,7 +219,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       tone=""
                       title="分镜表 CSV"
                       ext=".csv"
-                      disabled={exportBusy != null}
+                      disabled={busy}
                       onClick={() => {
                         setShowExportMenu(false);
                         exportStoryboard();
@@ -227,7 +230,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       tone=""
                       title="逐镜提示词包"
                       ext=".txt"
-                      disabled={exportBusy != null}
+                      disabled={busy}
                       onClick={() => {
                         setShowExportMenu(false);
                         exportShotPack();
@@ -238,7 +241,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       tone=""
                       title="字幕 SRT"
                       ext=".srt"
-                      disabled={exportBusy != null}
+                      disabled={busy}
                       onClick={() => {
                         setShowExportMenu(false);
                         void exportSubtitles();
@@ -249,7 +252,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       tone=""
                       title="字幕 ASS（带样式）"
                       ext=".ass"
-                      disabled={exportBusy != null}
+                      disabled={busy}
                       onClick={() => {
                         setShowExportMenu(false);
                         void exportSubtitlesAss();
@@ -260,7 +263,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       tone=""
                       title="分镜批量导出 ZIP"
                       ext=".zip"
-                      disabled={exportBusy != null}
+                      disabled={busy}
                       onClick={() => {
                         setShowExportMenu(false);
                         void exportStoryboardBatch();
@@ -271,7 +274,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       tone=""
                       title="剪辑清单（三轨）"
                       ext=".txt"
-                      disabled={exportBusy != null}
+                      disabled={busy}
                       onClick={() => {
                         setShowExportMenu(false);
                         void exportEditList();
@@ -282,7 +285,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       tone=""
                       title="剪辑 EDL"
                       ext=".edl"
-                      disabled={exportBusy != null}
+                      disabled={busy}
                       onClick={() => {
                         setShowExportMenu(false);
                         void exportEdl();
@@ -293,7 +296,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       tone=""
                       title="剪辑 FCPXML"
                       ext=".fcpxml"
-                      disabled={exportBusy != null}
+                      disabled={busy}
                       onClick={() => {
                         setShowExportMenu(false);
                         void exportFcpxml();
@@ -304,28 +307,28 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       tone=""
                       title="剪辑 OTIO"
                       ext=".otio"
-                      disabled={exportBusy != null}
+                      disabled={busy}
                       onClick={() => {
                         setShowExportMenu(false);
                         void exportOtio();
                       }}
                     />
                     <ExportMenuItem icon={<Film size={ICON_SIZE.md} />} tone=""
-                      title="剪辑 FCP7 XML" ext=".xml" disabled={exportBusy != null}
+                      title="剪辑 FCP7 XML" ext=".xml" disabled={busy}
                       onClick={() => { setShowExportMenu(false); void exportXmeml(); }} />
                     <ExportMenuItem
                       icon={<ShieldCheck size={ICON_SIZE.md} />}
                       tone=""
                       title="镜头质检报告"
                       ext=".md"
-                      disabled={exportBusy != null}
+                      disabled={busy}
                       onClick={() => {
                         setShowExportMenu(false);
                         void exportQcReport();
                       }}
                     />
                     <ExportMenuItem icon={<FileJson size={ICON_SIZE.md} />} tone=""
-                      title="JSON Canvas" ext=".canvas" disabled={exportBusy != null}
+                      title="JSON Canvas" ext=".canvas" disabled={busy}
                       onClick={() => { setShowExportMenu(false); void exportJsonCanvas(); }} />
                   </div>
                 )}

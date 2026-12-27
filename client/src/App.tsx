@@ -118,7 +118,7 @@ export function App() {
   });
   useAutoSnapshots({ activeBoardId, boardQuery, edges, lastStateRef, logClient, queryClient, serverNodes, showNotice });
   const {
-    screenToWorld, zoomStep, onCanvasPointerDown, onNodePointerDown, onResizePointerDown, onCanvasPointerMove,
+    screenToWorld, zoomStep, zoomActual, onCanvasPointerDown, onNodePointerDown, onResizePointerDown, onCanvasPointerMove,
     endPointer, cancelGesture,
   } = useCanvasPointer({
     activeBoardId, addNode, animateViewport, batchUpdateNodes, cancelViewportAnim, canvasRef,
@@ -220,7 +220,7 @@ export function App() {
     showBatchMore, showBoards, showBookmarks, showExportMenu, showGuide, showHelp,
     showHistory, showLayers, showMoreTools, showNotice, showSearch, showShapeMenu,
     showShortcuts, showTemplates, showTopMore, spaceDownRef, textToolArmed,
-    undo, zoomStep,
+    undo, zoomStep, zoomActual,
   });
   const {
     edgePath, selectedEdge, selectedEdgeGeom, connectPreview, visibleNodes, perfNow,
@@ -305,7 +305,7 @@ export function App() {
           retryOpen, setTextToolArmed, textToolArmed, addNode, batchInputRef, connectFromId, createFrameAround,
           folderInputRef, handTool, moreToolsPresence, pickAudioFor, pickImageFor, pickLottieFor, selected,
           selectedNodes, setHandTool, setShowMoreTools, setShowShapeMenu, setShowTemplates, setShowUiGenerate, showMoreTools,
-          showShapeMenu, animateViewport, bookmarksPresence, fitAll, zoomToSelection, setShowBookmarks, showBookmarks,
+          showShapeMenu, animateViewport, bookmarksPresence, fitAll, zoomToSelection, zoomActual, setShowBookmarks, showBookmarks,
           showLayers, showMinimap, toggleMinimap, viewport, zoomStep, showZoomMenu,
           setShowZoomMenu, canvasRef, canvasSize, edges, batchUpdateNodes, exportStoryboardBatch, exportSubtitlesAss,
           focusNode, updateNode, selectedId, selectedIds,

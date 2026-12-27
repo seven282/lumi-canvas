@@ -321,4 +321,6 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 置顶标记=Pin mark|移到最上（批量）=Bring to front (batch)|移到最下（批量）=Send to back (batch)|批量重命名=Batch rename|批量打标签=Batch tag|编组（整组拖动）=Group (drag together)|批量变体（每张 2 版）=Batch variants (2 per card)|颜色标记=Colour mark|尺寸批量调整=Batch resize|批量套版 / 尺寸延展=Batch templates / size extend|加入收藏夹=Add to collection
 水平=Horizontal|垂直=Vertical
 连线走廊单源：画布与 PNG 导出共用锚点/障碍计算=Edge corridor single source: canvas and PNG export share anchor/obstacle maths
+适应全部 / 缩放至选区 / 缩放到 100%=Fit all / Zoom to selection / Zoom to 100%
+缩放三件套：Shift+1 适应全部、Shift+0 回到 100%=Zoom trio: Shift+1 fits all, Shift+0 returns to 100%
 `;

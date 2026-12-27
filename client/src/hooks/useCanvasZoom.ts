@@ -1,6 +1,7 @@
-// Behaviour unchanged.
+// Canvas zoom: wheel (instant) + button/keyboard steps (glide).
+// Anchor maths + clamp live in lib/zoom-selection (v1.7.27).
 import type { AnimateViewportFn, CanvasRef, Setter } from "../lib/app-shared";
-import { clamp } from "../lib/primitives";
+import { zoomViewportAt } from "../lib/zoom-selection";
 import type { Viewport } from "../lib/types";
 import { useCallback, useEffect, type RefObject } from "react";
 
@@ -12,35 +13,33 @@ export function useCanvasZoom(props: {
   viewportRef: RefObject<Viewport>;
 }) {
   const { animateViewport, cancelViewportAnim, canvasRef, setViewport, viewportRef } = props;
-  // Instant zoom for wheel/pinch (direct manipulation, no easing —
+  // Instant zoom for wheel (direct manipulation, no easing —
   // the hand is the easing). Cancels any glide in flight.
   const zoomAt = useCallback(
     (sx: number, sy: number, factor: number) => {
       cancelViewportAnim();
-      setViewport((v) => {
-        const k = clamp(v.k * factor, 0.12, 2.5);
-        const wx = (sx - v.x) / v.k;
-        const wy = (sy - v.y) / v.k;
-        return { k, x: sx - wx * k, y: sy - wy * k };
-      });
+      setViewport((v) => zoomViewportAt(v, sx, sy, factor));
     },
     [cancelViewportAnim],
   );
 
-  // Button zoom glides 280ms so the scale change reads as one move.
+  // Button zoom glides so the scale change reads as one move.
   const zoomStep = useCallback(
     (factor: number) => {
       const el = canvasRef.current;
       if (!el) return;
-      const sx = el.clientWidth / 2;
-      const sy = el.clientHeight / 2;
-      const v = viewportRef.current;
-      const k = clamp(v.k * factor, 0.12, 2.5);
-      const wx = (sx - v.x) / v.k;
-      const wy = (sy - v.y) / v.k;
-      animateViewport({ k, x: sx - wx * k, y: sy - wy * k }, 300);
+      animateViewport(
+        zoomViewportAt(viewportRef.current, el.clientWidth / 2, el.clientHeight / 2, factor),
+        300,
+      );
     },
     [animateViewport],
+  );
+
+  // Shift+0: back to 100% around the view centre (v1.7.27).
+  const zoomActual = useCallback(
+    () => zoomStep(1 / viewportRef.current.k),
+    [zoomStep],
   );
 
   useEffect(() => {
@@ -55,5 +54,5 @@ export function useCanvasZoom(props: {
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   }, [zoomAt]);
-  return { zoomStep };
+  return { zoomStep, zoomActual };
 }

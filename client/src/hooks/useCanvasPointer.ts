@@ -2,6 +2,7 @@
 import { clamp } from "../lib/primitives";
 import { snapDelta } from "../lib/canvas-snap";
 import { useCanvasZoom } from "./useCanvasZoom";
+import { zoomViewportAt } from "../lib/zoom-selection";
 import { type CanvasDrag, type CanvasPointerProps, gestureCancelPlan, makePanDrag, useEdgeAutoScroll, useLongPressMenu } from "./useCanvasPointerAux";
 import { type LastTap, isSecondPress } from "../lib/pointer-press";
 import { capturePointer } from "../lib/compat";
@@ -63,7 +64,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     return { x: (sx - viewport.x) / viewport.k, y: (sy - viewport.y) / viewport.k, sx, sy };
   }, [viewport]);
 
-  const { zoomStep } = useCanvasZoom({ animateViewport, cancelViewportAnim, canvasRef, setViewport, viewportRef, });
+  const { zoomStep, zoomActual } = useCanvasZoom({ animateViewport, cancelViewportAnim, canvasRef, setViewport, viewportRef, });
 
   const makeDrag = (type: CanvasDrag["type"], e: ReactPointerEvent<HTMLDivElement>,
     extra: Partial<CanvasDrag>): CanvasDrag => ({
@@ -411,10 +412,8 @@ export function useCanvasPointer(props: CanvasPointerProps) {
         const start = pinchRef.current.startViewport;
         const startMidX = pinchRef.current.mid.x - (rect?.left ?? 0);
         const startMidY = pinchRef.current.mid.y - (rect?.top ?? 0);
-        const k = clamp(start.k * (dist / Math.max(1, pinchRef.current.dist)), 0.12, 2.5,);
-        const wx = (startMidX - start.x) / start.k;
-        const wy = (startMidY - start.y) / start.k;
-        scheduleViewport({ k, x: midX - wx * k, y: midY - wy * k });
+        const z = zoomViewportAt(start, startMidX, startMidY, dist / Math.max(1, pinchRef.current.dist));
+        scheduleViewport({ ...z, x: z.x + midX - startMidX, y: z.y + midY - startMidY });
       }
       return;
     }
@@ -536,5 +535,5 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     }
   };
 
-  return { screenToWorld, zoomStep, onCanvasPointerDown, onNodePointerDown, onResizePointerDown, onCanvasPointerMove, endPointer, cancelGesture };
+  return { screenToWorld, zoomStep, zoomActual, onCanvasPointerDown, onNodePointerDown, onResizePointerDown, onCanvasPointerMove, endPointer, cancelGesture };
 }

@@ -81,6 +81,15 @@ export function viewportForBounds(
   };
 }
 
+/** Zoom by `factor` around (sx, sy), clamped; the world point
+ *  under it stays put. Wheel/pinch/button single source (v1.7.27). */
+export function zoomViewportAt(
+  v: Viewport, sx: number, sy: number, factor: number,
+): Viewport {
+  const k = clamp(v.k * factor, ZOOM_MIN_K, ZOOM_MAX_K);
+  return { k, x: sx - ((sx - v.x) / v.k) * k, y: sy - ((sy - v.y) / v.k) * k };
+}
+
 /** Zoom-to-selection target for the selected rects, or null for
  *  an empty selection (the caller falls back to fit-all). */
 export function zoomToSelectionViewport(

@@ -226,7 +226,7 @@ describe("只读 gating 一致（v1.7.3）", () => {
     const base = {
       activeBoardId: 1, addNode: noop, batchInputRef: { current: null },
       boards: [], dismissNotice: noop, exportMarkdown: async () => {},
-      finishGuide: noop, fitAll: noop, zoomToSelection: noop,
+      finishGuide: noop, fitAll: noop, zoomToSelection: noop, zoomActual: noop,
       folderInputRef: { current: null }, guideStep: 0, handTool: false,
       insertFromLibrary: async () => {}, jumpToCard: noop, nodes: [],
       notice: null, noticeLeaving: false, opening: false,

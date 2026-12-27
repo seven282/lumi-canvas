@@ -122,11 +122,24 @@ export function nextGridDensity(density: GridDensity): GridDensity {
   return order[(idx + 1) % order.length] ?? "standard";
 }
 
-/* Alt+M minimap toggle: fixed combo, e.code-matched (macOS Option+M types µ); modifiers/composition disqualify. */
-export function isMinimapToggleKey(e: {
+type ComboKey = {
   altKey: boolean; ctrlKey: boolean; metaKey: boolean;
   shiftKey: boolean; code: string; isComposing?: boolean;
-}): boolean {
+};
+
+/* Alt+M minimap toggle: fixed combo, e.code-matched (macOS Option+M types µ); modifiers/composition disqualify. */
+export function isMinimapToggleKey(e: ComboKey): boolean {
   return e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
     !e.isComposing && e.code === "KeyM";
+}
+
+/* Figma zoom trio (v1.7.27): Shift+1 fit, Shift+2 selection,
+ * Shift+0 actual (100%). e.code-matched; plain "0" fit stays. */
+export type ZoomShortcut = "fit" | "selection" | "actual";
+export function zoomShortcutOf(e: ComboKey): ZoomShortcut | null {
+  if (!e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.isComposing)
+    return null;
+  return e.code === "Digit1" ? "fit"
+    : e.code === "Digit2" ? "selection"
+    : e.code === "Digit0" ? "actual" : null;
 }
