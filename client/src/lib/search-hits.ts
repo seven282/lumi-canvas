@@ -1,4 +1,4 @@
-// Command-palette matching, recent searches and search-hit navigation .
+// Command-palette matching, recent searches/commands and reading-order navigation.
 import { RECENT_COMMAND_CAP, RECENT_SEARCH_CAP } from "./constants";
 
 // ---- Command palette filtering ---
@@ -9,50 +9,25 @@ export function commandMatches(query: string, label: string, keywords: string): 
   return q.split(/\s+/).every((part) => hay.includes(part));
 }
 
-/** Recent searches for the global search palette: newest first, de-duplicated case-insensitively, capped. Command
- *  queries (leading ">") and blanks are never recorded. */
+/* Recent lists: newest first, deduped, capped. Searches fold case/collapse space and drop ">" queries; commands match exactly. */
+function pushRecent(list: string[], raw: string, cap: number, fold: boolean): string[] {
+  const label = fold ? raw.trim().replace(/\s+/g, " ") : raw.trim();
+  if (!label || (fold && label.startsWith(">"))) return list;
+  const key = fold ? label.toLowerCase() : label;
+  const rest = list.filter((q) => (fold ? q.toLowerCase() : q) !== key);
+  return [label, ...rest].slice(0, cap);
+}
 
 export function pushRecentSearch(list: string[], rawQuery: string): string[] {
-  const query = rawQuery.trim().replace(/\s+/g, " ");
-  if (!query || query.startsWith(">")) return list;
-  const rest = list.filter((q) => q.toLowerCase() !== query.toLowerCase());
-  return [query, ...rest].slice(0, RECENT_SEARCH_CAP);
+  return pushRecent(list, rawQuery, RECENT_SEARCH_CAP, true);
 }
 
-/** Parse the persisted recent-search list; anything malformed (non-JSON, non-array, non-string / blank / command
- *  entries, duplicates) is dropped instead of breaking the palette. */
-export function parseRecentSearches(raw: string | null): string[] {
-  if (!raw) return [];
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return [];
-  }
-  if (!Array.isArray(parsed)) return [];
-  const out: string[] = [];
-  for (const entry of parsed) {
-    if (typeof entry !== "string") continue;
-    const query = entry.trim().replace(/\s+/g, " ");
-    if (!query || query.startsWith(">")) continue;
-    if (out.some((q) => q.toLowerCase() === query.toLowerCase())) continue;
-    out.push(query);
-    if (out.length >= RECENT_SEARCH_CAP) break;
-  }
-  return out;
-}
-
-/** Recent commands for the palette (v1.6.87): newest first, de-duplicated by label, capped. Labels are the
- *  identity — a command that no longer exists is filtered out at render time, never an error. */
 export function pushRecentCommand(list: string[], rawLabel: string): string[] {
-  const label = rawLabel.trim();
-  if (!label) return list;
-  return [label, ...list.filter((l) => l !== label)].slice(0, RECENT_COMMAND_CAP);
+  return pushRecent(list, rawLabel, RECENT_COMMAND_CAP, false);
 }
 
-/** Parse the persisted recent-command list; malformed entries (non-JSON, non-array, non-string / blank /
- *  duplicate) are dropped instead of breaking the palette. */
-export function parseRecentCommands(raw: string | null): string[] {
+/* Parse a persisted recent list; malformed entries are dropped, never break the palette. */
+function parseRecent(raw: string | null, cap: number, fold: boolean): string[] {
   if (!raw) return [];
   let parsed: unknown;
   try {
@@ -64,16 +39,25 @@ export function parseRecentCommands(raw: string | null): string[] {
   const out: string[] = [];
   for (const entry of parsed) {
     if (typeof entry !== "string") continue;
-    const label = entry.trim();
-    if (!label || out.includes(label)) continue;
+    const label = fold ? entry.trim().replace(/\s+/g, " ") : entry.trim();
+    if (!label || (fold && label.startsWith(">"))) continue;
+    const key = fold ? label.toLowerCase() : label;
+    if (out.some((q) => (fold ? q.toLowerCase() : q) === key)) continue;
     out.push(label);
-    if (out.length >= RECENT_COMMAND_CAP) break;
+    if (out.length >= cap) break;
   }
   return out;
 }
 
-/** Split commands for the empty-query palette: still-existing recent commands first (recent order), then
- *  the remaining commands in their fixed order capped — a command never appears in both groups. */
+export function parseRecentSearches(raw: string | null): string[] {
+  return parseRecent(raw, RECENT_SEARCH_CAP, true);
+}
+
+export function parseRecentCommands(raw: string | null): string[] {
+  return parseRecent(raw, RECENT_COMMAND_CAP, false);
+}
+
+/* Empty-query palette split: existing recents first, then the rest capped; never both. */
 export function splitRecentCommands<T extends { label: string }>(
   recentLabels: string[],
   commands: readonly T[],
@@ -89,7 +73,7 @@ export function splitRecentCommands<T extends { label: string }>(
   return { recent, rest: commands.filter((c) => !recentSet.has(c)).slice(0, restCap) };
 }
 
-/** Order matched commands for a query: recently used first (recent order), the rest keep their order. */
+/* Order matched commands for a query: recently used first (recent order), the rest keep their order. */
 export function orderCommandsByRecent<T extends { label: string }>(
   commands: readonly T[],
   recentLabels: string[],
@@ -103,26 +87,34 @@ export function orderCommandsByRecent<T extends { label: string }>(
   });
 }
 
-/* Search-result navigation for the asset list's card search （搜索卡片）: hits are walked in canvas reading order
-   (top-to-bottom, then left-to-right) so 上一个 / 下一个 moves predictably across the board instead of jumping around by
-   relevance score. Pure logic — the UI only renders and focuses. */
+/* Reading order (search 上一个/下一个, Tab cycling v1.7.28): vertical-overlap rows top-to-bottom, left-to-right inside. */
 interface SearchHitSpot {
   id: number;
   x: number;
   y: number;
+  h?: number;
 }
 
-/** Order search hits for navigation: reading order on the canvas
- *  (y, then x), id as the stable tiebreak. Input is not mutated. */
+/* Order spots in canvas reading order (row grouping by vertical overlap, then x, id tiebreak). */
 export function orderSearchHits<T extends SearchHitSpot>(
   hits: readonly T[],
 ): T[] {
-  return [...hits].sort((a, b) => a.y - b.y || a.x - b.x || a.id - b.id);
+  const rows: { top: number; bottom: number; items: T[] }[] = [];
+  for (const n of [...hits].sort((a, b) => a.y - b.y || a.x - b.x || a.id - b.id)) {
+    const bottom = n.y + Math.max(n.h ?? 0, 1);
+    const row = rows.find((r) => n.y < r.bottom && bottom > r.top);
+    if (row) {
+      row.items.push(n);
+      row.top = Math.min(row.top, n.y);
+      row.bottom = Math.max(row.bottom, bottom);
+    } else rows.push({ top: n.y, bottom, items: [n] });
+  }
+  return rows
+    .sort((a, b) => a.top - b.top)
+    .flatMap((r) => r.items.sort((a, b) => a.x - b.x || a.id - b.id));
 }
 
-/** Index after stepping through hits, wrapping at both ends. `current < 0` means "not jumped yet": 下一个 lands on the
- *  first hit, 上一个 on the last. Returns -1 when there are no hits, so callers can show the empty state instead of
- *  jumping nowhere. */
+/* Step index wrapping both ends; current<0 lands on the nearest end; -1 when empty. */
 export function stepSearchHitIndex(
   current: number,
   total: number,
@@ -133,9 +125,7 @@ export function stepSearchHitIndex(
   return (((current + delta) % total) + total) % total;
 }
 
-/** Id of the hit to jump to next, given ordered hit ids and the current hit id (null before the first jump, or an
- *  id that has left the hit list after the query / filters changed — both restart from the nearest end). Null when
- *  there are no hits. */
+/* Next hit id from ordered ids; null/stale current restarts at the nearest end. */
 export function nextSearchHitId(
   hitIds: readonly number[],
   currentId: number | null,
@@ -147,7 +137,21 @@ export function nextSearchHitId(
   return idx >= 0 ? (hitIds[idx] ?? null) : null;
 }
 
-/** "3/12" hit counter: 0 before the first jump, "0/0" with no hits. */
+/* Tab/Shift+Tab cycle in reading order with index/total for the announcement; locked cards stay in. */
+export function cycleReadingSelection<T extends SearchHitSpot>(
+  items: readonly T[],
+  currentId: number | null,
+  delta: number,
+): { item: T; index: number; total: number } | null {
+  const ordered = orderSearchHits(items);
+  const current =
+    currentId == null ? -1 : ordered.findIndex((n) => n.id === currentId);
+  const idx = stepSearchHitIndex(current, ordered.length, delta);
+  const item = idx >= 0 ? ordered[idx] : undefined;
+  return item ? { item, index: idx, total: ordered.length } : null;
+}
+
+/* "3/12" hit counter: 0 before the first jump, "0/0" with no hits. */
 export function searchHitCountLabel(currentIndex: number, total: number): string {
   if (total <= 0) return "0/0";
   const shown =

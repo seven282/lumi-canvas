@@ -323,4 +323,5 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 连线走廊单源：画布与 PNG 导出共用锚点/障碍计算=Edge corridor single source: canvas and PNG export share anchor/obstacle maths
 适应全部 / 缩放至选区 / 缩放到 100%=Fit all / Zoom to selection / Zoom to 100%
 缩放三件套：Shift+1 适应全部、Shift+0 回到 100%=Zoom trio: Shift+1 fits all, Shift+0 returns to 100%
+按阅读顺序选中下一张 / 上一张卡（播报序号）=Select next / previous card in reading order (announces position)
 `;

@@ -12,7 +12,7 @@ import type { ShowNotice } from "../../lib/app-shared";
 const FIXED_ROWS: [string, string][] = [
   ["Ctrl / Cmd + K", "全局搜索与命令面板（输入 > 只看命令）"],
   ["?", "打开 / 关闭本面板"],
-  ["Tab / Shift + Tab", "依次选中下一张 / 上一张卡"],
+  ["Tab / Shift + Tab", "按阅读顺序选中下一张 / 上一张卡（播报序号）"],
   ["F6 / Shift + F6", "在顶栏 / 左栏 / 画布之间切换键盘焦点"],
   ["Enter", "打开选中卡的属性面板"],
   ["方向键（Shift 加速）", "移动选中卡 1px / 10px"],

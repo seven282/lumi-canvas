@@ -39,36 +39,37 @@ const MESSAGES = {
   switchToZh: { zh: "切换到中文", en: "Switch to Chinese" },
   switchToEn: { zh: "切换到 English", en: "Switch to English" },
   readOnlyExitPill: { zh: "只读中 · 退出", en: "Read-only · Exit" },
-  readOnlyExitLabel: {
-    zh: "只读预览中，点击退出只读",
-    en: "Read-only preview on, tap to exit",
-  },
+  readOnlyExitLabel: { zh: "只读预览中，点击退出只读", en: "Read-only preview on, tap to exit" },
   dataAndBackup: { zh: "数据与备份", en: "Data & backup" },
   appearancePrefs: { zh: "外观与偏好", en: "Appearance & preferences" },
   canvasAppearance: { zh: "画布外观", en: "Canvas appearance" },
   languageRow: { zh: "语言", en: "Language" },
   appName: { zh: "无限画布工作台", en: "Infinite Canvas Studio" },
-  actionFailed: {
-    zh: "刚才的操作没成功，内容还在，请再试一次。",
-    en: "That action did not go through. Your content is safe — please try again.",
-  },
+  actionFailed: { zh: "刚才的操作没成功，内容还在，请再试一次。", en: "That action did not go through. Your content is safe — please try again." },
   minimapLabel: { zh: "小地图导航", en: "Minimap navigation" },
-  minimapHint: {
-    zh: "小地图：点击或拖动跳转，方向键平移（Shift 加大步长），+/- 缩放，Esc 关闭",
-    en: "Minimap: click or drag to jump, arrow keys pan (Shift for a larger step), +/- zoom, Esc closes",
-  },
+  minimapHint: { zh: "小地图：点击或拖动跳转，方向键平移（Shift 加大步长），+/- 缩放，Esc 关闭", en: "Minimap: click or drag to jump, arrow keys pan (Shift for a larger step), +/- zoom, Esc closes" },
   dotLottieNotice: { zh: ".lottie 是压缩打包格式，暂不能直接导入；请在 LottieFiles 导出 Lottie JSON（.json）后再导入", en: ".lottie is a packaged (zipped) format and can't be imported directly yet — export Lottie JSON (.json) from LottieFiles, then import that" },
   dotLottieSkipped: { zh: "个 .lottie 未导入（压缩包格式，请导出 Lottie JSON）", en: ".lottie file(s) skipped (packaged format — export Lottie JSON instead)" },
-  autoSnapshotFailed: {
-    zh: "自动快照连续失败，版本历史可能没更新；内容还在，可在历史面板手动建版本。",
-    en: "Auto snapshots keep failing, so version history may be stale. Your content is safe — you can create a version manually in the history panel.",
-  },
+  autoSnapshotFailed: { zh: "自动快照连续失败，版本历史可能没更新；内容还在，可在历史面板手动建版本。", en: "Auto snapshots keep failing, so version history may be stale. Your content is safe — you can create a version manually in the history panel." },
 } as const;
 
 type MessageKey = keyof typeof MESSAGES;
 
 export function t(key: MessageKey, locale: Locale = getLocale()): string {
   return MESSAGES[key][locale];
+}
+
+/** Tab-cycle selection announcement (aria-live via the notice): kind + title + n/total in the UI
+ *  language; total 0 is the empty-board feedback, untitled cards announce by kind alone. */
+export function selectionAnnounce(kindLabel: string, title: string, index: number, total: number): string {
+  const en = getLocale() === "en";
+  if (total <= 0) return en ? "No cards on this canvas yet" : "画布上还没有卡片";
+  const pos = `${index + 1}/${total}`;
+  if (en) {
+    const kind = translateText(kindLabel, "en");
+    return `Selected ${title ? `${kind} “${title}”` : kind} (${pos}). Enter opens properties, arrow keys move it.`;
+  }
+  return `已选${title ? `${kindLabel}「${title}」` : `「${kindLabel}」`}（${pos}），回车打开属性，方向键移动`;
 }
 
 /* ---- locale state: single source, whole app subscribes ---- */

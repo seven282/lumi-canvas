@@ -8,7 +8,9 @@ import { useEffect, type RefObject } from "react";
 import type { CanvasNode, NodeMap, Point } from "../lib/types";
 import { isMinimapToggleKey, shortcutActionOf, zoomShortcutOf } from "../lib/shortcuts";
 import { type FlipAxis, flipKeyAxis } from "../lib/card-flip";
-import { isComposingKey, nextFocusZone, shouldYieldNativeKey, type FocusZone, type KeyTargetInfo } from "../lib/keyboard-yield";
+import { isComposingKey, isTypingTarget, nextFocusZone, shouldYieldNativeKey, type FocusZone, type KeyTargetInfo } from "../lib/keyboard-yield";
+import { cycleReadingSelection } from "../lib/search-hits";
+import { selectionAnnounce } from "../lib/i18n";
 import { readShortcuts } from "../lib/prefs";
 
 export function useKeyboardShortcuts(props: {
@@ -109,12 +111,6 @@ export function useKeyboardShortcuts(props: {
       // Enter): no canvas shortcut, no preventDefault.
       if (isComposingKey(e)) return;
       const target = e.target as HTMLElement | null;
-      const typing =
-        target != null &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable);
       // canvas claims them only from canvas focus with no overlay open (lib/keyboard-yield.ts
       // shouldYieldNativeKey).
       const interactiveEl = target?.closest?.(
@@ -128,6 +124,7 @@ export function useKeyboardShortcuts(props: {
         inMenu: target?.closest?.('[role="menu"]') != null,
         isCard: target?.closest?.(".node-card") != null,
       };
+      const typing = isTypingTarget(keyInfo);
       const overlayOpen =
         contextMenu != null || openPanel != null || previewId != null ||
         showSearch || showHistory || showAiChat || showShortcuts ||
@@ -191,7 +188,7 @@ export function useKeyboardShortcuts(props: {
         if (!e.repeat) setShowShortcuts((v) => !v);
         return;
       }
-      // from the canvas cycles cards. Once focus is on a chrome button, Tab walks it natively (yield rule).
+      // F6 zones: Tab cycles cards from canvas, walks chrome natively once focus is there.
       if (e.key === "F6" && !typing && !keyInfo.inDialog && !keyInfo.inMenu) {
         e.preventDefault();
         const zoneEls: Partial<Record<FocusZone, HTMLElement | null>> = {
@@ -218,17 +215,19 @@ export function useKeyboardShortcuts(props: {
         }
         return;
       }
-      if (e.key === "Tab" && !typing && !yieldNative && previewId == null && nodes.length > 0) {
-        e.preventDefault();
-        const sorted = [...nodes].sort((a, b) => a.z - b.z || a.id - b.id);
-        const cur = sorted.findIndex((n) => n.id === selectedId);
-        const next = e.shiftKey ? sorted[(cur <= 0 ? sorted.length : cur) - 1] : sorted[(cur + 1) % sorted.length];
-        if (next) {
-          setSelectedId(next.id);
-          setSelectedEdgeId(null);
-          revealSpot(next.x, next.y, next.w, next.h);
-          showNotice(`已选「${next.title || KIND_META[next.kind].label}」，回车打开属性，方向键移动`);
+      // Tab cycles cards in reading order (locked included, read-only included; no panel opens).
+      // Empty board: announce and let Tab move focus natively instead of swallowing the key.
+      if (e.key === "Tab" && !typing && !yieldNative && previewId == null) {
+        const next = cycleReadingSelection(nodes, selectedId, e.shiftKey ? -1 : 1);
+        if (!next) {
+          showNotice(selectionAnnounce("", "", 0, 0));
+          return;
         }
+        e.preventDefault();
+        setSelectedId(next.item.id);
+        setSelectedEdgeId(null);
+        revealSpot(next.item.x, next.item.y, next.item.w, next.item.h);
+        showNotice(selectionAnnounce(KIND_META[next.item.kind].label, next.item.title, next.index, next.total));
         return;
       }
       if (e.key === "Enter" && !e.repeat && !typing && !yieldNative && !readOnly && selectedId != null && previewId == null) {
@@ -391,13 +390,7 @@ export function useKeyboardShortcuts(props: {
     };
     const onPaste = (e: ClipboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" || target.isContentEditable)
-      ) {
-        return;
-      }
+      if (target && isTypingTarget({ tagName: target.tagName, isContentEditable: target.isContentEditable })) return;
       const pasted = Array.from(e.clipboardData?.files ?? []).filter(
         (f) => classifyImportFile(f.name, f.type) != null || isDotLottieFile(f.name),
       );

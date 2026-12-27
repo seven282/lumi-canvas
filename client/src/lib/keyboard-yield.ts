@@ -1,23 +1,9 @@
 // See shouldYieldNativeKey below.
 
-/* ---- Native-key yield (v1.6.8, code-review P0) ---
- * Tab / Space / Enter / arrows belong to the focused control
- * first (iOS/HIG + WCAG keyboard contract): a focused button
- * activates with Space/Enter, Tab moves focus through chrome,
- * arrows move inside menus/sliders. The canvas only claims
- * these keys when focus is on the canvas itself (body / card),
- * and never while a dialog/menu/panel overlay is open — before
- * this, Tab cycled cards even inside dialogs (fighting the
- * dialog focus trap) and Space/Enter on a focused toolbar
- * button panned the canvas / opened the inspector instead of
- * pressing the button. Pure decision logic; the hook gathers
- * the target facts from the DOM. */
+/* Native-key yield (v1.6.8): Tab/Space/Enter/arrows belong to the focused control first; the canvas
+ * claims them only from canvas focus with no overlay open. Pure logic; the hook gathers DOM facts. */
 
-/* ---- IME composition (v1.7.11) ---
- * While an IME composition is active the key belongs to the
- * candidate window, never to a canvas/dialog shortcut: Enter
- * confirms the candidate, Escape cancels the composition,
- * arrows page candidates. Older Android WebViews report
+/* IME composition (v1.7.11): the candidate window owns the key; older Android WebViews report
  * keyCode 229 without isComposing, so both signals count. */
 export function isComposingKey(
   e: { isComposing?: boolean; keyCode?: number } | null | undefined,
@@ -41,7 +27,7 @@ const INTERACTIVE_ROLES = new Set([
   "listbox", "option", "combobox", "textbox", "searchbox",
 ]);
 
-function isTypingTarget(info: KeyTargetInfo): boolean {
+export function isTypingTarget(info: KeyTargetInfo): boolean {
   return (
     info.isContentEditable === true ||
     info.tagName === "INPUT" ||
@@ -78,12 +64,8 @@ export function shouldYieldNativeKey(
   return true;
 }
 
-/* ---- F6 focus zones (review 147) ---
- * Tab from canvas focus cycles cards, so chrome (top bar / left
- * rail) was unreachable by keyboard alone. F6 / Shift+F6 rotates
- * focus between the zones that are actually mounted; once focus
- * lands on a chrome button, Tab walks it natively (yield rule
- * above). Pure zone math here; the hook does the DOM focusing. */
+/* F6 focus zones (review 147): Tab cycles cards from canvas focus, so F6/Shift+F6 rotates focus
+ * between mounted zones; on chrome, Tab walks natively (yield rule). Pure math; hook focuses. */
 export type FocusZone = "topbar" | "rail" | "canvas";
 const FOCUS_ZONES: readonly FocusZone[] = ["topbar", "rail", "canvas"];
 
