@@ -61,6 +61,39 @@ export function pushHistorySnapshot(
   return drop > 0 ? next.slice(drop) : next;
 }
 
+/** Coalesce signature (v1.7.24): only a repeat of the same continuous
+ *  adjustment (same cards+fields: slider/nudge/resize) may merge into
+ *  the previous undo step. Structural/bulk changes return null (own
+ *  step), so paste/drop/unlock/alt-save never merge into the prior act. */
+export function historyChangeSignature(prev: BoardStateSnapshot, next: BoardStateSnapshot): string | null {
+  if (prev.nodes.length !== next.nodes.length || prev.edges.length !== next.edges.length) return null;
+  const byId = new Map(prev.nodes.map((n) => [n.id, n]));
+  const parts: string[] = [];
+  for (const n of next.nodes) {
+    const o = byId.get(n.id);
+    if (!o || o.kind !== n.kind || o.imageBlobKey !== n.imageBlobKey) return null;
+    if (o === n) continue;
+    const keys: string[] = [];
+    if (o.x !== n.x || o.y !== n.y) keys.push("xy");
+    if (o.w !== n.w || o.h !== n.h) keys.push("wh");
+    if (o.z !== n.z) keys.push("z");
+    if (o.title !== n.title) keys.push("title");
+    if (o.color !== n.color) keys.push("color");
+    if (o.data !== n.data)
+      for (const k of new Set([...Object.keys(o.data ?? {}), ...Object.keys(n.data ?? {})]))
+        if ((o.data?.[k] ?? "") !== (n.data?.[k] ?? "")) keys.push(k);
+    if (keys.length) parts.push(`${n.id}:${keys.sort().join(",")}`);
+    if (parts.length > 64) return null;
+  }
+  const eById = new Map(prev.edges.map((e) => [e.id, e]));
+  for (const e of next.edges) {
+    const o = eById.get(e.id);
+    if (!o) return null;
+    if (o.fromId !== e.fromId || o.toId !== e.toId || (o.label ?? "") !== (e.label ?? "")) parts.push(`e${e.id}`);
+  }
+  return parts.length ? parts.sort().join("|") : null;
+}
+
 export function useHistory(props: {
   activeBoardId: number | null;
   boardQuery: BoardQuery;
@@ -91,6 +124,7 @@ export function useHistory(props: {
   const futureRef = useRef<BoardStateSnapshot[]>([]);
   const lastStateRef = useRef<{ boardId: number; key: string; state: BoardStateSnapshot; } | null>(null);
   const coalesceUntilRef = useRef(0);
+  const coalesceSigRef = useRef<string | null>(null);
   const applyingRef = useRef<{ key: string; until: number } | null>(null);
   // Viewport undo baseline: paged, non-resident, cancellable.
   const wholeRef = useRef<{ boardId: number; rev: number } | null>(null);
@@ -103,6 +137,15 @@ export function useHistory(props: {
     setCanRedo(futureRef.current.length > 0);
     setHistoryVersion((v) => v + 1);
   }, [setHistoryVersion]);
+
+  // Push one undo/redo step, trim to budget, refresh buttons.
+  const recordStep = useCallback((which: "past" | "future", state: BoardStateSnapshot) => {
+    const ref = which === "past" ? pastRef : futureRef;
+    ref.current = pushHistorySnapshot(ref.current, state, budgetRef.current);
+    [pastRef.current, futureRef.current] =
+      trimHistoryStacks(pastRef.current, futureRef.current, budgetRef.current);
+    bumpHistory();
+  }, [bumpHistory]);
 
   useEffect(() => {
     if (activeBoardId == null || boardQuery.isPending || boardQuery.isError) {
@@ -141,11 +184,8 @@ export function useHistory(props: {
             applyingRef.current = null;
           } else if (prev && prev.boardId === boardId && prev.key !== key &&
               wholeRef.current?.boardId === boardId) {
-            pastRef.current = pushHistorySnapshot(pastRef.current, prev.state, budgetRef.current);
             futureRef.current = [];
-            [pastRef.current, futureRef.current] =
-              trimHistoryStacks(pastRef.current, futureRef.current, budgetRef.current);
-            bumpHistory();
+            recordStep("past", prev.state);
           }
           wholeRef.current = { boardId, rev: whole.rev };
           lastStateRef.current = { boardId, key, state };
@@ -176,16 +216,20 @@ export function useHistory(props: {
       return;
     }
     const now = Date.now();
-    if (now >= coalesceUntilRef.current) {
-      pastRef.current = pushHistorySnapshot(pastRef.current, last.state, budgetRef.current);
+    const sig = historyChangeSignature(last.state, state);
+    if (now >= coalesceUntilRef.current || sig == null ||
+        sig !== coalesceSigRef.current) {
       futureRef.current = [];
-      [pastRef.current, futureRef.current] =
-        trimHistoryStacks(pastRef.current, futureRef.current, budgetRef.current);
+      recordStep("past", last.state);
+    } else if (futureRef.current.length > 0) {
+      // A coalesced edit still invalidates redo (v1.7.24).
+      futureRef.current = [];
       bumpHistory();
     }
     coalesceUntilRef.current = now + 900;
+    coalesceSigRef.current = sig;
     lastStateRef.current = { boardId: activeBoardId, key, state };
-  }, [activeBoardId, boardQuery.isPending, boardQuery.isError, boardQuery.data, serverNodes, edges, selectedIds.length, bumpHistory]);
+  }, [activeBoardId, boardQuery.isPending, boardQuery.isError, boardQuery.data, serverNodes, edges, selectedIds.length, bumpHistory, recordStep]);
 
   const applyHistoryState = useCallback(
     async (target: BoardStateSnapshot, direction: "undo" | "redo") => {
@@ -243,12 +287,9 @@ export function useHistory(props: {
     if (!target || !last || historyBusy) return;
     if (last.boardId !== activeBoardId) return;
     pastRef.current = pastRef.current.slice(0, -1);
-    futureRef.current = pushHistorySnapshot(futureRef.current, last.state, budgetRef.current);
-    [pastRef.current, futureRef.current] =
-      trimHistoryStacks(pastRef.current, futureRef.current, budgetRef.current);
-    bumpHistory();
+    recordStep("future", last.state);
     void applyHistoryState(target, "undo");
-  }, [applyHistoryState, bumpHistory, historyBusy, activeBoardId]);
+  }, [applyHistoryState, recordStep, historyBusy, activeBoardId]);
 
   const redo = useCallback(() => {
     const target = futureRef.current[futureRef.current.length - 1];
@@ -256,14 +297,11 @@ export function useHistory(props: {
     if (!target || !last || historyBusy) return;
     if (last.boardId !== activeBoardId) return;
     futureRef.current = futureRef.current.slice(0, -1);
-    pastRef.current = pushHistorySnapshot(pastRef.current, last.state, budgetRef.current);
-    [pastRef.current, futureRef.current] =
-      trimHistoryStacks(pastRef.current, futureRef.current, budgetRef.current);
-    bumpHistory();
+    recordStep("past", last.state);
     void applyHistoryState(target, "redo");
-  }, [applyHistoryState, bumpHistory, historyBusy, activeBoardId]);
+  }, [applyHistoryState, recordStep, historyBusy, activeBoardId]);
 
-  // Toast 撤销 waits for observed deletion.
+  // Toast 撤销 waits for deletion.
   const undoDelete = useCallback(
     (ids: number[]) => {
       const started = Date.now();

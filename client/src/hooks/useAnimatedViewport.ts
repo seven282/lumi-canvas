@@ -9,17 +9,11 @@ export function useAnimatedViewport(props: {
   viewport: Viewport;
 }) {
   const { setViewport, viewport } = props;
-  // ---- Animated viewport ----
-  // Fit / tidy / focus / zoom buttons / minimap glide instead of
-  // teleporting, so the eye can track where cards went. Duration
-  // scales with travel distance (skill: 100px base, longer = slower,
-  // capped). Any direct manipulation cancels the glide instantly.
+  // Glide (fit/tidy/focus/zoom/minimap) instead of teleporting;
+  // duration scales with distance; direct manipulation cancels.
   const viewportRef = useRef(viewport);
   viewportRef.current = viewport;
-  // #538 rAF-driven (was 16ms setInterval): frames align with paint
-  // and stop entirely while hidden. The shared ref also carries the
-  // pan-inertia rAF from useCanvasPointer; clearInterval stays as a
-  // belt-and-braces cancel for any legacy interval id.
+  // #538 rAF-driven; shared ref also carries pan inertia.
   const viewportAnimRef = useRef<number | null>(null);
   const animCleanupRef = useRef<(() => void) | null>(null);
   const cancelViewportAnim = useCallback(() => {
@@ -42,21 +36,24 @@ export function useAnimatedViewport(props: {
         return;
       }
       const duration = clamp(baseMs * (0.65 + Math.max(dist, zoomDist) / 900), 240, 640);
-      // Hidden time does not count: pause on visibilitychange and
-      // shift the start clock on return, so the glide resumes where
-      // it froze instead of jumping to the end.
+      // Hidden time does not count: pause, shift clock on return.
       let start = performance.now();
       let pausedAt: number | null =
         document.visibilityState === "hidden" ? start : null;
       const step = () => {
         if (pausedAt != null) return;
         const t = clamp((performance.now() - start) / duration, 0, 1);
-        const e = easeStandard(t);
-        // Interpolate zoom in log space so it feels even.
-        const k = Math.exp(Math.log(from.k) + (Math.log(target.k) - Math.log(from.k)) * e);
-        setViewport({ k, x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e, });
-        if (t >= 1) { cancelViewportAnim(); return; }
-        viewportAnimRef.current = window.requestAnimationFrame(step);
+        // Queue next frame first (v1.7.24): a throwing frame
+        // must not stall the glide; final frame always cleans up.
+        if (t < 1) viewportAnimRef.current = window.requestAnimationFrame(step);
+        try {
+          const e = easeStandard(t);
+          // Interpolate zoom in log space so it feels even.
+          const k = Math.exp(Math.log(from.k) + (Math.log(target.k) - Math.log(from.k)) * e);
+          setViewport({ k, x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e, });
+        } finally {
+          if (t >= 1) cancelViewportAnim();
+        }
       };
       const onVisibility = () => {
         if (document.visibilityState === "hidden") {

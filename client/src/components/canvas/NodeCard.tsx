@@ -19,14 +19,12 @@ import { CardPorts } from "./cards/CardPorts";
 import type { NodeCardProps } from "./cards/NodeCardProps";
 export type { NodeCardProps } from "./cards/NodeCardProps";
 
-
-
 function nodeCardPropsEqual(a: NodeCardProps, b: NodeCardProps): boolean {
   // unchanged. Unchanged cards skip pan frames entirely.
   for (const key of Object.keys(a) as (keyof NodeCardProps)[]) {
     if (key.startsWith("on")) continue;
     if ((key === "viewportX" || key === "viewportY") && !b.primary) continue;
-    // Non-primary cards consume k quantized to 0.05 steps; in-bucket changes must not re-render every card.
+    // Non-primary k is quantized to 0.05; in-bucket = no re-render.
     if (
       key === "viewportK" && !b.primary && Math.round(a.viewportK / 0.05) === Math.round(b.viewportK / 0.05)
     )
@@ -85,14 +83,13 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
     node.kind === "instantid"
       ? `linear-gradient(${tintOf(node.color, node.kind === "comment" ? 0.14 : 0.09)}, ${tintOf(node.color, node.kind === "comment" ? 0.14 : 0.09)}), var(--surface)`
       : "var(--surface)";
-  // Top-bar geometry: measured width drives edge avoidance (shift sideways / flip below the card) so the bar never
-  // leaves the canvas or hides under the docked panels.
+  // Top-bar geometry: edge avoidance (shift/flip) vs docked panels.
   const barRef = useRef<HTMLDivElement>(null);
   const [barW, setBarW] = useState(560);
   const lockedCard =
     (node.kind === "character" || node.kind === "subject") && node.data.locked === "1";
   const layerLocked = isLayerLocked(node);
-  // Card-internal layers: order/visibility/opacity drive rendering; the panel edits the same model.
+  // Card layers drive rendering; panel edits the same model.
   const cardLayers = cardLayersOf(node);
   const layerMap = new Map(cardLayers.map((l) => [l.id, l]));
   const zOf = (id: string) => {
@@ -125,7 +122,7 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
   const [moreOpen, setMoreOpen] = useState(false);
   // invisible control never sits on the canvas edge.
   const [hovered, setHovered] = useState(false);
-  // Card picture animation plays on select/hover only, via direct DOM writes (no per-frame re-render).
+  // Card animation: select/hover only, direct DOM writes.
   const animWrapRef = useRef<HTMLDivElement | null>(null);
   const cardAnim = animSettingsOf(node.data);
   const cardAnimLabel = animLabel(cardAnim);
@@ -147,6 +144,7 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
     let raf = 0;
     const start = performance.now();
     const tick = (now: number) => {
+      raf = window.requestAnimationFrame(tick); // queue first: a bad frame must not stall the loop
       const elapsed = (now - start) / 1000;
       const tr = animTransform(
         settings.preset,
@@ -156,7 +154,6 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
       );
       el.style.transform = animCssTransform(tr);
       el.style.opacity = String(tr.opacity);
-      raf = window.requestAnimationFrame(tick);
     };
     raf = window.requestAnimationFrame(tick);
     return () => {
@@ -181,7 +178,7 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
     return () => document.removeEventListener("pointerdown", onDown);
   }, [moreOpen]);
 
-  // Top bar counter-scales vs zoom (finger-sized), shifts sideways near edges, flips below near the top.
+  // Top bar counter-scales vs zoom; shifts/flips near edges.
   const showBar =
     !props.readOnly && props.primary && props.selectionCount <= 1 && !props.editingText;
   const barCounter = clamp(1 / props.viewportK, 0.4, 3.5);
@@ -199,7 +196,7 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
     node.y * props.viewportK + props.viewportY < 88 &&
     (node.y + node.h) * props.viewportK + props.viewportY <
       props.canvasH - 64;
-  // More-menu opens toward larger space, height capped and counter-scaled by net zoom.
+  // More-menu opens toward larger space, counter-scaled.
   const barScreenY = node.y * props.viewportK + props.viewportY;
   const menuUp = barScreenY > props.canvasH - barScreenY;
   const menuMaxH =
@@ -234,7 +231,7 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
         width: node.w,
         height:
           isText && props.editingText ? Math.max(node.h, measureTextHeight(textDraft, node.w, textStyle),) : node.h,
-        // Primary card floats above all (DB z untouched); frames exempt (boosting traps members under it).
+        // Primary floats above all (DB z untouched); frames exempt.
         zIndex:
           node.z + (isPinned(node) ? 100000 : 0) + (props.dragging ? 1000 : 0) +
           (props.primary && !isFrame ? 200000 : 0),

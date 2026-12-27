@@ -31,8 +31,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
   // Last snap label recorded; one drag records a gap once.
   const recordedSnapRef = useRef<string | null>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
-  // Capture to the pressed element, never the canvas ancestor
-  // (capture retargets dblclick; v1.7.12). Move/up bubble up.
+  // Capture to pressed element (ancestor capture retargets dblclick).
   const cap = (e: ReactPointerEvent<HTMLDivElement>) => capturePointer(e.currentTarget, e.pointerId);
   const track = (e: ReactPointerEvent<HTMLDivElement>) => pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
   // Double-click second press: capture + track only, no gesture.
@@ -119,7 +118,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     [nodes, lockedGuides],
   );
 
-  // One drag-move application, ≤once/frame, flushed on pointer-up; returns overrides for the commit.
+  // Drag-move ≤once/frame, flushed on pointer-up for commit.
   function applyDragMove(clientX: number, clientY: number) {
     const drag = dragRef.current;
     if (!drag) return null;
@@ -155,7 +154,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
         node?.kind === "text"
           ? measureTextHeight(node.data.text ?? "", w, textStyleOf(node.data),)
           : clamp(drag.startNode.h + dy / k, minH, maxH);
-      // Snap the right/bottom edges to neighbouring cards.
+      // Snap edges to neighbours.
       const threshold = 8 / k;
       let guideX: number | null = null;
       let guideY: number | null = null;
@@ -306,7 +305,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
     setDraggingId(node.id);
     cap(e);
     track(e);
-    // Drag set: the whole multi-selection, plus frame members (locked layers stay).
+    // Drag set: selection + frame members (locked stay).
     const baseIds =
       selectedIds.includes(node.id) || e.shiftKey || e.metaKey || e.ctrlKey
         ? [...new Set([...selectedIds, node.id])]
@@ -370,8 +369,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
       y: (clientY - (rect?.top ?? 0) - viewport.y) / viewport.k,
     });
   });
-  // Escape/pointercancel: roll the gesture back (gestureCancelPlan)
-  // instead of committing on release; false when idle.
+  // Escape/pointercancel: roll back, never commit; false when idle.
   const cancelGesture = (): boolean => {
     const drag = dragRef.current;
     const plan = gestureCancelPlan(drag, connectFromId != null, pinchRef.current != null);
@@ -449,8 +447,7 @@ export function useCanvasPointer(props: CanvasPointerProps) {
 
   const endPointer = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.type === "pointercancel" || e.type === "lostpointercapture") {
-      // Cancel, never commit; after a normal pointerup no drag
-      // is active and this is a no-op (never disarms connect).
+      // Cancel, never commit; no-op after a normal pointerup.
       const active =
         dragRef.current?.pointerId === e.pointerId ||
         pinchRef.current != null;
@@ -514,9 +511,14 @@ export function useCanvasPointer(props: CanvasPointerProps) {
           const decay = Math.exp(-dt / 190);
           vx *= decay;
           vy *= decay;
-          setViewport((v) => ({ ...v, x: v.x + vx * dt, y: v.y + vy * dt }));
-          if (Math.hypot(vx, vy) <= 0.02) { cancelViewportAnim(); return; }
-          viewportAnimRef.current = window.requestAnimationFrame(step);
+          const done = Math.hypot(vx, vy) <= 0.02;
+          // Next frame queued first (v1.7.24), as in the glide.
+          if (!done) viewportAnimRef.current = window.requestAnimationFrame(step);
+          try {
+            setViewport((v) => ({ ...v, x: v.x + vx * dt, y: v.y + vy * dt }));
+          } finally {
+            if (done) cancelViewportAnim();
+          }
         };
         viewportAnimRef.current = window.requestAnimationFrame(step);
       }

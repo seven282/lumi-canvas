@@ -103,8 +103,7 @@ export function useLongPressMenu(args: {
     }
   }, []);
 
-  // Long-press (touch) opens the same menu as right-click, on cards
-  // and on blank canvas. Movement or a second finger cancels it.
+  // Long-press = right-click menu; movement/second finger cancels.
   const startLongPress = (
     e: ReactPointerEvent<HTMLDivElement>,
     node: CanvasNode | null,
@@ -157,8 +156,7 @@ export function useEdgeAutoScroll(args: {
   const { dragRef, canvasRef, setViewport, applyNodeDrag } = args;
   const edgeScrollRef = useRef<number | null>(null);
 
-  // so cards can be carried further than one screen on a phone. requestAnimationFrame + eased target speed +
-  // to a stop instead of lurching.
+  // Edge auto-scroll: carry cards past one screen, eased.
   const edgeVelRef = useRef({ vx: 0, vy: 0, last: 0 });
   const stopEdgeScroll = useCallback(() => {
     if (edgeScrollRef.current != null) {
@@ -178,6 +176,9 @@ export function useEdgeAutoScroll(args: {
         edgeVelRef.current = { vx: 0, vy: 0, last: 0 };
         return;
       }
+      // Queue next frame first (v1.7.24): a throwing tick must
+      // not strand a stale ref and kill edge scroll.
+      edgeScrollRef.current = window.requestAnimationFrame(tick);
       const dt = Math.min(50, Math.max(1, now - edgeVelRef.current.last));
       edgeVelRef.current.last = now;
       const rect = el.getBoundingClientRect();
@@ -210,7 +211,6 @@ export function useEdgeAutoScroll(args: {
         setViewport((v) => ({ ...v, x: v.x - stepX, y: v.y - stepY }));
         applyNodeDrag(cx, cy);
       }
-      edgeScrollRef.current = window.requestAnimationFrame(tick);
     };
     edgeScrollRef.current = window.requestAnimationFrame(tick);
   }, [applyNodeDrag]);
@@ -219,7 +219,6 @@ export function useEdgeAutoScroll(args: {
   return { stopEdgeScroll, ensureEdgeScroll };
 }
 
-/** Pan-drag record factory. */
 export function makePanDrag(args: {
   pointerId: number;
   clientX: number;
@@ -249,14 +248,9 @@ export function makePanDrag(args: {
     autoDy: 0,
   };
 }
-/** Capture on the canvas; old WebViews throw on released
- *  pointers (lib/compat capturePointer, re-exported for callers). */
 
-/** Escape/pointercancel plan (v1.6.92): [clearConnect,
- *  restoreViewport, overrideIds, selection] to roll back, null
- *  when idle (Escape then closes panels). Node/resize clear
- *  drag overrides, pan/node restore viewport, marquee restores
- *  pre-drag selection, armed connect just disarms. */
+/** Escape/pointercancel plan: [clearConnect, restoreViewport,
+ *  overrideIds, selection]; null when idle. */
 type GestureCancelPlan = [boolean, boolean, number[], number[] | null];
 export function gestureCancelPlan(
   drag: Pick<CanvasDrag, "type" | "dragIds" | "baseSelection"> | null,

@@ -18,10 +18,8 @@ import { CirclePlay, Download, Pause, Play, RotateCcw, Wand2 } from "lucide-reac
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ShowNotice } from "../../lib/app-shared";
 
-
-/** 图片动画 panel (Jimeng 图生视频 / CapCut 动效 pattern): preset grid, live preview with play/scrub,
- *  duration/speed/loop/intensity, on-device GIF / animated WebP / MP4 export, and a one-click sticker recipe for
- *  expression cards. Settings live in the card's data record and autosave with the rest of the inspector. */
+/** 图片动画 panel: presets, live preview, GIF/WebP/MP4 export.
+ *  Settings live in card data, autosaved with the inspector. */
 export function ImageAnimSection(props: {
   node: CanvasNode;
   title: string;
@@ -73,12 +71,11 @@ export function ImageAnimSection(props: {
       elapsedRef.current = Math.max(0, (now - anchorRef.current) / 1000);
       if (st.loop === "once" && elapsedRef.current >= cycleSec(st)) {
         elapsedRef.current = cycleSec(st);
-        apply(elapsedRef.current);
-        setPlaying(false);
+        try { apply(elapsedRef.current); } finally { setPlaying(false); }
         return;
       }
+      raf = window.requestAnimationFrame(tick); // queue first (v1.7.24)
       apply(elapsedRef.current);
-      raf = window.requestAnimationFrame(tick);
     };
     raf = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(raf);

@@ -1,5 +1,4 @@
-// Component engineering: image-editor state + canvas ops split verbatim from ImageEditor.tsx — see
-// docs/COMPONENTS.md. Behaviour unchanged; the component keeps only the dialog JSX.
+// Image-editor state + canvas ops (docs/COMPONENTS.md).
 import { api } from "../api";
 import { fetchRequired } from "../lib/export-fetch";
 import { upscaleCanvas, upscaleCanvasAsync } from "../lib/anim-export";
@@ -24,7 +23,7 @@ export function useImageEditor(props: ImageEditorProps) {
   const { node } = props;
   const { linkNewCard, patchCreatedCard, patchSelfUpload } =
     makeEditorPatchers(props);
-  const [tab, setTab] = useState<"crop" | "upscale" | "annotate" | "text" | "paint" | "inpaint">(
+  const [tab, setTabState] = useState<"crop" | "upscale" | "annotate" | "text" | "paint" | "inpaint">(
     props.initialTab ?? "crop",
   );
   // Opened from the top bar's 超清 icon: single-tool dialog, no tabs.
@@ -258,6 +257,12 @@ export function useImageEditor(props: ImageEditorProps) {
     if (!drag) return;
     if (drag.mode === "annotate") setDraft(null);
     else setCrop(drag.prevCrop);
+  };
+  // Tool switch mid-gesture rolls it back (v1.7.24), like
+  // pointercancel: no drag state leaks into the next tool.
+  const setTab = (next: typeof tab) => {
+    if (next !== tab) onStagePointerCancel();
+    setTabState(next);
   };
   const onStagePointerUp = () => {
     paintingRef.current = null;

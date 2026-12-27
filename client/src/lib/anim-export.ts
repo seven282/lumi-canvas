@@ -57,10 +57,8 @@ export function drawAnimFrame(
 
 export type AnimExportFormat = "gif" | "webp" | "video";
 
-/** Render an animated file; video MP4 where supported, else WebM — ext always tells the truth.
- *  `preloaded` (batch export, v1.6.91) reuses the caller's shared
- *  decode instead of fetching+decoding the same image again;
- *  the caller keeps ownership and releases it. */
+/** Render animated file (MP4/WebM, ext truthful). `preloaded`
+ *  reuses the caller's decode; caller keeps ownership. */
 export async function renderAnimatedBlob(
   imageUrl: string,
   settings: AnimSettings,
@@ -109,17 +107,22 @@ export async function renderAnimatedBlob(
       drawAnimFrame(ctx, img, settings, animProgressAt(0, settings), w, h, flip);
       recorder.start(200);
       const start = performance.now();
-      await new Promise<void>((resolve) => {
-        const tick = () => {
-          const elapsed = (performance.now() - start) / 1000;
-          drawAnimFrame(ctx, img, settings, animProgressAt(elapsed, settings), w, h, flip);
-          onProgress?.(Math.min(100, Math.round((elapsed / durationSec) * 100)));
-          if (elapsed >= durationSec) resolve();
-          else window.requestAnimationFrame(tick);
-        };
-        window.requestAnimationFrame(tick);
-      });
-      recorder.stop();
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const tick = () => {
+            try {
+              const elapsed = (performance.now() - start) / 1000;
+              drawAnimFrame(ctx, img, settings, animProgressAt(elapsed, settings), w, h, flip);
+              onProgress?.(Math.min(100, Math.round((elapsed / durationSec) * 100)));
+              if (elapsed >= durationSec) resolve();
+              else window.requestAnimationFrame(tick);
+            } catch (err) { reject(err); } // never hang (v1.7.24)
+          };
+          window.requestAnimationFrame(tick);
+        });
+      } finally {
+        if (recorder.state !== "inactive") recorder.stop();
+      }
       await stopped;
       return {
         blob: new Blob(chunks, { type: mime.split(";")[0] }),
@@ -345,7 +348,7 @@ export async function upscaleCanvasAsync(
       return finish(pixels);
     } catch (err) {
       if (opts?.signal?.aborted) throw err;
-      // One failure disables the worker for the session; the banded path below keeps the feature alive.
+      // One failure disables the worker; banded path keeps it alive.
       upscaleWorkerFailed = true;
     } finally {
       worker?.terminate();
