@@ -61,15 +61,19 @@ export function t(key: MessageKey, locale: Locale = getLocale()): string {
 
 /** Tab-cycle selection announcement (aria-live via the notice): kind + title + n/total in the UI
  *  language; total 0 is the empty-board feedback, untitled cards announce by kind alone. */
-export function selectionAnnounce(kindLabel: string, title: string, index: number, total: number): string {
+export function selectionAnnounce(kindLabel: string, title: string, index: number, total: number, state?: "readOnly" | "locked"): string {
   const en = getLocale() === "en";
   if (total <= 0) return en ? "No cards on this canvas yet" : "画布上还没有卡片";
   const pos = `${index + 1}/${total}`;
+  const hints = en
+    ? ["Enter opens properties, arrow keys move it.", "Read-only preview.", "Locked — unlock it from the top bar."]
+    : ["回车打开属性，方向键移动", "只读预览，退出只读后可编辑", "已锁定，点顶栏锁图标解锁"];
+  const hint = hints[state === "readOnly" ? 1 : state === "locked" ? 2 : 0];
   if (en) {
     const kind = translateText(kindLabel, "en");
-    return `Selected ${title ? `${kind} “${title}”` : kind} (${pos}). Enter opens properties, arrow keys move it.`;
+    return `Selected ${title ? `${kind} “${title}”` : kind} (${pos}). ${hint}`;
   }
-  return `已选${title ? `${kindLabel}「${title}」` : `「${kindLabel}」`}（${pos}），回车打开属性，方向键移动`;
+  return `已选${title ? `${kindLabel}「${title}」` : `「${kindLabel}」`}（${pos}），${hint}`;
 }
 
 /* ---- locale state: single source, whole app subscribes ---- */
@@ -78,12 +82,8 @@ let current: Locale = "zh";
 let installed = false;
 // Registered by i18n-dom.ts (the DOM consistency layer) so the core stays DOM-free and unit-testable.
 let domApplier: (() => void) | null = null;
-export function registerDomApplier(fn: () => void): void {
-  domApplier = fn;
-}
-export function markInstalled(): void {
-  installed = true;
-}
+export function registerDomApplier(fn: () => void): void { domApplier = fn; }
+export function markInstalled(): void { installed = true; }
 export function isInstalled(): boolean {
   return installed;
 }

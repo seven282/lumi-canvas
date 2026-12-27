@@ -60,6 +60,8 @@ describe("Tab reading-order cycling v1.7.28", () => {
     );
     expect(selectionAnnounce("人物", "", 0, 1)).toContain("「人物」（1/1）");
     expect(selectionAnnounce("", "", 0, 0)).toBe("画布上还没有卡片");
+    expect(selectionAnnounce("人物", "小鹿", 0, 3, "readOnly")).toContain("只读预览");
+    expect(selectionAnnounce("人物", "小鹿", 0, 3, "locked")).toContain("已锁定");
     setResolvedLocale("en");
     try {
       const en = selectionAnnounce("人物", "lumi", 1, 5);

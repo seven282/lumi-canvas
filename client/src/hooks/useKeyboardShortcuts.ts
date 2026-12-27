@@ -227,7 +227,7 @@ export function useKeyboardShortcuts(props: {
         setSelectedId(next.item.id);
         setSelectedEdgeId(null);
         revealSpot(next.item.x, next.item.y, next.item.w, next.item.h);
-        showNotice(selectionAnnounce(KIND_META[next.item.kind].label, next.item.title, next.index, next.total));
+        showNotice(selectionAnnounce(KIND_META[next.item.kind].label, next.item.title, next.index, next.total, readOnly ? "readOnly" : isLayerLocked(next.item) ? "locked" : undefined));
         return;
       }
       if (e.key === "Enter" && !e.repeat && !typing && !yieldNative && !readOnly && selectedId != null && previewId == null) {
