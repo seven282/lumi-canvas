@@ -4,6 +4,19 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.7.26] - 2026-12-27
+
+### 连线走廊单源（去冗余）
+
+- 审计结论：tooltip 显示偏好已具备（更多菜单开关、持久化、
+  触摸长按、Esc 抑制、键盘焦点提示），不重建；看板/日历/
+  甘特派生与连线渲染已单趟，未重复改造。
+- 真实缺口：连线锚点走廊计算（方向判定、锚点、障碍二分、
+  端点排除）在实时画布与 PNG 导出两处手抄，排序比较器亦
+  两份，存在漂移风险。收敛为 edge-routing 的 edgeCorridor
+  + centreXOrder 单源，corridorObstacles 迁回连线模块
+  （canvas-png-scale 转出兼容），行为等价、源码净瘦身。
+
 ## [1.7.25] - 2026-12-27
 
 ### 动作可用性门控一致性

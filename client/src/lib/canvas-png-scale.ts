@@ -107,27 +107,4 @@ export function createSharedDecode<T>(
   };
 }
 
-/** Obstacle candidates for one edge from nodes pre-sorted by centre x: binary-search the anchor corridor instead of
- *  filtering every card per edge — O(log N + corridor) not O(N). routeEdge still applies its exact blocker test to
- *  these. Pure. */
-export function corridorObstacles<T extends { x: number; w: number }>(
-  sortedByCentreX: readonly T[],
-  loX: number,
-  hiX: number,
-): T[] {
-  const centre = (n: T) => n.x + n.w / 2;
-  let lo = 0;
-  let hi = sortedByCentreX.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (centre(sortedByCentreX[mid] as T) <= loX + 8) lo = mid + 1;
-    else hi = mid;
-  }
-  const out: T[] = [];
-  for (let i = lo; i < sortedByCentreX.length; i += 1) {
-    const n = sortedByCentreX[i] as T;
-    if (centre(n) >= hiX - 8) break;
-    out.push(n);
-  }
-  return out;
-}
+export { corridorObstacles } from "./edge-routing";

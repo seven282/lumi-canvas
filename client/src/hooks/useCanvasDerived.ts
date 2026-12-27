@@ -4,8 +4,7 @@ import { hasCardImage } from "../lib/card-layers";
 import { KIND_META } from "../lib/kind-meta";
 import { preloadDecoded } from "../lib/image-cache";
 import { edgeDisplayLabel, isHidden } from "../lib/node-utils";
-import { routeEdge } from "../lib/edge-routing";
-import { corridorObstacles } from "../lib/canvas-png-scale";
+import { centreXOrder, edgeCorridor, routeEdge } from "../lib/edge-routing";
 import type { CanvasEdge, CanvasNode, Kind, Viewport, NodeMap, Point, Size } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "../lib/board-patch";
 import { useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
@@ -48,7 +47,7 @@ export function useCanvasDerived(props: {
   const obstaclesRef = useRef<CanvasNode[]>([]);
   const edgeObstacles = useMemo(() => {
     if (draggingId == null) {
-      obstaclesRef.current = nodes .filter((n) => !isHidden(n)) .sort((p, q) => p.x + p.w / 2 - (q.x + q.w / 2));
+      obstaclesRef.current = nodes.filter((n) => !isHidden(n)).sort(centreXOrder);
     }
     return obstaclesRef.current;
   }, [nodes, draggingId]);
@@ -66,10 +65,7 @@ export function useCanvasDerived(props: {
       cache.nodes = nodes;
       // key carries the corridor geometry signature so unrelated card moves keep cached routes while a moved
       // blocker re-routes only affected edges.
-      const forward = b.x + b.w / 2 >= a.x + a.w / 2;
-      const anchorX1 = forward ? a.x + a.w : a.x;
-      const anchorX2 = forward ? b.x : b.x + b.w;
-      const corridor = corridorObstacles(edgeObstacles, Math.min(anchorX1, anchorX2), Math.max(anchorX1, anchorX2),).filter((n) => n.id !== a.id && n.id !== b.id);
+      const corridor = edgeCorridor(a, b, edgeObstacles);
       // #532 incremental dual hash over corridor geometry instead of building a signature string per edge
       // per frame. Two independent 32-bit mixes + length make a cache-key collision (stale route)
       // negligible; coordinates quantize to 0.01px.

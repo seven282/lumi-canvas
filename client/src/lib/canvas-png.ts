@@ -1,6 +1,6 @@
 import { builtinStateOf, cardLayerOf, hasCardImage, shapeStyleOf } from "./card-layers"; import { fetchRequired } from "./export-fetch";
 import { roundRectPath, truncateToWidth, wrapToLines } from "./image-canvas";
-import { routeEdge } from "./edge-routing";
+import { centreXOrder, edgeCorridor, routeEdge } from "./edge-routing";
 import { KIND_META } from "./kind-meta";
 import { colorOf, edgeDisplayLabel, summaryLines } from "./node-utils";
 import { drawOverlaysOnCanvas, fontFamily } from "./overlay-canvas";
@@ -8,7 +8,7 @@ import { exportStamp } from "./save-file";
 import { TEXT_LINE_HEIGHT, TEXT_PAD_X, TEXT_PAD_Y, hexToRgba, strokeColorFor, textBgAlpha, textStyleOf } from "./text-style";
 import { CONTENT_PAPER, LIGHT_TOKEN_FALLBACK, tintOf } from "./tokens";
 import type { CanvasEdge, CanvasNode } from "./types";
-import { corridorObstacles, createSharedDecode, mapWithConcurrency, pngExportScale } from "./canvas-png-scale";
+import { createSharedDecode, mapWithConcurrency, pngExportScale } from "./canvas-png-scale";
 import { drawFlippedImage, flipStateOf } from "./card-flip";
 import { selectionBounds } from "./zoom-selection";
 /** Yield a frame so big-board drawing cannot freeze the page. */
@@ -82,7 +82,7 @@ export async function renderCanvasPng(
 
   const byId = new Map(nodes.map((n) => [n.id, n]));
   // Centre-x index built once: each edge only tests corridor cards.
-  const byCentreX = [...nodes].sort((p, q) => p.x + p.w / 2 - (q.x + q.w / 2),);
+  const byCentreX = [...nodes].sort(centreXOrder);
   ctx.strokeStyle = edgeColor;
   ctx.fillStyle = edgeColor;
   ctx.lineWidth = 1.6;
@@ -94,14 +94,7 @@ export async function renderCanvasPng(
     drawnEdges += 1;
     if (drawnEdges % 60 === 0) await nextFrame();
     // Same obstacle avoidance as the live canvas （连线自动避让）.
-    const forward = b.x + b.w / 2 >= a.x + a.w / 2;
-    const anchorX1 = forward ? a.x + a.w : a.x;
-    const anchorX2 = forward ? b.x : b.x + b.w;
-    const routed = routeEdge(
-      a,
-      b,
-      corridorObstacles(byCentreX, Math.min(anchorX1, anchorX2), Math.max(anchorX1, anchorX2),).filter((n) => n.id !== a.id && n.id !== b.id),
-    );
+    const routed = routeEdge(a, b, edgeCorridor(a, b, byCentreX));
     const x2 = ox + routed.x2;
     const y2 = oy + routed.y2;
     const dir = routed.dir;

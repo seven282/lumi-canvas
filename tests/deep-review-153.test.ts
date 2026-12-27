@@ -69,7 +69,7 @@ describe("1.5.4 性能", () => {
   test("连线障碍只算一次，不再每条边过滤全画布", () => {
     const src = read("client/src/hooks/useCanvasDerived.ts");
     expect(src).toContain("edgeObstacles");
-    expect(src).toContain("corridorObstacles");
+    expect(src).toContain("edgeCorridor");
   });
 });
 

@@ -1,40 +1,52 @@
 import { selectionBounds } from "./zoom-selection";
 
-interface EdgeRect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
+interface EdgeRect { x: number; y: number; w: number; h: number }
 interface EdgeCurve {
-  x1: number;
-  y1: number;
-  c1x: number;
-  c1y: number;
-  c2x: number;
-  c2y: number;
-  x2: number;
-  y2: number;
+  x1: number; y1: number; c1x: number; c1y: number;
+  c2x: number; c2y: number; x2: number; y2: number;
 }
-
+/** d: SVG path; curves: same path for PNG export; mid: label anchor;
+ *  x2/y2/dir: arrowhead; avoided: detoured card count (0 = plain). */
 interface RoutedEdge {
-  /** SVG path data. */
-  d: string;
-  /** Same path as cubic segments, for canvas (PNG export). */
-  curves: EdgeCurve[];
-  /** Label / insert-button anchor (on the detour when avoiding). */
-  midX: number;
-  midY: number;
-  /** Arrowhead anchor + direction, as before. */
-  x2: number;
-  y2: number;
-  dir: number;
-  /** How many cards the detour avoids (0 = plain curve). */
-  avoided: number;
+  d: string; curves: EdgeCurve[]; midX: number; midY: number;
+  x2: number; y2: number; dir: number; avoided: number;
 }
 
 const CLEARANCE = 28;
+
+/** Sort order corridorObstacles binary-searches (single source). */
+export const centreXOrder = (p: EdgeRect, q: EdgeRect) =>
+  p.x + p.w / 2 - (q.x + q.w / 2);
+
+/** Obstacle candidates from centre-x-sorted nodes: binary-search
+ *  the anchor corridor, O(log N + corridor). routeEdge re-tests. */
+export function corridorObstacles<T extends { x: number; w: number }>(
+  sorted: readonly T[], loX: number, hiX: number,
+): T[] {
+  const centre = (n: T) => n.x + n.w / 2;
+  let lo = 0, hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (centre(sorted[mid] as T) <= loX + 8) lo = mid + 1; else hi = mid;
+  }
+  const out: T[] = [];
+  for (let i = lo; i < sorted.length; i += 1) {
+    const n = sorted[i] as T;
+    if (centre(n) >= hiX - 8) break;
+    out.push(n);
+  }
+  return out;
+}
+
+/** Anchor corridor + endpoint exclusion, one source for canvas/PNG. */
+export function edgeCorridor<T extends { id: number; x: number; w: number }>(
+  a: T, b: T, sorted: readonly T[],
+): T[] {
+  const fwd = b.x + b.w / 2 >= a.x + a.w / 2;
+  const x1 = fwd ? a.x + a.w : a.x, x2 = fwd ? b.x : b.x + b.w;
+  return corridorObstacles(sorted, Math.min(x1, x2), Math.max(x1, x2))
+    .filter((n) => n.id !== a.id && n.id !== b.id);
+}
 
 /** Route a→b around `obstacles` (every other visible card). Obstacles outside the endpoint corridor are ignored
  *  cheaply, so this stays fast on big boards. */
