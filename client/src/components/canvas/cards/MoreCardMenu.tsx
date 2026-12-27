@@ -1,5 +1,5 @@
 import { hasCardImage } from "../../../lib/card-layers";
-import { CARD_ACTION, CARD_LAYER_ACTIONS } from "../../../lib/card-actions";
+import { CARD_ACTION, CARD_LAYER_ACTIONS, flipGate, layerGate } from "../../../lib/card-actions";
 import { canFlipKind, isFlipLocked } from "../../../lib/card-flip";
 import { ICON_SIZE } from "../../../lib/tokens";
 import { isPinned } from "../../../lib/node-utils";
@@ -116,11 +116,11 @@ export function MoreCardMenu(input: {
                     <>
                       <MenuDivider />
                       <MenuGroup>翻转</MenuGroup>
-                      <MenuItem type="button" role="menuitem" aria-label="水平翻转这张卡" disabled={isFlipLocked(node)} onClick={() => { setMoreOpen(false); props.onFlip("h"); }}>
+                      <MenuItem type="button" role="menuitem" aria-label="水平翻转这张卡" disabled={flipGate([node]).disabled} onClick={() => { setMoreOpen(false); props.onFlip("h"); }}>
                         <FlipHorizontal2 size={ICON_SIZE.sm} className="shrink-0" /> 水平翻转
                         <span className="menu-hint">{isFlipLocked(node) ? "已锁定" : "Shift+H"}</span>
                       </MenuItem>
-                      <MenuItem type="button" role="menuitem" aria-label="垂直翻转这张卡" disabled={isFlipLocked(node)} onClick={() => { setMoreOpen(false); props.onFlip("v"); }}>
+                      <MenuItem type="button" role="menuitem" aria-label="垂直翻转这张卡" disabled={flipGate([node]).disabled} onClick={() => { setMoreOpen(false); props.onFlip("v"); }}>
                         <FlipVertical2 size={ICON_SIZE.sm} className="shrink-0" /> 垂直翻转
                         <span className="menu-hint">{isFlipLocked(node) ? "已锁定" : "Shift+V"}</span>
                       </MenuItem>
@@ -129,7 +129,7 @@ export function MoreCardMenu(input: {
                   <MenuDivider />
                   <MenuGroup>卡片层级</MenuGroup>
                   {CARD_LAYER_ACTIONS.map((a) => (
-                    <MenuItem key={a.key} type="button" role="menuitem" aria-label={a.ariaLabel} onClick={() => { setMoreOpen(false); props.onLayerAction(a.mode); }}>
+                    <MenuItem key={a.key} type="button" role="menuitem" aria-label={a.ariaLabel} disabled={layerGate(a.mode, props.layerIndex, props.layerTotal).disabled} onClick={() => { setMoreOpen(false); props.onLayerAction(a.mode); }}>
                       {a.mode === "top" ? <ChevronsUp size={ICON_SIZE.sm} className="shrink-0" /> : a.mode === "up" ? <ArrowUp size={ICON_SIZE.sm} className="shrink-0" /> : a.mode === "down" ? <ArrowDown size={ICON_SIZE.sm} className="shrink-0" /> : <ChevronsDown size={ICON_SIZE.sm} className="shrink-0" />} {a.label}
                     </MenuItem>
                   ))}

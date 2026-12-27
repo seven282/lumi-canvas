@@ -1,4 +1,5 @@
 import { cardLockBatchTarget } from "../lib/card-lock";
+import { layerGate } from "../lib/card-actions";
 import { type BuiltinLayerState, parseLayerState, type OverlayLayer, parseOverlayLayers, serializeOverlayLayers, MAX_OVERLAY_LAYERS, newOverlayLayer, cardLayersOf } from "../lib/card-layers";
 import { clamp } from "../lib/primitives";
 import { isPinned, isLayerLocked } from "../lib/node-utils";
@@ -47,6 +48,12 @@ export function useLayers(props: {
       const order = layerOrder().filter((n) => n.kind !== "frame" || n.id === node.id);
       const idx = order.findIndex((n) => n.id === node.id);
       if (idx < 0) return;
+      // Boundary gate (v1.7.25): menus disable these, and any
+      // other caller gets an honest notice, not fake success.
+      if (layerGate(mode, idx, order.length).disabled) {
+        showNotice(mode === "top" || mode === "up" ? "这张卡已在最上层" : "这张卡已在最下层");
+        return;
+      }
       const next = [...order];
       next.splice(idx, 1);
       const target =

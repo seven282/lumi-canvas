@@ -104,7 +104,9 @@ export type RevealSpot = (x: number, y: number, w: number, h: number) => void;
 /** Copy with old-WebView fallback (lib/compat.ts). */
 export const copyText = copyTextCompat;
 
-export const GENERATABLE_KINDS: Kind[] = ["subject", "character", "shot", "image", "prompt"];
+// Single source in card-actions.ts (action gating registry);
+// re-exported so existing importers keep one import site.
+export { GENERATABLE_KINDS } from "./card-actions";
 
 export interface BoardStateSnapshot {
   nodes: CanvasNode[];

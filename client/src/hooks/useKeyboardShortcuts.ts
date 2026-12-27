@@ -13,6 +13,9 @@ import { readShortcuts } from "../lib/prefs";
 
 export function useKeyboardShortcuts(props: {
   batchUpdateNodes: BatchUpdateNodesMutation;
+  canRedo: boolean;
+  canUndo: boolean;
+  historyBusy: boolean;
   cancelGesture: () => boolean;
   clipboardRef: RefObject<BoardStateSnapshot | null>;
   closeMenus: CloseMenusFn;
@@ -85,7 +88,7 @@ export function useKeyboardShortcuts(props: {
   zoomStep: ZoomStepFn;
 }) {
   const {
-    batchUpdateNodes, cancelGesture, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,
+    batchUpdateNodes, canRedo, canUndo, cancelGesture, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround, historyBusy,
     deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, fitAll, zoomToSelection, toggleMinimap, handTool, selectAllWhole,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
@@ -291,10 +294,14 @@ export function useKeyboardShortcuts(props: {
       }
       if (mod && key === "z" && !e.shiftKey) {
         e.preventDefault();
-        undo();
+        // Same gate as the top/zoom bars (disabled there):
+        // nothing to undo or history busy explains itself.
+        if (!canUndo || historyBusy) { if (!e.repeat) showNotice("没有可撤销的操作"); }
+        else undo();
       } else if (mod && (key === "y" || (key === "z" && e.shiftKey))) {
         e.preventDefault();
-        redo();
+        if (!canRedo || historyBusy) { if (!e.repeat) showNotice("没有可重做的操作"); }
+        else redo();
       } else if (mod && key === "c" && !e.repeat) {
         const textSel = window.getSelection()?.toString() ?? "";
         if (!textSel && copySelectionToClipboard()) {
@@ -308,7 +315,8 @@ export function useKeyboardShortcuts(props: {
         }
       } else if (mod && key === "d" && !e.repeat) {
         e.preventDefault();
-        duplicateSelection();
+        if (selectedNodes.length === 0) showNotice("先选中一张卡再复制");
+        else duplicateSelection();
       } else if (mod && key === "a" && !e.repeat) {
         e.preventDefault();
         selectAllWhole();
@@ -335,8 +343,9 @@ export function useKeyboardShortcuts(props: {
       } else if (toolAction === "text" && !e.repeat && !readOnly) {
         setHandTool(false);
         setTextToolArmed(true);
-      } else if (toolAction === "frame" && !e.repeat && selectedNodes.length > 0) {
-        createFrameAround(selectedNodes);
+      } else if (toolAction === "frame" && !e.repeat) {
+        if (selectedNodes.length === 0) showNotice("先选中卡片再框成一组");
+        else createFrameAround(selectedNodes);
       } else if (toolAction === "zoomIn") {
         zoomStep(1.25);
       } else if (toolAction === "zoomOut") {
@@ -419,7 +428,7 @@ export function useKeyboardShortcuts(props: {
     showAssets, showHelp, showTemplates, closeMenus, showAiChat, showShortcuts, selectedId, nodes, revealSpot,
     textToolArmed, readOnly, handTool, setHandTool,
     openPanel,
-    selectedIds, selectedEdgeId,
+    canRedo, canUndo, historyBusy, selectedIds, selectedEdgeId,
     selectedNodes, nodeById, undo, redo, copySelectionToClipboard,
     pasteClipboard, duplicateSelection, deleteSelection, createFrameAround, flipSelection,
     zoomStep, fitAll, zoomToSelection, toggleMinimap, batchUpdateNodes, deleteEdge, setSelection,

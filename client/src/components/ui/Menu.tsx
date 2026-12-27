@@ -41,12 +41,15 @@ export function ContextMenuItem(props: {
   label: string;
   hint?: string;
   danger?: boolean;
+  disabled?: boolean;
   onClick: () => void;
 }) {
   return (
     <RowButton
       role="menuitem"
       aria-label={props.label}
+      aria-disabled={props.disabled || undefined}
+      disabled={props.disabled}
       onClick={props.onClick}
       className={`w-full ${props.danger ? "text-danger" : ""}`}
     >

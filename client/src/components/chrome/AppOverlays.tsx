@@ -19,7 +19,7 @@ type AppOverlaysProps = ComponentProps<typeof ContextMenu> &
 // identity/value) lets the whole overlay tree skip those frames.
 export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
   const {
-    addCommentFor, addNode, canvasRef, canvasSize, contextMenu, copyNodePack, createFrameAround, deleteEdge,
+    addCommentFor, addNode, canvasRef, canvasSize, clipboardEmpty, contextMenu, copyNodePack, createFrameAround, deleteEdge, generatingId,
     deleteSelection, detectDuplicates, duplicateSelection, edges, exportTransparentZip, exportZip, fitAll, generateFromCard,
     groupScopeOf, lockGuidesFor, clearLockedGuides, lockedGuideCount, moveLayer, nodeById, nodes, openImageEditor,
     openPngExport, pasteClipboard, pickImageFor, runBatchGenerate, selectedIds, selectedNodes, setConnectFromId, setContextMenu,
@@ -43,7 +43,7 @@ export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
   return (
     <>
       <ContextMenu
-        addCommentFor={addCommentFor} addNode={addNode} canvasRef={canvasRef} canvasSize={canvasSize} contextMenu={contextMenu}
+        addCommentFor={addCommentFor} addNode={addNode} canvasRef={canvasRef} canvasSize={canvasSize} clipboardEmpty={clipboardEmpty} contextMenu={contextMenu} generatingId={generatingId}
         copyNodePack={copyNodePack} createFrameAround={createFrameAround} deleteEdge={deleteEdge} deleteSelection={deleteSelection} detectDuplicates={detectDuplicates}
         duplicateSelection={duplicateSelection} edges={edges} exportTransparentZip={exportTransparentZip} exportZip={exportZip} fitAll={fitAll}
         generateFromCard={generateFromCard} groupScopeOf={groupScopeOf} lockGuidesFor={lockGuidesFor} clearLockedGuides={clearLockedGuides} lockedGuideCount={lockedGuideCount} moveLayer={moveLayer} nodeById={nodeById} nodes={nodes}

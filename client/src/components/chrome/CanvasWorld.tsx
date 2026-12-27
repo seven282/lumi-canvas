@@ -10,6 +10,7 @@ import { CanvasEdgeLayer } from "./CanvasEdgeLayer";
 import type { CanvasWorldProps } from "./canvas-world-props";
 import { Trash2 } from "lucide-react";
 import { CONNECT_HINT_NOTICE } from "../../lib/constants";
+import { layerPositionOf } from "../../lib/card-actions";
 import { Button } from "../ui/Button";
 import { Input, Select } from "../ui/Input";
 const EMPTY_REFS: string[] = [];
@@ -272,6 +273,8 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   shotIndex={
                     node.kind === "shot" ? (derived.shotIndexById.get(node.id) ?? -1) : null
                   }
+                  layerIndex={layerPositionOf(nodes, node.id).index}
+                  layerTotal={layerPositionOf(nodes, node.id).total}
                   connectSource={node.id === connectFromId}
                   connectTarget={connectFromId != null && connectFromId !== node.id}
                   viewportK={node.id === selectedId ? viewport.k : quantizedK}

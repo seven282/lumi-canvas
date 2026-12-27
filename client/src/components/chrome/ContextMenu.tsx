@@ -7,7 +7,7 @@ import { CONNECT_HINT_NOTICE } from "../../lib/constants";
 import { hasCardImage } from "../../lib/card-layers";
 import { referencePayloadFor, referenceNodeFor } from "../../lib/image-tools";
 import { KIND_META } from "../../lib/kind-meta";
-import { CARD_ACTION, CARD_LAYER_ACTIONS } from "../../lib/card-actions";
+import { CARD_ACTION, CARD_LAYER_ACTIONS, generateGate, layerGate, layerPositionOf, pasteGate } from "../../lib/card-actions";
 import { isFavorite, isPinned } from "../../lib/node-utils";
 import { cardStatusOf, nextCardStatus } from "../../lib/card-status";
 import { dueLabel, duePresets } from "../../lib/card-due";
@@ -31,6 +31,8 @@ export const ContextMenu = memo(function ContextMenu(props: {
   exportTransparentZip: (targets: CanvasNode[]) => Promise<void>;
   exportZip: ExportZipFn;
   fitAll: FitAllFn;
+  generatingId: number | null;
+  clipboardEmpty: boolean;
   generateFromCard: UseMutationResult<{ node: CanvasNode; generationId: number; referenceUsed: boolean; }, Error, { sourceNodeId: number; instruction?: string | undefined; orientation?: "square" | "landscape" | "portrait" | undefined; reference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; styleReference?: { dataBase64: string; mimeType: "image/png" | "image/jpeg"; title?: string | undefined; } | undefined; styleRefWeight?: number | undefined; titleOverride?: string | undefined; }, void>;
   groupScopeOf: (frame: CanvasNode) => ExportScope;
   lockGuidesFor: NodeFn;
@@ -67,7 +69,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
   uploadSpotRef: RefObject<Point | null>;
 }) {
   const {
-    addCommentFor, addNode, canvasRef, canvasSize, contextMenu,
+    addCommentFor, addNode, canvasRef, canvasSize, clipboardEmpty, contextMenu, generatingId,
     createFrameAround, deleteEdge, deleteSelection, duplicateSelection, edges,
     clearLockedGuides, fitAll, generateFromCard, lockGuidesFor, lockedGuideCount, moveLayer,
     nodeById, nodes, openImageEditor, pasteClipboard, pickImageFor,
@@ -148,12 +150,10 @@ export const ContextMenu = memo(function ContextMenu(props: {
                       {hasCardImage(targetNode) && !multi && (
                         <ContextMenuItem label={CARD_ACTION.preview.ariaLabel} onClick={() => { setPreviewId(targetNode.id); close(); }} />
                       )}
-                      {!multi &&
-                        (targetNode.kind === "character" ||
-                          targetNode.kind === "shot" ||
-                          targetNode.kind === "image" ||
-                          targetNode.kind === "prompt") && (
+                      {!multi && generateGate(targetNode.kind, generatingId === targetNode.id).visible && (
                           <ContextMenuItem
+                            disabled={generateGate(targetNode.kind, generatingId === targetNode.id).disabled}
+                            hint={generatingId === targetNode.id ? "生成中" : undefined}
                             label={
                               targetNode.kind === "shot"
                                 ? "一键生成分镜图"
@@ -171,12 +171,10 @@ export const ContextMenu = memo(function ContextMenu(props: {
                             }}
                           />
                         )}
-                      {!multi &&
-                        (targetNode.kind === "character" ||
-                          targetNode.kind === "shot" ||
-                          targetNode.kind === "image" ||
-                          targetNode.kind === "prompt") && (
+                      {!multi && generateGate(targetNode.kind, generatingId === targetNode.id).visible && (
                           <ContextMenuItem
+                            disabled={generateGate(targetNode.kind, generatingId === targetNode.id).disabled}
+                            hint={generatingId === targetNode.id ? "生成中" : undefined}
                             label="多版本生成，九宫格挑选"
                             onClick={() => {
                               setVariantInstruction("");
@@ -263,9 +261,13 @@ export const ContextMenu = memo(function ContextMenu(props: {
                       )}
                       {!multi && (
                         <>
-                          {CARD_LAYER_ACTIONS.map((a) => (
-                            <ContextMenuItem key={a.key} label={a.label} onClick={() => { moveLayer(targetNode, a.mode); close(); }} />
-                          ))}
+                          {CARD_LAYER_ACTIONS.map((a) => {
+                            const pos = layerPositionOf(nodes, targetNode.id);
+                            const gate = layerGate(a.mode, pos.index, pos.total);
+                            return (
+                              <ContextMenuItem key={a.key} label={a.label} disabled={gate.disabled} hint={gate.disabled ? (a.mode === "top" || a.mode === "up" ? "已在最上层" : "已在最下层") : undefined} onClick={() => { moveLayer(targetNode, a.mode); close(); }} />
+                            );
+                          })}
                         </>
                       )}
                       <ContextMenuItem
@@ -334,7 +336,8 @@ export const ContextMenu = memo(function ContextMenu(props: {
                         <Divider className="mx-2" />
                         <ContextMenuItem
                           label="粘贴"
-                          hint="Ctrl+V"
+                          disabled={pasteGate(clipboardEmpty ? 0 : 1).disabled}
+                          hint={clipboardEmpty ? "剪贴板为空" : "Ctrl+V"}
                           onClick={() => {
                             pasteClipboard();
                             close();

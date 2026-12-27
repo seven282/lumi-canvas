@@ -4,6 +4,7 @@ import { GENERATABLE_KINDS, type SetBoolState, type Setter, type VoidFn, type Cl
 import type { AlignMode } from "../../lib/layout-smart";
 import type { FlipAxis } from "../../lib/card-flip";
 import { isLayerLocked } from "../../lib/node-utils";
+import { flipGate } from "../../lib/card-actions";
 import { KIND_META } from "../../lib/kind-meta";
 import { selectionStats } from "../../lib/selection-stats";
 import type { BatchDialogMode, CanvasNode, Viewport, Size } from "../../lib/types";
@@ -215,13 +216,13 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               </MenuItem>
                             ))}
                             <MenuGroup>翻转</MenuGroup>
-                            <MenuItem type="button" role="menuitem" aria-label="水平翻转所选卡片" onClick={() => { setShowBatchAlign(false); flipSelection("h"); }}>
+                            <MenuItem type="button" role="menuitem" aria-label="水平翻转所选卡片" disabled={flipGate(selectedNodes).disabled} onClick={() => { setShowBatchAlign(false); flipSelection("h"); }}>
                               <FlipHorizontal2 size={ICON_SIZE.sm} className="shrink-0" /> 水平翻转
-                              <span className="menu-hint">Shift+H</span>
+                              <span className="menu-hint">{flipGate(selectedNodes).disabled ? "已锁定" : "Shift+H"}</span>
                             </MenuItem>
-                            <MenuItem type="button" role="menuitem" aria-label="垂直翻转所选卡片" onClick={() => { setShowBatchAlign(false); flipSelection("v"); }}>
+                            <MenuItem type="button" role="menuitem" aria-label="垂直翻转所选卡片" disabled={flipGate(selectedNodes).disabled} onClick={() => { setShowBatchAlign(false); flipSelection("v"); }}>
                               <FlipVertical2 size={ICON_SIZE.sm} className="shrink-0" /> 垂直翻转
-                              <span className="menu-hint">Shift+V</span>
+                              <span className="menu-hint">{flipGate(selectedNodes).disabled ? "已锁定" : "Shift+V"}</span>
                             </MenuItem>
                             <MenuGroup>分布与等距排列</MenuGroup>
                             {([

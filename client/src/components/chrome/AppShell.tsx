@@ -260,7 +260,7 @@ export function OverlayLayer(p: OverlayProps) {
     selectedIds, runGenerationQueue, logClient, videoFocus,
     generatingId, inspectorFocus, inspectorNode, inspectorWidth, selectedImageRefs, addCommentFor,
     aiPresence, generatePresence, inspectorPresence, renderAiChat, renderGeneratePanel, renderInspector,
-    contextMenu, copyNodePack, deleteEdge, deleteSelection, duplicateSelection, exportTransparentZip,
+    clipboardEmpty, contextMenu, copyNodePack, deleteEdge, deleteSelection, duplicateSelection, exportTransparentZip,
     generateFromCard, groupScopeOf, lockGuidesFor, clearLockedGuides, moveLayer, nodeById,
     openImageEditor, pasteClipboard, setPreviewId, setSelection, selectAllWhole, setVariantInstruction, setVariantNodeId,
     toggleFavorite, toggleLayerLock, togglePin, setCardStatus, setCardDue, uploadSpotRef,
@@ -351,7 +351,7 @@ export function OverlayLayer(p: OverlayProps) {
   <AiChatCapsule openPanel={openPanel} selectedImageRefs={selectedImageRefs} setShowAiChat={setShowAiChat} showAiChat={showAiChat} />
   <AppOverlays
     {...{
-    addCommentFor, addNode, canvasRef, canvasSize, contextMenu, copyNodePack, createFrameAround, deleteEdge,
+    addCommentFor, addNode, canvasRef, canvasSize, clipboardEmpty, contextMenu, copyNodePack, createFrameAround, deleteEdge, generatingId,
     deleteSelection, detectDuplicates, duplicateSelection, edges, exportTransparentZip, exportZip, fitAll, generateFromCard,
     groupScopeOf, lockGuidesFor, clearLockedGuides, moveLayer, nodeById, nodes, openImageEditor, openPngExport,
     pasteClipboard, pickImageFor, runBatchGenerate, selectedIds, selectedNodes, setConnectFromId, setContextMenu, setDataPanel,

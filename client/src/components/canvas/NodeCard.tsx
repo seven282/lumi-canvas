@@ -4,6 +4,7 @@ import { type OverlayLayer, blendCss, builtinStateOf, cardLayersOf, shapeStyleOf
 import { clamp } from "../../lib/primitives";
 
 import { KIND_META } from "../../lib/kind-meta";
+import { isGeneratableKind } from "../../lib/card-actions";
 
 import { isFavorite, isLayerLocked, isLocked, isPinned, rotationOf, summaryLines, tagsOf } from "../../lib/node-utils";
 
@@ -69,12 +70,7 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
   const [audioDur, setAudioDur] = useState(0);
   useEffect(() => { setAudioPlaying(false); setAudioTime(0); setAudioDur(0); }, [node.imageUrl]);
   useEffect(() => { if (props.editingText) setTextDraft(node.data.text ?? ""); }, [props.editingText]);
-  const canGenerate =
-    node.kind === "character" ||
-    node.kind === "subject" ||
-    node.kind === "shot" ||
-    node.kind === "image" ||
-    node.kind === "prompt";
+  const canGenerate = isGeneratableKind(node.kind);
   const tint =
     node.kind === "note" ||
     node.kind === "comment" ||

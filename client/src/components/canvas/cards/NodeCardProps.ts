@@ -16,6 +16,9 @@ export interface NodeCardProps {
   coverUrl: string | null;
   slotCount: number | null;
   shotIndex: number | null;
+  /** Stacking position (bottom first) + total, for layer-move gating. */
+  layerIndex: number;
+  layerTotal: number;
   connectSource: boolean;
   connectTarget: boolean;
   viewportK: number;

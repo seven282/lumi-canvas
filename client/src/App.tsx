@@ -209,7 +209,7 @@ export function App() {
     activeBoardId, boardData: boardQuery.data, nodes, queryClient, setSelection, showNotice,
   });
   useKeyboardShortcuts({
-    batchUpdateNodes, cancelGesture, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround,
+    batchUpdateNodes, canRedo, canUndo, cancelGesture, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround, historyBusy,
     deleteEdge, deleteSelection, duplicateSelection, finishGuide, fitAll, zoomToSelection, toggleMinimap, handTool, selectAllWhole, flipSelection,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
@@ -327,7 +327,7 @@ export function App() {
           opening, recentCards, setShowMinimap, setShowShortcuts, setTheme, showGuide, showShortcuts,
           setGridDensity, setCanvasBg, presenting, presentIndex, presentOrder, stepPresentation, setPresenting,
           startPresentation, assetsPresence, cardSearchNav, setCardSearchNav, stepCardSearch, openPanel, showAiChat,
-          setShowAiChat, batchImageTool, setBoardView, setBatchImageTool, lockedGuides,
+          setShowAiChat, batchImageTool, setBoardView, setBatchImageTool, lockedGuides, clipboardEmpty: !(clipboardRef.current?.nodes.length),
             backupReminderLabel: reminders.backupReminderLabel,
             onOpenBackup: () => setDataPanel("backup"),
             onDismissBackupReminder: reminders.dismissBackupReminder,
