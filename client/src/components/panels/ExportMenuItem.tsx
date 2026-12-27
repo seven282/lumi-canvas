@@ -3,13 +3,10 @@ import type { ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { Badge, Spinner } from "../ui/Feedback";
 import { RowButton } from "../ui/Button";
-
 export function ExportMenuItem(props: {
   icon: ReactNode;
-  /** Design-token colours only (var(--cat-*-soft) / var(--cat-*)):
-   *  hard-coded rgba tints ignore the light/dark theme. */
-  iconBg: `var(--${string})`;
-  iconColor: `var(--${string})`;
+  /** Token tone: bg var(--<tone>-soft), fg var(--<tone>); "dim" is surface-2/dim. */
+  tone: string;
   title: string;
   subtitle?: string;
   ext?: string;
@@ -30,7 +27,7 @@ export function ExportMenuItem(props: {
       <span
         aria-hidden="true"
         className="flex h-8 w-8 shrink-0 u-cc rounded-lg"
-        style={{ background: props.iconBg, color: props.iconColor }}
+        style={{ background: props.tone === "dim" ? "var(--surface-2)" : `var(--${props.tone}-soft)`, color: `var(--${props.tone})` }}
       >
         {props.busy ? <Spinner size={ICON_SIZE.md} /> : props.icon}
       </span>

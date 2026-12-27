@@ -3,9 +3,7 @@ import { ExportMenuItem } from "../panels/ExportMenuItem";
 import { Button, RowButton } from "../ui/Button";
 import { MenuDivider, MenuPanel } from "../ui/Menu";
 import { ChevronDown, Archive, Image as ImageIcon, FileCode2, FileJson, Upload, MoreHorizontal, Braces, Palette, FileText, Table2, Film, Clapperboard, ShieldCheck } from "lucide-react";
-
 import type { TopBarExportMenuProps } from "./TopBarPropsMenus";
-
 export function TopBarExportMenu(props: TopBarExportMenuProps) {
   const {
     activeBoard, codeTarget, exportBusy, exportCanvasPng, exportCsv, exportEditList, exportEdl, exportFcpxml, exportOtio, exportXmeml,
@@ -51,8 +49,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 </p>
                 <ExportMenuItem
                   icon={<Archive size={ICON_SIZE.md} />}
-                  iconBg="var(--accent-soft)"
-                  iconColor="var(--accent)"
+                  tone=""
                   title="资产包 ZIP"
                   badge="推荐"
                   ext=".zip"
@@ -65,8 +62,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 />
                 <ExportMenuItem
                   icon={<ImageIcon size={ICON_SIZE.md} />}
-                  iconBg="var(--cat-violet-soft)"
-                  iconColor="var(--cat-violet)"
+                  tone=""
                   title="画布 PNG"
                   ext=".png"
                   busy={exportBusy === "png"}
@@ -79,8 +75,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 {codeTarget.mode === "blocked" ? (
                   <ExportMenuItem
                     icon={<Archive size={ICON_SIZE.md} />}
-                    iconBg="var(--cat-teal-soft)"
-                    iconColor="var(--cat-teal)"
+                    tone=""
                     title="UI 代码包 ZIP"
                     badge="可编辑"
                     ext=".zip"
@@ -93,8 +88,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 ) : (
                   <ExportMenuItem
                     icon={<Archive size={ICON_SIZE.md} />}
-                    iconBg="var(--cat-teal-soft)"
-                    iconColor="var(--cat-teal)"
+                    tone=""
                     title="UI 代码包 ZIP"
                     badge="可编辑"
                     ext=".zip"
@@ -108,8 +102,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 )}
                 <ExportMenuItem
                   icon={<FileJson size={ICON_SIZE.md} />}
-                  iconBg="var(--cat-indigo-soft)"
-                  iconColor="var(--cat-indigo)"
+                  tone=""
                   title="项目数据 JSON"
                   ext=".json"
                   disabled={exportBusy != null}
@@ -120,8 +113,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                 />
                 <ExportMenuItem
                   icon={<Upload size={ICON_SIZE.md} />}
-                  iconBg="var(--surface-2)"
-                  iconColor="var(--dim)"
+                  tone="dim"
                   title="导入项目 / .canvas"
                   ariaLabel="导入项目 / .canvas"
                   ext="导入"
@@ -153,8 +145,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                         <>
                           <ExportMenuItem
                             icon={<FileCode2 size={ICON_SIZE.md} />}
-                            iconBg="var(--cat-orange-soft)"
-                            iconColor="var(--cat-orange)"
+                            tone=""
                             title="HTML/CSS 单文件"
                             ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".html" : ".zip"}
                             disabled={exportBusy != null}
@@ -165,8 +156,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                           />
                           <ExportMenuItem
                             icon={<Braces size={ICON_SIZE.md} />}
-                            iconBg="var(--cat-sky-soft)"
-                            iconColor="var(--cat-sky)"
+                            tone=""
                             title="React + Tailwind"
                             ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".tsx" : ".zip"}
                             disabled={exportBusy != null}
@@ -177,8 +167,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                           />
                           <ExportMenuItem
                             icon={<Palette size={ICON_SIZE.md} />}
-                            iconBg="var(--cat-violet-soft)"
-                            iconColor="var(--cat-violet)"
+                            tone=""
                             title="设计令牌 CSS"
                             ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".css" : ".zip"}
                             disabled={exportBusy != null}
@@ -189,8 +178,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                           />
                           <ExportMenuItem
                             icon={<FileJson size={ICON_SIZE.md} />}
-                            iconBg="var(--cat-indigo-soft)"
-                            iconColor="var(--cat-indigo)"
+                            tone=""
                             title="design.json 设计源"
                             ext={selectedUiFrame || uiFrameNodes.length <= 1 ? ".json" : ".zip"}
                             disabled={exportBusy != null}
@@ -203,8 +191,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                       )}
                     <ExportMenuItem
                       icon={<FileText size={ICON_SIZE.md} />}
-                      iconBg="var(--cat-sky-soft)"
-                      iconColor="var(--cat-sky)"
+                      tone=""
                       title="Markdown 资产包"
                       ext=".md"
                       disabled={exportBusy != null}
@@ -215,8 +202,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     />
                     <ExportMenuItem
                       icon={<Table2 size={ICON_SIZE.md} />}
-                      iconBg="var(--cat-green-soft)"
-                      iconColor="var(--cat-green)"
+                      tone=""
                       title="CSV 资产清单"
                       ext=".csv"
                       disabled={exportBusy != null}
@@ -227,8 +213,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     />
                     <ExportMenuItem
                       icon={<Film size={ICON_SIZE.md} />}
-                      iconBg="var(--cat-green-soft)"
-                      iconColor="var(--cat-green)"
+                      tone=""
                       title="分镜表 CSV"
                       ext=".csv"
                       disabled={exportBusy != null}
@@ -239,8 +224,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     />
                     <ExportMenuItem
                       icon={<Clapperboard size={ICON_SIZE.md} />}
-                      iconBg="var(--accent-soft)"
-                      iconColor="var(--accent)"
+                      tone=""
                       title="逐镜提示词包"
                       ext=".txt"
                       disabled={exportBusy != null}
@@ -251,8 +235,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     />
                     <ExportMenuItem
                       icon={<FileText size={ICON_SIZE.md} />}
-                      iconBg="var(--cat-sky-soft)"
-                      iconColor="var(--cat-sky)"
+                      tone=""
                       title="字幕 SRT"
                       ext=".srt"
                       disabled={exportBusy != null}
@@ -263,8 +246,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     />
                     <ExportMenuItem
                       icon={<FileText size={ICON_SIZE.md} />}
-                      iconBg="var(--cat-sky-soft)"
-                      iconColor="var(--cat-sky)"
+                      tone=""
                       title="字幕 ASS（带样式）"
                       ext=".ass"
                       disabled={exportBusy != null}
@@ -275,8 +257,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     />
                     <ExportMenuItem
                       icon={<Archive size={ICON_SIZE.md} />}
-                      iconBg="var(--cat-green-soft)"
-                      iconColor="var(--cat-green)"
+                      tone=""
                       title="分镜批量导出 ZIP"
                       ext=".zip"
                       disabled={exportBusy != null}
@@ -287,8 +268,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     />
                     <ExportMenuItem
                       icon={<Film size={ICON_SIZE.md} />}
-                      iconBg="var(--accent-soft)"
-                      iconColor="var(--accent)"
+                      tone=""
                       title="剪辑清单（三轨）"
                       ext=".txt"
                       disabled={exportBusy != null}
@@ -299,8 +279,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     />
                     <ExportMenuItem
                       icon={<Film size={ICON_SIZE.md} />}
-                      iconBg="var(--accent-soft)"
-                      iconColor="var(--accent)"
+                      tone=""
                       title="剪辑 EDL"
                       ext=".edl"
                       disabled={exportBusy != null}
@@ -311,8 +290,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     />
                     <ExportMenuItem
                       icon={<Film size={ICON_SIZE.md} />}
-                      iconBg="var(--accent-soft)"
-                      iconColor="var(--accent)"
+                      tone=""
                       title="剪辑 FCPXML"
                       ext=".fcpxml"
                       disabled={exportBusy != null}
@@ -323,8 +301,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                     />
                     <ExportMenuItem
                       icon={<Film size={ICON_SIZE.md} />}
-                      iconBg="var(--accent-soft)"
-                      iconColor="var(--accent)"
+                      tone=""
                       title="剪辑 OTIO"
                       ext=".otio"
                       disabled={exportBusy != null}
@@ -333,13 +310,12 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                         void exportOtio();
                       }}
                     />
-                    <ExportMenuItem icon={<Film size={ICON_SIZE.md} />} iconBg="var(--accent-soft)" iconColor="var(--accent)"
+                    <ExportMenuItem icon={<Film size={ICON_SIZE.md} />} tone=""
                       title="剪辑 FCP7 XML" ext=".xml" disabled={exportBusy != null}
                       onClick={() => { setShowExportMenu(false); void exportXmeml(); }} />
                     <ExportMenuItem
                       icon={<ShieldCheck size={ICON_SIZE.md} />}
-                      iconBg="var(--cat-teal-soft)"
-                      iconColor="var(--cat-teal)"
+                      tone=""
                       title="镜头质检报告"
                       ext=".md"
                       disabled={exportBusy != null}
@@ -348,7 +324,7 @@ export function TopBarExportMenu(props: TopBarExportMenuProps) {
                         void exportQcReport();
                       }}
                     />
-                    <ExportMenuItem icon={<FileJson size={ICON_SIZE.md} />} iconBg="var(--cat-indigo-soft)" iconColor="var(--cat-indigo)"
+                    <ExportMenuItem icon={<FileJson size={ICON_SIZE.md} />} tone=""
                       title="JSON Canvas" ext=".canvas" disabled={exportBusy != null}
                       onClick={() => { setShowExportMenu(false); void exportJsonCanvas(); }} />
                   </div>

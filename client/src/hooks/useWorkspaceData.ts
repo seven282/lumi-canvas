@@ -338,9 +338,8 @@ export function useWorkspaceData(props: {
       if (cacheWrittenRevRef.current === revKey) return;
       if (document.visibilityState === "hidden") return;
       try {
-        // Review17 #573: chunked serialization yielding to the
-        // main thread every 200 cards instead of one long
-        // JSON.stringify task on big boards.
+        // Review17 #573: chunked serialization yielding to the main thread every 200 cards instead of one
+        // long JSON.stringify task on big boards.
         const slimNodes: unknown[] = [];
         for (let i = 0; i < boardSnapshot.nodes.length; i++) {
           const n = boardSnapshot.nodes[i]!;

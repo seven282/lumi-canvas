@@ -155,9 +155,8 @@ export function useKeyboardShortcuts(props: {
       if (e.key === "Escape") {
         // Held Escape closes one layer, not every layer in turn.
         if (e.repeat) return;
-        // An in-flight drag/connect cancels first: Escape must not
-        // close a panel while the gesture still commits on release.
-        // Typing/dialog focus keeps its own Escape meaning.
+        // An in-flight drag/connect cancels first: Escape must not close a panel while the gesture still
+        // commits on release. Typing/dialog focus keeps its own Escape meaning.
         if (!typing && !keyInfo.inDialog && cancelGesture()) return;
         if (showShortcuts) setShowShortcuts(false);
         else if (textToolArmed) setTextToolArmed(false);
@@ -252,9 +251,8 @@ export function useKeyboardShortcuts(props: {
       const key = e.key.toLowerCase();
       // Plain tool keys never fire behind a dialog/menu.
       if ((keyInfo.inDialog || keyInfo.inMenu) && !mod) return;
-      // Shift+H / Shift+V flip the selection (v1.6.84). Before tool
-      // keys: Shift+H would otherwise read as plain H (hand tool).
-      // Typing returned above; dialog/menu focus returns just above.
+      // Shift+H / Shift+V flip the selection (v1.6.84). Before tool keys: Shift+H would otherwise read as
+      // plain H (hand tool). Typing returned above; dialog/menu focus returns just above.
       const flipAxis = flipKeyAxis(e);
       if (flipAxis) {
         e.preventDefault();
@@ -272,15 +270,11 @@ export function useKeyboardShortcuts(props: {
       ) {
         return;
       }
-      // Read-only gate (v1.6.98 audit): chrome hides every
-      // mutating entry in read-only (top bar / multi-select /
-      // context menu / left rail; export disabled in manual
-      // read-only), but the old tool-key gate above also
-      // silently swallowed non-mutating copy/select-all, and
-      // Enter opened the mutating inspector. Mutating keys
-      // now stop here with a notice; non-mutating keys stay
-      // live (copy, select-all, zoom, fit, search, minimap,
-      // external links). Flip/import gate internally.
+      // Read-only gate (v1.6.98 audit): chrome hides every mutating entry in read-only (top bar /
+      // multi-select / context menu / left rail; export disabled in manual read-only), but the old tool-key
+      // gate above also silently swallowed non-mutating copy/select-all, and Enter opened the mutating
+      // inspector. Mutating keys now stop here with a notice; non-mutating keys stay live (copy,
+      // select-all, zoom, fit, search, minimap, external links). Flip/import gate internally.
       const mutatingKey =
         (mod && ["z", "y", "v", "d"].includes(key)) ||
         ((e.key === "Delete" || e.key === "Backspace") &&

@@ -14,7 +14,6 @@ import { dueLabel, duePresets } from "../../lib/card-due";
 import { ContextMenuItem, MenuPanel } from "../ui/Menu";
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { CanvasNode, CanvasEdge, NodeMap, Point, Size } from "../../lib/types";
-
 export const ContextMenu = memo(function ContextMenu(props: {
   addCommentFor: (target: CanvasNode) => Promise<void>;
   addNode: AddNodeFn;
@@ -140,6 +139,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                 }
                 if (targetNode) {
                   const multi = selectedIds.length > 1;
+                  const genGate = generateGate(targetNode.kind, generatingId === targetNode.id);
                   return (
                     <>
                       <p className="truncate px-3 pb-1 pt-2 text-xs font-medium text-dim" title={multi ? `已选 ${selectedIds.length} 张卡` : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`} data-tooltip-text={multi ? `已选 ${selectedIds.length} 张卡` : `${KIND_META[targetNode.kind].label}：${targetNode.title || "未命名"}`}>
@@ -150,9 +150,9 @@ export const ContextMenu = memo(function ContextMenu(props: {
                       {hasCardImage(targetNode) && !multi && (
                         <ContextMenuItem label={CARD_ACTION.preview.ariaLabel} onClick={() => { setPreviewId(targetNode.id); close(); }} />
                       )}
-                      {!multi && generateGate(targetNode.kind, generatingId === targetNode.id).visible && (
+                      {!multi && genGate.visible && (
                           <ContextMenuItem
-                            disabled={generateGate(targetNode.kind, generatingId === targetNode.id).disabled}
+                            disabled={genGate.disabled}
                             hint={generatingId === targetNode.id ? "生成中" : undefined}
                             label={
                               targetNode.kind === "shot"
@@ -171,9 +171,9 @@ export const ContextMenu = memo(function ContextMenu(props: {
                             }}
                           />
                         )}
-                      {!multi && generateGate(targetNode.kind, generatingId === targetNode.id).visible && (
+                      {!multi && genGate.visible && (
                           <ContextMenuItem
-                            disabled={generateGate(targetNode.kind, generatingId === targetNode.id).disabled}
+                            disabled={genGate.disabled}
                             hint={generatingId === targetNode.id ? "生成中" : undefined}
                             label="多版本生成，九宫格挑选"
                             onClick={() => {
@@ -318,9 +318,9 @@ export const ContextMenu = memo(function ContextMenu(props: {
                     <p className="px-3 pb-1 pt-2 text-xs font-medium text-dim">
                       {contextMenu.createOnly ? "在这里新建" : "新建卡片"}
                     </p>
-                    <ContextMenuItem label="文字" hint="T" onClick={() => { addNode("text", at); close(); }} />
-                    <ContextMenuItem label="图形（矩形）" onClick={() => { addNode("shape", at); close(); }} />
-                    <ContextMenuItem label="UI 设计画板" onClick={() => { addNode("ui", at); close(); }} />
+                    {([["文字", "text", "T"], ["图形（矩形）", "shape", undefined], ["UI 设计画板", "ui", undefined]] as const).map(([label, kind, hint]) => (
+                      <ContextMenuItem key={kind} label={label} hint={hint} onClick={() => { addNode(kind, at); close(); }} />
+                    ))}
                     <ContextMenuItem
                       label="上传参考图"
                       onClick={() => {
@@ -329,8 +329,9 @@ export const ContextMenu = memo(function ContextMenu(props: {
                         close();
                       }}
                     />
-                    <ContextMenuItem label="镜头卡" onClick={() => { addNode("shot", at); close(); }} />
-                    <ContextMenuItem label="提示词卡" onClick={() => { addNode("prompt", at); close(); }} />
+                    {([["镜头卡", "shot"], ["提示词卡", "prompt"]] as const).map(([label, kind]) => (
+                      <ContextMenuItem key={kind} label={label} onClick={() => { addNode(kind, at); close(); }} />
+                    ))}
                     {!contextMenu.createOnly && (
                       <>
                         <Divider className="mx-2" />

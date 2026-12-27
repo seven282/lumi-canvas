@@ -6,11 +6,9 @@ import { isPinned } from "../../../lib/node-utils";
 import { FavoriteStar } from "../../ui/Feedback";
 import { MenuItem, MenuDivider, MenuGroup, MenuPanel } from "../../ui/Menu";
 import { Expand, WandSparkles, Copy, Link2, CopyCheck, Image as ImageIcon, FileText, Upload, Trash2, BookmarkPlus, ChevronsUp, ArrowUp, ArrowDown, ChevronsDown, Pin, FlipHorizontal2, FlipVertical2 } from "lucide-react";
-
 import type { NodeCardProps } from "./NodeCardProps";
 import type { CanvasNode } from "../../../lib/types";
 import type { SetBoolState } from "../../../lib/app-shared";
-
 export function MoreCardMenu(input: {
   menuUp: boolean;
   menuMaxH: number;
@@ -50,7 +48,6 @@ export function MoreCardMenu(input: {
                   {hasCardImage(node) && (
                     <MenuItem type="button" role="menuitem" aria-label={CARD_ACTION.preview.ariaLabel}  onClick={() => { setMoreOpen(false); props.onPreview(); }}>
                       <Expand size={ICON_SIZE.sm} className="shrink-0" /> {CARD_ACTION.preview.label}
-
                     </MenuItem>
                   )}
                   {hasCardImage(node) && (
@@ -73,7 +70,6 @@ export function MoreCardMenu(input: {
                     role="menuitem"
                     aria-label={favorite ? "取消收藏" : "收藏这张卡"}
                     aria-pressed={favorite}
-
                     onClick={() => { setMoreOpen(false); props.onToggleFavorite(); }}
                   >
                     <FavoriteStar size={ICON_SIZE.sm} filled={favorite} className="shrink-0" />{" "}
@@ -110,20 +106,17 @@ export function MoreCardMenu(input: {
                   )}
                   <MenuItem type="button" role="menuitem" aria-label={node.kind === "subject" ? "把主体整包存入主体资产库（主图、辅助图、音色）" : "把这张卡存为模板"}  onClick={() => { setMoreOpen(false); props.onSaveTemplate(); }}>
                     <BookmarkPlus size={ICON_SIZE.sm} className="shrink-0" /> {node.kind === "subject" ? "存为主体资产包" : "存为模板"}
-
                   </MenuItem>
                   {canFlipKind(node.kind) && (
                     <>
                       <MenuDivider />
                       <MenuGroup>翻转</MenuGroup>
-                      <MenuItem type="button" role="menuitem" aria-label="水平翻转这张卡" disabled={flipGate([node]).disabled} onClick={() => { setMoreOpen(false); props.onFlip("h"); }}>
-                        <FlipHorizontal2 size={ICON_SIZE.sm} className="shrink-0" /> 水平翻转
-                        <span className="menu-hint">{isFlipLocked(node) ? "已锁定" : "Shift+H"}</span>
-                      </MenuItem>
-                      <MenuItem type="button" role="menuitem" aria-label="垂直翻转这张卡" disabled={flipGate([node]).disabled} onClick={() => { setMoreOpen(false); props.onFlip("v"); }}>
-                        <FlipVertical2 size={ICON_SIZE.sm} className="shrink-0" /> 垂直翻转
-                        <span className="menu-hint">{isFlipLocked(node) ? "已锁定" : "Shift+V"}</span>
-                      </MenuItem>
+                      {([["h", "水平", FlipHorizontal2], ["v", "垂直", FlipVertical2]] as const).map(([axis, label, Icon]) => (
+                        <MenuItem key={axis} type="button" role="menuitem" aria-label={`${label}翻转这张卡`} disabled={flipGate([node]).disabled} onClick={() => { setMoreOpen(false); props.onFlip(axis); }}>
+                          <Icon size={ICON_SIZE.sm} className="shrink-0" /> {label}翻转
+                          <span className="menu-hint">{isFlipLocked(node) ? "已锁定" : `Shift+${axis.toUpperCase()}`}</span>
+                        </MenuItem>
+                      ))}
                     </>
                   )}
                   <MenuDivider />
@@ -149,7 +142,6 @@ export function MoreCardMenu(input: {
                       role="menuitem"
                       aria-label={isPinned(node) ? "取消置顶" : "置顶这张卡"}
                       aria-pressed={isPinned(node)}
-
                       onClick={() => { setMoreOpen(false); props.onTogglePin(); }}
                     >
                       <Pin size={ICON_SIZE.sm} className="shrink-0" /> {isPinned(node) ? "取消置顶" : "置顶"}
@@ -168,7 +160,6 @@ export function MoreCardMenu(input: {
                       }}
                     >
                       <Trash2 size={ICON_SIZE.sm} className="shrink-0" /> {isFrame ? "确认删框（留卡）？" : "确认删除？"}
-
                     </MenuItem>
                   ) : (
                     <MenuItem
@@ -194,7 +185,6 @@ export function MoreCardMenu(input: {
                         }}
                       >
                         <Trash2 size={ICON_SIZE.sm} className="shrink-0" /> 确认删组 + {props.memberCount} 张卡？
-
                       </MenuItem>
                     ) : (
                       <MenuItem

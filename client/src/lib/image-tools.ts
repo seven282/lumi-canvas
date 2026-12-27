@@ -8,7 +8,6 @@ import { drawAnnotationMarks, referenceAnnotationInstruction } from "./reference
 import { fileToBase64 } from "@hatch/space-sdk/client";
 import { loadImageElement, parseAnnotations } from "./image-hash-annotations";
 import { CONTENT_PAPER } from "./tokens";
-
 interface ProcessedImage {
   dataBase64: string;
   mimeType: string;
@@ -16,7 +15,6 @@ interface ProcessedImage {
   thumbMimeType?: string;
   note: string;
 }
-
 export function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -28,7 +26,6 @@ export function blobToBase64(blob: Blob): Promise<string> {
     reader.readAsDataURL(blob);
   });
 }
-
 /** Reference picture for generation: own finalized image, else linked character/subject/image, else angle front.
  *  Carried into generation so the design stays identical. */
 export function referenceNodeFor(
@@ -56,7 +53,6 @@ export function referenceNodeFor(
     null
   );
 }
-
 interface ReferencePayload {
   dataBase64: string;
   mimeType: "image/jpeg";
@@ -108,7 +104,6 @@ export async function referencePayloadFor(
     return undefined;
   }
 }
-
 export async function processImageFile(file: File): Promise<ProcessedImage> {
   // Review18 #599: decode first, base64 last. The original bytes
   // become a base64 string ONLY when the uncompressed file is
@@ -188,7 +183,6 @@ export async function processImageFile(file: File): Promise<ProcessedImage> {
     URL.revokeObjectURL(url);
   }
 }
-
 export async function canvasToUpload(canvas: HTMLCanvasElement): Promise<{
   dataBase64: string;
   mimeType: string;
@@ -220,7 +214,6 @@ export async function canvasToUpload(canvas: HTMLCanvasElement): Promise<{
   }
   return out;
 }
-
 /**
  * Fine cutout （精细抠图）: subject on a plain backdrop ->
  * transparent PNG, edge clean on any background. Beyond a
@@ -238,19 +231,24 @@ export async function canvasToUpload(canvas: HTMLCanvasElement): Promise<{
  * Best on plain/light backgrounds; the dialog adds brush
  * repair on top of this alpha.
  */
+/** Rasterise at maxDim; null ctx when canvas 2d unavailable. */
+function rasterise(img: HTMLImageElement, maxDim: number) {
+  const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(1, Math.round(img.naturalWidth * scale));
+  const h = Math.max(1, Math.round(img.naturalHeight * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (ctx) ctx.drawImage(img, 0, 0, w, h);
+  return { w, h, ctx };
+}
 /** DOM wrapper: rasterise, then run the pure cutout engine. */
 export function computeCutout(
   img: HTMLImageElement,
   opts: CutoutOptions,
   maxDim = 1800,
 ): CutoutResult {
-  const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight),);
-  const w = Math.max(1, Math.round(img.naturalWidth * scale));
-  const h = Math.max(1, Math.round(img.naturalHeight * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const { w, h, ctx } = rasterise(img, maxDim);
   if (!ctx) {
     return {
       width: w,
@@ -264,28 +262,18 @@ export function computeCutout(
       toleranceUsed: 36,
     };
   }
-  ctx.drawImage(img, 0, 0, w, h);
   return cutoutFromPixels(ctx.getImageData(0, 0, w, h).data, w, h, opts);
 }
-
 /** Async variant: pixel engine in a Blob worker (main- thread fallback inside). Preview passes smaller maxDim. */
 export async function computeCutoutAsync(
   img: HTMLImageElement,
   opts: CutoutOptions,
   maxDim = 1800,
 ): Promise<CutoutResult> {
-  const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight),);
-  const w = Math.max(1, Math.round(img.naturalWidth * scale));
-  const h = Math.max(1, Math.round(img.naturalHeight * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const { w, h, ctx } = rasterise(img, maxDim);
   if (!ctx) return computeCutout(img, opts, maxDim);
-  ctx.drawImage(img, 0, 0, w, h);
   return cutoutFromPixelsAsync(ctx.getImageData(0, 0, w, h).data, w, h, opts);
 }
-
 /** Write cutout pixels (with optional brush overrides, -1 = untouched) into an ImageData buffer region. */
 export function writeCutoutPixels(
   out: Uint8ClampedArray,
@@ -310,7 +298,6 @@ export function writeCutoutPixels(
     }
   }
 }
-
 export function cutoutToCanvas(
   result: CutoutResult,
   override: Float32Array | null = null,
@@ -325,7 +312,6 @@ export function cutoutToCanvas(
   ctx.putImageData(imageData, 0, 0);
   return canvas;
 }
-
 /** Bounding box of the visible subject (for trimming transparent margins), or null when nothing is visible. */
 export function cutoutBBox(
   result: CutoutResult,
@@ -352,7 +338,6 @@ export function cutoutBBox(
   if (maxX < 0) return null;
   return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
 }
-
 export function cropCanvas(
   canvas: HTMLCanvasElement,
   rect: { x: number; y: number; w: number; h: number },
@@ -369,7 +354,6 @@ export function cropCanvas(
   if (ctx) ctx.drawImage(canvas, x, y, w, h, 0, 0, w, h);
   return out;
 }
-
 /** Downscale to a long-edge cap with step-halving so alpha edges
  *  stay clean (canvas premultiplies, so no colour fringe). */
 export function resizeCanvasToLongEdge(
@@ -403,7 +387,6 @@ export function resizeCanvasToLongEdge(
   }
   return out;
 }
-
 export function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }

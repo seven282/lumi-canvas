@@ -70,10 +70,9 @@ export function useCanvasDerived(props: {
       const anchorX1 = forward ? a.x + a.w : a.x;
       const anchorX2 = forward ? b.x : b.x + b.w;
       const corridor = corridorObstacles(edgeObstacles, Math.min(anchorX1, anchorX2), Math.max(anchorX1, anchorX2),).filter((n) => n.id !== a.id && n.id !== b.id);
-      // #532 incremental dual hash over corridor geometry instead of
-      // building a signature string per edge per frame. Two
-      // independent 32-bit mixes + length make a cache-key collision
-      // (stale route) negligible; coordinates quantize to 0.01px.
+      // #532 incremental dual hash over corridor geometry instead of building a signature string per edge
+      // per frame. Two independent 32-bit mixes + length make a cache-key collision (stale route)
+      // negligible; coordinates quantize to 0.01px.
       let h1 = 0x811c9dc5;
       let h2 = 0x01000193;
       for (const n of corridor) {

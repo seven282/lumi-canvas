@@ -318,4 +318,6 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 去冗余减体积 + 热路径单次遍历：看板/日历/清理/框选/智能资产去重复扫描=Dedup and slimming + single-pass hot paths: kanban/calendar/cleanup/marquee/smart assets drop repeated scans
 去冗余减体积 + 组件层单次遍历：多选栏/生成队列去重复扫描=Dedup and slimming + single-pass components: multi-select bar and generation queue drop repeated scans
 动作可用性门控一致性：生成/粘贴/翻转/图层/快捷键统一判定=Action gating consistency: generate/paste/flip/layer/shortcut availability unified|已在最上层=Already topmost|已在最下层=Already bottommost|这张卡已在最上层=This card is already topmost|这张卡已在最下层=This card is already bottommost|剪贴板为空=Clipboard is empty|没有可撤销的操作=Nothing to undo|没有可重做的操作=Nothing to redo|先选中一张卡再复制=Select a card first, then duplicate|先选中卡片再框成一组=Select cards first, then frame them
+置顶标记=Pin mark|移到最上（批量）=Bring to front (batch)|移到最下（批量）=Send to back (batch)|批量重命名=Batch rename|批量打标签=Batch tag|编组（整组拖动）=Group (drag together)|批量变体（每张 2 版）=Batch variants (2 per card)|颜色标记=Colour mark|尺寸批量调整=Batch resize|批量套版 / 尺寸延展=Batch templates / size extend|加入收藏夹=Add to collection
+水平=Horizontal|垂直=Vertical
 `;

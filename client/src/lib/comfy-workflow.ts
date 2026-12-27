@@ -2,13 +2,11 @@
 import { clamp, sanitizeFileBase } from "./primitives";
 import type { CanvasEdge, CanvasNode, Kind, StringMap } from "./types";
 
-// ---- ComfyUI workflow export ----
-// Builds a standard ComfyUI workflow JSON (the format ComfyUI itself
-// saves and can re-open by dragging the file in): checkpoint + prompts,
-// then each IP-Adapter / InstantID canvas node chained left-to-right
-// into KSampler -> VAE Decode -> Save Image. Node types and widget
-// order follow the cubiq ComfyUI_IPAdapter_plus / ComfyUI_InstantID
-// packs, which must be installed in the user's ComfyUI.
+// ---- ComfyUI workflow export ---- Builds a standard ComfyUI workflow JSON (the format ComfyUI itself
+// saves and can re-open by dragging the file in): checkpoint + prompts, then each IP-Adapter / InstantID
+// canvas node chained left-to-right into KSampler -> VAE Decode -> Save Image. Node types and widget order
+// follow the cubiq ComfyUI_IPAdapter_plus / ComfyUI_InstantID packs, which must be installed in the user's
+// ComfyUI.
 type ComfyWidgetValue = string | number | boolean;
 interface ComfyInput {
   name: string;
@@ -474,15 +472,11 @@ export function buildComfyWorkflow(
   };
 }
 
-// ---- Saving an export where the user chooses ----
-// Chromium (Chrome / Edge / the Windows desktop app) offers the
-// system save dialog via showSaveFilePicker: the user picks the
-// folder and can rename the file, and the dialog reopens in the
-// last folder used (the picker `id`). The picker must be called
-// during the click (transient activation), so exports that take a
-// while to prepare request the save target FIRST and write the
-// finished blob into it afterwards. Where the picker doesn't exist
-// (Firefox / Safari / some WebViews) or the shell refuses it, fall
-// back to a plain browser download into the default download
-// folder — and the toast says which happened, with the filename,
-// so the file is never "downloaded to nowhere". Cancelling the
+// ---- Saving an export where the user chooses ---- Chromium (Chrome / Edge / the Windows desktop app)
+// offers the system save dialog via showSaveFilePicker: the user picks the folder and can rename the file,
+// and the dialog reopens in the last folder used (the picker `id`). The picker must be called during the
+// click (transient activation), so exports that take a while to prepare request the save target FIRST and
+// write the finished blob into it afterwards. Where the picker doesn't exist (Firefox / Safari / some
+// WebViews) or the shell refuses it, fall back to a plain browser download into the default download folder
+// — and the toast says which happened, with the filename, so the file is never "downloaded to nowhere".
+// Cancelling the
