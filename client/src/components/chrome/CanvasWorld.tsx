@@ -2,7 +2,7 @@ import { memo, useMemo, useRef } from "react";
 import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { clamp } from "../../lib/primitives"; import { hasCardImage } from "../../lib/card-layers";
 import { FIELDS } from "../../lib/fields";
-import { isPinned, frameMembers, frameMembersById, slotFilledCount, sortedShots } from "../../lib/node-utils";
+import { frameMembers, frameMembersById, slotFilledCount, sortedShots } from "../../lib/node-utils";
 import { CANVAS_Z, ICON_SIZE } from "../../lib/tokens";
 import type { CanvasNode } from "../../lib/types";
 import { NodeCard } from "../canvas/NodeCard";
@@ -10,7 +10,7 @@ import { CanvasEdgeLayer } from "./CanvasEdgeLayer";
 import type { CanvasWorldProps } from "./canvas-world-props";
 import { Trash2 } from "lucide-react";
 import { CONNECT_HINT_NOTICE } from "../../lib/constants";
-import { layerPositionOf } from "../../lib/card-actions";
+import { layerPositionOf, stackOrderOf } from "../../lib/card-actions";
 import { Button } from "../ui/Button";
 import { Input, Select } from "../ui/Input";
 const EMPTY_REFS: string[] = [];
@@ -76,7 +76,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
       });
       if (ordered.length === visibleNodes.length) return ordered;
     }
-    const sorted = [...visibleNodes].sort((a, b) => a.z + (isPinned(a) ? 100000 : 0) - (b.z + (isPinned(b) ? 100000 : 0)));
+    const sorted = stackOrderOf(visibleNodes);
     sortedOrderRef.current = sorted.map((n) => n.id);
     return sorted;
   }, [visibleNodes, draggingId]);

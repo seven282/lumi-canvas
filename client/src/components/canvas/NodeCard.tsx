@@ -4,7 +4,7 @@ import { type OverlayLayer, blendCss, builtinStateOf, cardLayersOf, shapeStyleOf
 import { clamp } from "../../lib/primitives";
 
 import { KIND_META } from "../../lib/kind-meta";
-import { isGeneratableKind } from "../../lib/card-actions";
+import { isGeneratableKind, stackZOf } from "../../lib/card-actions";
 
 import { isFavorite, isLayerLocked, isLocked, isPinned, rotationOf, summaryLines, tagsOf } from "../../lib/node-utils";
 
@@ -229,7 +229,7 @@ export const NodeCard = memo(function NodeCard(props: NodeCardProps) {
           isText && props.editingText ? Math.max(node.h, measureTextHeight(textDraft, node.w, textStyle),) : node.h,
         // Primary floats above all (DB z untouched); frames exempt.
         zIndex:
-          node.z + (isPinned(node) ? 100000 : 0) + (props.dragging ? 1000 : 0) +
+          stackZOf(node) + (props.dragging ? 1000 : 0) +
           (props.primary && !isFrame ? 200000 : 0),
         animationDelay:
           props.enterDelay != null ? staggerDelay(props.enterDelay) : undefined,

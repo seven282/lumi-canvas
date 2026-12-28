@@ -9,7 +9,7 @@ import { LAYER_TYPE_LABEL, layerTypeIcon } from "./LayerSwatches";
 import { LayerEditor } from "./LayerEditor";
 import { LayersCardRow } from "./LayersCardRow";
 import type { LayersPanelProps } from "./LayersPanelProps";
-import { Button, IconButton, RowButton, ToggleChip } from "../ui/Button";
+import { Button, IconButton, RowButton, RowIconButton, ToggleChip } from "../ui/Button";
 import { EmptyState } from "../ui/Feedback";
 
 /** Layers panel, two scopes like the big tools:
@@ -203,34 +203,34 @@ export function LayersPanel(props: LayersPanelProps) {
                     </RowButton>
                     {!props.readOnly && (
                       <>
-                        <IconButton aria-label={`把图层「${layer.name}」上移一层`} data-tooltip-text="上移一层" disabled={i === 0} onClick={() => moveLayerRow(layer, -1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
+                        <RowIconButton aria-label={`把图层「${layer.name}」上移一层`} data-tooltip-text="上移一层" disabled={i === 0} onClick={() => moveLayerRow(layer, -1)}>
                           <ChevronUp size={ICON_SIZE.sm} />
-                        </IconButton>
-                        <IconButton aria-label={`把图层「${layer.name}」下移一层`} data-tooltip-text="下移一层" disabled={i === layers.length - 1} onClick={() => moveLayerRow(layer, 1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
+                        </RowIconButton>
+                        <RowIconButton aria-label={`把图层「${layer.name}」下移一层`} data-tooltip-text="下移一层" disabled={i === layers.length - 1} onClick={() => moveLayerRow(layer, 1)}>
                           <ChevronDown size={ICON_SIZE.sm} />
-                        </IconButton>
+                        </RowIconButton>
                       </>
                     )}
-                    <IconButton
+                    <RowIconButton
                       aria-label={`${layer.locked ? "解锁" : "锁定"}图层「${layer.name}」`}
                       aria-pressed={layer.locked}
                       data-tooltip-text={layer.locked ? "解锁这一层" : "锁定这一层，防误改"}
                       disabled={props.readOnly}
                       onClick={() => toggleLayerFlag(layer, "locked")}
-                      variant="row" size={32} width={28} shape="square" active={layer.locked} className="ui-icon-center"
+                      active={layer.locked}
                     >
                       {layer.locked ? <Lock size={ICON_SIZE.sm} /> : <LockOpen size={ICON_SIZE.sm} />}
-                    </IconButton>
-                    <IconButton
+                    </RowIconButton>
+                    <RowIconButton
                       aria-label={`${layer.hidden ? "显示" : "隐藏"}图层「${layer.name}」`}
                       aria-pressed={layer.hidden}
                       data-tooltip-text={layer.hidden ? "显示这一层" : "隐藏这一层"}
                       disabled={props.readOnly}
                       onClick={() => toggleLayerFlag(layer, "hidden")}
-                      variant="row" size={32} width={28} shape="square" className="ui-icon-center"
+
                     >
                       {layer.hidden ? <EyeOff size={ICON_SIZE.sm} /> : <Eye size={ICON_SIZE.sm} />}
-                    </IconButton>
+                    </RowIconButton>
                   </div>
                   {active && (
                     <LayerEditor

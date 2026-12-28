@@ -191,6 +191,9 @@ interface PagedBoardResult {
  *  rev must stay constant across pages, and the caller can abort
  *  between pages (board switch) or cap nodes/bytes. `initial` seeds
  *  the accumulator with an already-fetched first page (same order). */
+/** Whole-board rect for getBoardViewport full pulls. */
+export const WHOLE_RECT = { minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000 };
+
 export async function fetchBoardPaged(
   fetchPage: (offset: number, excludeEdgeIds: number[]) => Promise<ViewportSlice>,
   opts: {

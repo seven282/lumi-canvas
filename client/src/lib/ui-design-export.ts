@@ -1,4 +1,4 @@
-import { IOS_LAYOUT, IOS_TYPE_SCALE, safeHex, TOKEN_KEYS, type ThemeColorKey, type UiDesign, type UiElement, type UiTheme } from "./ui-design";
+import { IOS_LAYOUT, IOS_TYPE_SCALE, chartLinePoints, safeHex, TOKEN_KEYS, type ThemeColorKey, type UiDesign, type UiElement, type UiTheme } from "./ui-design";
 import { toSkillDesignJson } from "./ui-design-io";
 import { LOTTIE_PLAYER_CDN, placeholderLottie } from "./lottie";
 import { UI_ICON_NODES, uiIconName } from "./ui-export-glyphs";
@@ -128,7 +128,7 @@ function elementInnerHtml(design: UiDesign, e: UiElement): string {
         return `<div style="display:flex;height:100%;align-items:center;justify-content:center"><div style="width:120px;height:120px;border-radius:50%;background:conic-gradient(${series} ${pct}%, var(--color-surface-2) 0);display:flex;align-items:center;justify-content:center"><div style="width:76px;height:76px;border-radius:50%;background:var(--color-surface);display:flex;align-items:center;justify-content:center;font-weight:700">${pct}%</div></div></div>`;
       }
       if (e.chartKind === "line") {
-        const pts = e.data.map((v, i) => `${(i / Math.max(1, e.data.length - 1)) * 100},${100 - (v / max) * 92}`).join(" ");
+        const pts = chartLinePoints(e.data, max);
         return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%" role="img" aria-label="${escapeHtmlText(e.name)}"><polyline points="${pts}" fill="none" stroke="${series}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
       }
       // Canvas rendering: baseline, last bar full strength, rest 55%, axis labels underneath.
@@ -345,7 +345,7 @@ function elementInnerJsx(design: UiDesign, e: UiElement): string {
         return `<div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center" }}><div style={{ width: 120, height: 120, borderRadius: "50%", background: "conic-gradient(${series} ${pct}%, var(--color-surface-2) 0)", display: "flex", alignItems: "center", justifyContent: "center" }}><div style={{ width: 76, height: 76, borderRadius: "50%", background: "var(--color-surface)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>${pct}%</div></div></div>`;
       }
       if (e.chartKind === "line") {
-        const pts = e.data.map((v, i) => `${(i / Math.max(1, e.data.length - 1)) * 100},${100 - (v / max) * 92}`).join(" ");
+        const pts = chartLinePoints(e.data, max);
         return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ width: "100%", height: "100%" }} role="img" aria-label=${JSON.stringify(e.name)}><polyline points="${pts}" fill="none" stroke="${series}" strokeWidth={2.5} vectorEffect="non-scaling-stroke" /></svg>`;
       }
       // Bars + baseline + axis labels, matching the canvas rendering.

@@ -89,6 +89,12 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                   overflowY: "auto",
                   transformOrigin: flipped ? "100% 100%" : "100% 0",
                 } as CSSProperties;
+                const alignItems = (items: [AlignMode, string, ReactNode][]) =>
+                  items.map(([mode, label, icon]) => (
+                    <MenuItem key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`} onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
+                      {icon} {label}
+                    </MenuItem>
+                  ));
                 return (
                   <div
                     className="absolute"
@@ -203,7 +209,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             flipUp={flipped} style={menuStyle}
                             className={`max-h-select-menu right-0 whitespace-normal ${flipped ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}>
                             <MenuGroup>对齐</MenuGroup>
-                            {([
+                            {alignItems([
                               ["left", "左对齐", <AlignStartVertical key="l" size={ICON_SIZE.sm} className="shrink-0" />],
                               ["center-x", "水平居中", <AlignCenterVertical key="cx" size={ICON_SIZE.sm} className="shrink-0" />],
                               ["right", "右对齐", <AlignEndVertical key="r" size={ICON_SIZE.sm} className="shrink-0" />],
@@ -211,11 +217,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               ["middle-y", "垂直居中", <AlignCenterHorizontal key="my" size={ICON_SIZE.sm} className="shrink-0" />],
                               ["bottom", "底对齐", <AlignEndHorizontal key="b" size={ICON_SIZE.sm} className="shrink-0" />],
                               ["center-both", "双轴居中", <Crosshair key="cb" size={ICON_SIZE.sm} className="shrink-0" />],
-                            ] as [AlignMode, string, ReactNode][]).map(([mode, label, icon]) => (
-                              <MenuItem key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`}  onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
-                                {icon} {label}
-                              </MenuItem>
-                            ))}
+                            ] as [AlignMode, string, ReactNode][])}
                             <MenuGroup>翻转</MenuGroup>
                             {([["h", "水平", FlipHorizontal2], ["v", "垂直", FlipVertical2]] as const).map(([axis, label, Icon]) => (
                               <MenuItem key={axis} type="button" role="menuitem" aria-label={`${label}翻转所选卡片`} disabled={flipDisabled} onClick={() => { setShowBatchAlign(false); flipSelection(axis); }}>
@@ -224,17 +226,13 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               </MenuItem>
                             ))}
                             <MenuGroup>分布与等距排列</MenuGroup>
-                            {([
+                            {alignItems([
                               ["distribute-x", "横向等距分布", <AlignHorizontalDistributeCenter key="dx" size={ICON_SIZE.sm} className="shrink-0" />],
                               ["distribute-y", "纵向等距分布", <AlignVerticalDistributeCenter key="dy" size={ICON_SIZE.sm} className="shrink-0" />],
                               ["smart", "智能分布（认行列）", <Sparkles key="sm" size={ICON_SIZE.sm} className="shrink-0" />],
                               ["row-gap", "横排等距排列", <Columns3 key="rg" size={ICON_SIZE.sm} className="shrink-0" />],
                               ["column-gap", "竖排等距排列", <Rows3 key="cg" size={ICON_SIZE.sm} className="shrink-0" />],
-                            ] as [AlignMode, string, ReactNode][]).map(([mode, label, icon]) => (
-                              <MenuItem key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`}  onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
-                                {icon} {label}
-                              </MenuItem>
-                            ))}
+                            ] as [AlignMode, string, ReactNode][])}
                           </MenuPanel>
                         )}
                       </div>

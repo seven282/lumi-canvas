@@ -324,4 +324,9 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 适应全部 / 缩放至选区 / 缩放到 100%=Fit all / Zoom to selection / Zoom to 100%
 缩放三件套：Shift+1 适应全部、Shift+0 回到 100%=Zoom trio: Shift+1 fits all, Shift+0 returns to 100%
 按阅读顺序选中下一张 / 上一张卡（播报序号）=Select next / previous card in reading order (announces position)
+卡片已移到最上层=Card brought to front|卡片已移到最下层=Card sent to back|卡片已上移一层=Card brought forward|卡片已下移一层=Card sent backward|只读模式不能改卡，先退出只读=Read-only mode cannot change cards; exit read-only first|多选只能移到最上/最下，上移/下移一层请单选一张卡=Multi-selection can only go to front/back; select one card to move one layer|所选卡已经在最上面了=Selected cards are already at the front|所选卡已经在最下面了=Selected cards are already at the back|已把=Moved|张卡移到最上面=cards to the front|张卡移到最下面=cards to the back
+上移 / 下移一层；加 Shift 移到最上 / 最下（多选只到最上/最下）=Bring forward / send backward; add Shift for front / back (multi-selection: front/back only)
+图层面板管叠放与锁定，选中卡也可键盘调层级。=The layers panel manages stacking and locking; selected cards can also change layer by keyboard.|上移 · Ctrl+[ 下移 · 加 Shift 到最上/最下=Bring forward · Ctrl+[ send backward · add Shift for front/back
+图层键盘：Ctrl+] 上移、Ctrl+[ 下移，加 Shift 到最上/最下=Layer keys: Ctrl+] forward, Ctrl+[ backward, add Shift for front/back
+卡片锁定=Card locked
 `;

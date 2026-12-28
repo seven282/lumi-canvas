@@ -116,6 +116,7 @@ export function AiChatComposer(props: {
   const singleId = single?.id ?? null;
   useEffect(() => { setAiResult(null); }, [singleId]);
 
+  const instruction = [skill ? `【技能：${skill.name}】` : "", input.trim(), ...uploads.filter((u) => !u.nodeId).map((u) => `（附件：${u.name}）`)].filter(Boolean).join("\n");
   const send = useMutation({
     mutationFn: async () => {
       // Both editions send via sendToChat: in the public
@@ -125,7 +126,7 @@ export function AiChatComposer(props: {
         boardId: props.boardId ?? 0,
         nodeIds: [...new Set([...activeRefs.map((n) => n.id), ...at.imageIds, ...uploads.flatMap((u) => u.nodeId ? [u.nodeId] : [])])].slice(0, 12),
         contextNodeId: nodeChip?.id ?? at.context?.id ?? null,
-        instruction: [skill ? `【技能：${skill.name}】` : "", input.trim(), ...uploads.filter((u) => !u.nodeId).map((u) => `（附件：${u.name}）`)].filter(Boolean).join("\n"),
+        instruction,
         modelId: activeModelId,
       });
     },
@@ -151,7 +152,7 @@ export function AiChatComposer(props: {
       if (!aiNode) throw new Error("先选中一张卡");
       // The assistant reads the card server-side; save first so it sees what is on screen.
       await props.flushBefore();
-      return api.aiAssist({ nodeId: aiNode.id, mode, instruction: [skill ? `【技能：${skill.name}】` : "", input.trim(), ...uploads.filter((u) => !u.nodeId).map((u) => `（附件：${u.name}）`)].filter(Boolean).join("\n"), modelId: activeModelId, });
+      return api.aiAssist({ nodeId: aiNode.id, mode, instruction, modelId: activeModelId, });
     },
     onSuccess: (r, mode) => {
       if (aiNode)

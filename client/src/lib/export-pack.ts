@@ -204,18 +204,15 @@ export function buildPromptsText(
   linkedCharactersOf: LinkedCharacters,
 ): string {
   const lines: string[] = [`${boardName} · 提示词汇总`, ""];
-  for (const c of nodes.filter((n) => n.kind === "subject")) {
-    lines.push(`【主体】${c.title || "未命名"}`);
-    if (stripLeadingTitle(c.data.prompt, c.title).trim()) lines.push(`一致性提示词：${stripLeadingTitle(c.data.prompt, c.title).trim()}`);
-    if (c.data.negative) lines.push(`负面提示词：${c.data.negative}`);
-    if (c.data.consistency) lines.push(`一致性备注：${c.data.consistency}`);
-    lines.push("");
-  }
-  for (const c of nodes.filter((n) => n.kind === "character")) {
-    lines.push(`【人物】${c.title || "未命名"}`);
-    if (stripLeadingTitle(c.data.prompt, c.title).trim()) lines.push(`一致性提示词：${stripLeadingTitle(c.data.prompt, c.title).trim()}`);
-    if (c.data.negative) lines.push(`负面提示词：${c.data.negative}`);
-    lines.push("");
+  for (const [kind, label] of [["subject", "主体"], ["character", "人物"]] as const) {
+    for (const c of nodes.filter((n) => n.kind === kind)) {
+      lines.push(`【${label}】${c.title || "未命名"}`);
+      const prompt = stripLeadingTitle(c.data.prompt, c.title).trim();
+      if (prompt) lines.push(`一致性提示词：${prompt}`);
+      if (c.data.negative) lines.push(`负面提示词：${c.data.negative}`);
+      if (kind === "subject" && c.data.consistency) lines.push(`一致性备注：${c.data.consistency}`);
+      lines.push("");
+    }
   }
   sortedShots(nodes).forEach((s, i) => {
     lines.push(

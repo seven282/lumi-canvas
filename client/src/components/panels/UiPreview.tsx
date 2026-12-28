@@ -2,7 +2,7 @@
 import type { CSSProperties } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
 import { Bell, Calendar, Camera, Check, ChevronDown, CirclePlay, Clock, Download, File, Folder, Grid2x2, Heart, Home, Image as ImageIcon, Inbox, LayoutDashboard, Activity, ChevronRight, MapPin, MessageSquare, Moon, Music, Play, Plus, Search, Settings, Share2, Shield, ShoppingBag, Star, TrendingUp, User, Video, Zap } from "lucide-react";
-import { resolveColor, type UiDesign, type UiElement } from "../../lib/ui-design";
+import { chartLinePoints, resolveColor, type UiDesign, type UiElement } from "../../lib/ui-design";
 
 const ICONS: Record<string, typeof Star> = {
   search: Search, bell: Bell, user: User, settings: Settings, home: Home,
@@ -78,7 +78,7 @@ export function UiElementView(props: { design: UiDesign; element: UiElement }) {
         </div>
       );
     } else if (e.chartKind === "line") {
-      const pts = e.data.map((v, i) => `${(i / Math.max(1, e.data.length - 1)) * 100},${100 - (v / max) * 92}`).join(" ");
+      const pts = chartLinePoints(e.data, max);
       inner = (
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full" aria-hidden="true">
           <polyline points={pts} fill="none" stroke={series} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />

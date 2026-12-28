@@ -3,7 +3,7 @@ import { type BoardStateSnapshot, boardStateKey, nodeToFull, type ShowNotice, ty
 
 import { useRef, useState, useCallback, useEffect } from "react";
 import type { CanvasNode, CanvasEdge } from "../lib/types";
-import { fetchBoardPaged, wholePullPlan } from "../lib/viewport-merge";
+import { WHOLE_RECT, fetchBoardPaged, wholePullPlan } from "../lib/viewport-merge";
 
 export function historyCapFor(nodeCount: number): number {
   return nodeCount > 1000 ? 15 : nodeCount > 400 ? 30 : 60;
@@ -171,7 +171,7 @@ export function useHistory(props: {
       const timer = window.setTimeout(() => {
         void fetchBoardPaged(
           (offset, excludeEdgeIds) => api.getBoardViewport({ boardId,
-            minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
+            ...WHOLE_RECT,
             limit: 500, offset, excludeEdgeIds }),
           { signal: ctrl.signal },
         ).then(({ data: whole, complete }) => {

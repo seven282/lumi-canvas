@@ -5,7 +5,7 @@ import { ICON_SIZE } from "../../../lib/tokens";
 import { shotSeqLabel, isLocked, isPinned } from "../../../lib/node-utils";
 import { videoModelOf } from "../../../lib/video";
 import { resolveShotMedia, shotRoleOf, SHOT_ROLE_LABEL } from "../../../lib/shot-media";
-import { Badge, FavoriteStar, Spinner } from "../../ui/Feedback";
+import { Badge, FavoriteStar, LockedBadge, Spinner } from "../../ui/Feedback";
 import { IconButton } from "../../ui/Button";
 import { LinkifiedText } from "../../ui/LinkifiedText";
 import { SafeImage } from "../SafeImage";
@@ -48,11 +48,7 @@ export function GenericCardBody(input: {
           {(node.kind === "character" || node.kind === "subject") && node.data.role && (
             <span className="truncate" title={node.data.role} data-tooltip-text={node.data.role}>{node.data.role}</span>
           )}
-          {layerLocked && (
-            <span className="flex shrink-0 items-center gap-0.5 font-semibold text-accent">
-              <Lock size={ICON_SIZE.badge} /> 卡片锁定
-            </span>
-          )}
+          {layerLocked && <LockedBadge className="shrink-0" />}
           {node.kind === "shot" && props.shotIndex != null && props.shotIndex >= 0 && (
             <span className="shrink-0 rounded-full bg-accent px-1.5 py-0.5 font-semibold tabular-nums text-on-accent">
               镜 {shotSeqLabel(node, props.shotIndex)}

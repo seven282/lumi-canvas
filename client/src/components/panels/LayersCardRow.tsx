@@ -9,7 +9,7 @@ import { colorOf, isHidden, isLayerLocked, isPinned } from "../../lib/node-utils
 import { tintOf, ICON_SIZE } from "../../lib/tokens";
 import type { CanvasNode } from "../../lib/types";
 import { SafeImage } from "../canvas/SafeImage";
-import { IconButton, RowButton } from "../ui/Button";
+import { RowButton, RowIconButton } from "../ui/Button";
 
 interface LayersCardRowProps {
   node: CanvasNode;
@@ -66,32 +66,32 @@ export const LayersCardRow = memo(function LayersCardRow(props: LayersCardRowPro
       </RowButton>
       {!props.readOnly && (
         <>
-          <IconButton aria-label={`把卡片「${n.title || "未命名"}」上移一层`} title="上移一层" onClick={() => props.onMove(n, -1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
+          <RowIconButton aria-label={`把卡片「${n.title || "未命名"}」上移一层`} title="上移一层" onClick={() => props.onMove(n, -1)}>
             <ChevronUp size={ICON_SIZE.sm} />
-          </IconButton>
-          <IconButton aria-label={`把卡片「${n.title || "未命名"}」下移一层`} title="下移一层" onClick={() => props.onMove(n, 1)} variant="row" size={32} width={28} shape="square" className="ui-icon-center">
+          </RowIconButton>
+          <RowIconButton aria-label={`把卡片「${n.title || "未命名"}」下移一层`} title="下移一层" onClick={() => props.onMove(n, 1)}>
             <ChevronDown size={ICON_SIZE.sm} />
-          </IconButton>
+          </RowIconButton>
         </>
       )}
-      <IconButton
+      <RowIconButton
         aria-label={`${locked ? "解锁" : "锁定"}卡片「${n.title || "未命名"}」`}
         aria-pressed={locked}
         title={locked ? "解锁卡片" : "锁定卡片（防误拖）"}
         onClick={() => props.onToggleLock(n)}
-        variant="row" size={32} width={28} shape="square" active={locked} className="ui-icon-center"
+        active={locked}
       >
         {locked ? <Lock size={ICON_SIZE.sm} /> : <LockOpen size={ICON_SIZE.sm} />}
-      </IconButton>
-      <IconButton
+      </RowIconButton>
+      <RowIconButton
         aria-label={`${hidden ? "显示" : "隐藏"}卡片「${n.title || "未命名"}」`}
         aria-pressed={hidden}
         title={hidden ? "显示卡片" : "隐藏卡片"}
         onClick={() => props.onToggleHidden(n)}
-        variant="row" size={32} width={28} shape="square" className="ui-icon-center"
+
       >
         {hidden ? <EyeOff size={ICON_SIZE.sm} /> : <Eye size={ICON_SIZE.sm} />}
-      </IconButton>
+      </RowIconButton>
     </div>
   );
 });

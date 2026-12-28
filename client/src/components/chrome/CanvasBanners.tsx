@@ -10,6 +10,14 @@ import { Button, IconButton } from "../ui/Button";
 
 const BANNER_TEXT_CLS = "banner-in flex max-w-full items-center gap-2 rounded-full bg-text py-1.5 pl-4 pr-1.5 text-sm font-medium text-bg shadow-lg";
 
+function BannerDismiss(props: { label: string; onClick: () => void }) {
+  return (
+    <IconButton aria-label={props.label} onClick={props.onClick} variant="overlay" size={32} className="shrink-0 justify-center">
+      <X size={ICON_SIZE.sm} />
+    </IconButton>
+  );
+}
+
 export const CanvasBanners = memo(function CanvasBanners(props: {
   bannerNode: CanvasNode | null;
   bannerPresence: Presence;
@@ -59,13 +67,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
             <span className="min-w-0">
               从「{bannerNode.title || KIND_META[bannerNode.kind].label}」连到…点另一张卡
             </span>
-            <IconButton
-              aria-label="取消连线"
-              onClick={() => setConnectFromId(null)}
-              variant="overlay" size={32} className="shrink-0 justify-center"
-            >
-              <X size={ICON_SIZE.sm} />
-            </IconButton>
+            <BannerDismiss label="取消连线" onClick={() => setConnectFromId(null)} />
           </div>
         )}
 
@@ -73,13 +75,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
         {textToolArmed && (
           <div className="banner-in flex max-w-full items-center gap-2 rounded-full bg-accent py-1.5 pl-4 pr-1.5 text-sm font-medium text-on-accent shadow-lg">
             <span className="min-w-0">点画布任意位置放文字</span>
-            <IconButton
-              aria-label="取消文字工具"
-              onClick={() => setTextToolArmed(false)}
-              variant="overlay" size={32} className="shrink-0 justify-center"
-            >
-              <X size={ICON_SIZE.sm} />
-            </IconButton>
+            <BannerDismiss label="取消文字工具" onClick={() => setTextToolArmed(false)} />
           </div>
         )}
 
@@ -124,13 +120,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
             >
               去备份
             </Button>
-            <IconButton
-              aria-label="明天再提醒备份"
-              onClick={onDismissBackupReminder}
-              variant="overlay" size={32} className="shrink-0 justify-center"
-            >
-              <X size={ICON_SIZE.sm} />
-            </IconButton>
+            <BannerDismiss label="明天再提醒备份" onClick={onDismissBackupReminder} />
           </div>
         )}
         {cardReminderLabel && (
@@ -147,13 +137,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
             >
               看日历
             </Button>
-            <IconButton
-              aria-label="明天再提醒卡片截止"
-              onClick={onDismissCardReminder}
-              variant="overlay" size={32} className="shrink-0 justify-center"
-            >
-              <X size={ICON_SIZE.sm} />
-            </IconButton>
+            <BannerDismiss label="明天再提醒卡片截止" onClick={onDismissCardReminder} />
           </div>
         )}
     </div>

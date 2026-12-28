@@ -98,6 +98,11 @@ export function resolveColor(theme: UiTheme, value: string, fallbackKey: ThemeCo
   return safeHex(value, theme[fallbackKey]);
 }
 
+/** Line-chart polyline points in a 100x100 viewBox (preview + exports share). */
+export function chartLinePoints(data: number[], max: number): string {
+  return data.map((v, i) => `${(i / Math.max(1, data.length - 1)) * 100},${100 - (v / max) * 92}`).join(" ");
+}
+
 export function str(v: unknown, max: number): string {
   return typeof v === "string" ? v.slice(0, max) : "";
 }

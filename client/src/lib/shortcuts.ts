@@ -1,12 +1,10 @@
 // Customisable single-key shortcuts + canvas grid density
+import type { LayerMode } from "./card-actions";
 
 export const SHORTCUT_ACTIONS = [
-  { key: "select", label: "选择工具", fallback: "v" },
-  { key: "hand", label: "抓手工具（拖动画布）", fallback: "h" },
-  { key: "text", label: "文字工具", fallback: "t" },
-  { key: "frame", label: "把选中卡框成一组", fallback: "f" },
-  { key: "zoomIn", label: "放大画布", fallback: "+" },
-  { key: "zoomOut", label: "缩小画布", fallback: "-" },
+  { key: "select", label: "选择工具", fallback: "v" }, { key: "hand", label: "抓手工具（拖动画布）", fallback: "h" },
+  { key: "text", label: "文字工具", fallback: "t" }, { key: "frame", label: "把选中卡框成一组", fallback: "f" },
+  { key: "zoomIn", label: "放大画布", fallback: "+" }, { key: "zoomOut", label: "缩小画布", fallback: "-" },
   { key: "fit", label: "适应全部卡片", fallback: "0" },
 ] as const;
 
@@ -99,10 +97,8 @@ export function isDefaultShortcuts(bindings: ShortcutBindings): boolean {
 /* ---- Canvas grid density （画布网格密度） --- */
 
 export const GRID_DENSITIES = [
-  { key: "off", label: "关闭", spacing: 0 },
-  { key: "sparse", label: "稀疏", spacing: 52 },
-  { key: "standard", label: "标准", spacing: 26 },
-  { key: "dense", label: "细密", spacing: 13 },
+  { key: "off", label: "关闭", spacing: 0 }, { key: "sparse", label: "稀疏", spacing: 52 },
+  { key: "standard", label: "标准", spacing: 26 }, { key: "dense", label: "细密", spacing: 13 },
 ] as const;
 
 export type GridDensity = (typeof GRID_DENSITIES)[number]["key"];
@@ -136,6 +132,14 @@ export function isMinimapToggleKey(e: ComboKey): boolean {
 /* Figma zoom trio (v1.7.27): Shift+1 fit, Shift+2 selection,
  * Shift+0 actual (100%). e.code-matched; plain "0" fit stays. */
 export type ZoomShortcut = "fit" | "selection" | "actual";
+/* Layer order (v1.7.29): Ctrl/Cmd+] up, +[ down, +Shift top/bottom; e.code-matched. */
+export function layerShortcutOf(e: ComboKey): LayerMode | null {
+  if (e.altKey || e.isComposing || !(e.ctrlKey || e.metaKey)) return null;
+  if (e.code === "BracketRight") return e.shiftKey ? "top" : "up";
+  if (e.code === "BracketLeft") return e.shiftKey ? "bottom" : "down";
+  return null;
+}
+
 export function zoomShortcutOf(e: ComboKey): ZoomShortcut | null {
   if (!e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.isComposing)
     return null;

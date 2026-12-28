@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { ICON_SIZE } from "../../lib/tokens";
-import { AlertTriangle, Check, Info, Loader2, Star, X } from "lucide-react";
+import { AlertTriangle, Check, Info, Loader2, Lock, Star, X } from "lucide-react";
 import { Button, IconButton } from "./Button";
 
 /** Favourite star — filled amber (--favorite) when on, outline in currentColor when off. The one star in the app.
@@ -22,6 +22,15 @@ export function FavoriteStar(props: {
   );
 }
 
+
+/** Card-lock badge （卡片锁定）: one copy for every card body. */
+export function LockedBadge(props: { className?: string }) {
+  return (
+    <span className={`${props.className ?? "ml-auto"} flex items-center gap-0.5 font-semibold text-accent`}>
+      <Lock size={ICON_SIZE.badge} /> 卡片锁定
+    </span>
+  );
+}
 
 const BADGE_TONES = {
   neutral: "bg-surface-2 text-dim", accent: "bg-accent-soft text-accent",

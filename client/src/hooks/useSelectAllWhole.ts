@@ -2,7 +2,7 @@
 import { api } from "../api";
 import type { ShowNotice } from "../lib/app-shared";
 import type { BoardData, CanvasNode } from "../lib/types";
-import { fetchBoardPaged, wholePullPlan } from "../lib/viewport-merge";
+import { WHOLE_RECT, fetchBoardPaged, wholePullPlan } from "../lib/viewport-merge";
 import type { QueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef } from "react";
 
@@ -33,7 +33,7 @@ export function useSelectAllWhole(props: {
     showNotice("正在分页读取整板再全选…");
     void fetchBoardPaged(
       (offset, excludeEdgeIds) => api.getBoardViewport({ boardId,
-        minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
+        ...WHOLE_RECT,
         limit: 500, offset, excludeEdgeIds }),
       { signal: ctrl.signal },
     ).then(({ data, complete }) => {

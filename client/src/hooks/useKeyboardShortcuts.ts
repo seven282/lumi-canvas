@@ -1,12 +1,13 @@
 
-import type { BoardStateSnapshot, ContextMenuState, ShowNotice, BatchUpdateNodesMutation, SetSelectedId, SetIdState, RevealSpot, SetBoolState, Setter, VoidFn, SetOverridesFn, SetSelectionFn, PanelRef, CloseMenusFn, SetContextMenuFn, DeleteEdgeMutation, NodesFn, FitAllFn, ZoomStepFn, BoolFn } from "../lib/app-shared";
+import type { BoardStateSnapshot, ContextMenuState, ShowNotice, BatchUpdateNodesMutation, SetSelectedId, SetIdState, RevealSpot, SetBoolState, Setter, VoidFn, SetOverridesFn, SetSelectionFn, PanelRef, CloseMenusFn, SetContextMenuFn, DeleteEdgeMutation, NodesFn, FitAllFn, ZoomStepFn, BoolFn, MoveLayerFn } from "../lib/app-shared";
 import { classifyImportFile, isDotLottieFile } from "../lib/import-files";
 import { KIND_META } from "../lib/kind-meta";
 import { frameMembers, isLayerLocked } from "../lib/node-utils";
 
 import { useEffect, type RefObject } from "react";
 import type { CanvasNode, NodeMap, Point } from "../lib/types";
-import { isMinimapToggleKey, shortcutActionOf, zoomShortcutOf } from "../lib/shortcuts";
+import { isMinimapToggleKey, layerShortcutOf, shortcutActionOf, zoomShortcutOf } from "../lib/shortcuts";
+import type { StackMode } from "../lib/canvas-appearance";
 import { type FlipAxis, flipKeyAxis } from "../lib/card-flip";
 import { isComposingKey, isTypingTarget, nextFocusZone, shouldYieldNativeKey, type FocusZone, type KeyTargetInfo } from "../lib/keyboard-yield";
 import { cycleReadingSelection } from "../lib/search-hits";
@@ -29,6 +30,8 @@ export function useKeyboardShortcuts(props: {
   duplicateSelection: VoidFn;
   finishGuide: VoidFn;
   flipSelection: (axis: FlipAxis) => void;
+  moveLayer: MoveLayerFn;
+  stackSelection: (targets: CanvasNode[], mode: StackMode) => void;
   fitAll: FitAllFn;
   zoomToSelection: VoidFn;
   zoomActual: VoidFn;
@@ -92,7 +95,7 @@ export function useKeyboardShortcuts(props: {
 }) {
   const {
     batchUpdateNodes, canRedo, canUndo, cancelGesture, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround, historyBusy,
-    deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, fitAll, zoomToSelection, zoomActual, toggleMinimap, handTool, selectAllWhole,
+    deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, moveLayer, stackSelection, fitAll, zoomToSelection, zoomActual, toggleMinimap, handTool, selectAllWhole,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
@@ -153,8 +156,7 @@ export function useKeyboardShortcuts(props: {
       if (e.key === "Escape") {
         // Held Escape closes one layer, not every layer in turn.
         if (e.repeat) return;
-        // An in-flight drag/connect cancels first: Escape must not close a panel while the gesture still
-        // commits on release. Typing/dialog focus keeps its own Escape meaning.
+        // In-flight drag/connect cancels first; typing/dialog keeps its Escape.
         if (!typing && !keyInfo.inDialog && cancelGesture()) return;
         if (showShortcuts) setShowShortcuts(false);
         else if (textToolArmed) setTextToolArmed(false);
@@ -215,8 +217,7 @@ export function useKeyboardShortcuts(props: {
         }
         return;
       }
-      // Tab cycles cards in reading order (locked included, read-only included; no panel opens).
-      // Empty board: announce and let Tab move focus natively instead of swallowing the key.
+      // Tab cycles cards in reading order; empty board lets Tab move focus natively.
       if (e.key === "Tab" && !typing && !yieldNative && previewId == null) {
         const next = cycleReadingSelection(nodes, selectedId, e.shiftKey ? -1 : 1);
         if (!next) {
@@ -255,14 +256,17 @@ export function useKeyboardShortcuts(props: {
       const key = e.key.toLowerCase();
       // Plain tool keys never fire behind a dialog/menu.
       if ((keyInfo.inDialog || keyInfo.inMenu) && !mod) return;
-      // Shift+H / Shift+V flip the selection (v1.6.84). Before tool keys: Shift+H would otherwise read as
-      // plain H (hand tool). Typing returned above; dialog/menu focus returns just above.
+      // Shift+H/V flip, before tool keys (Shift+H is not plain H).
       const flipAxis = flipKeyAxis(e);
       if (flipAxis) {
         e.preventDefault();
         if (!e.repeat) flipSelection(flipAxis);
         return;
       }
+      // Layer order: single=moveLayer four modes, multi=top/bottom only; unclaimed without selection.
+      const layerMode = layerShortcutOf(e);
+      const layerClaimed = layerMode != null && selectedNodes.length > 0 &&
+        !keyInfo.inDialog && !keyInfo.inMenu;
       // Custom tool keys: resolved per press so a rebind in the shortcut panel applies immediately.
       const toolAction = mod ? null : shortcutActionOf(readShortcuts(), e.key);
       if (
@@ -274,12 +278,9 @@ export function useKeyboardShortcuts(props: {
       ) {
         return;
       }
-      // Read-only gate (v1.6.98 audit): chrome hides every mutating entry in read-only (top bar /
-      // multi-select / context menu / left rail; export disabled in manual read-only), but the old tool-key
-      // gate above also silently swallowed non-mutating copy/select-all, and Enter opened the mutating
-      // inspector. Mutating keys now stop here with a notice; non-mutating keys stay live (copy,
-      // select-all, zoom, fit, search, minimap, external links). Flip/import gate internally.
+      // Read-only: mutating keys stop with a notice; copy/select-all/zoom stay live.
       const mutatingKey =
+        layerClaimed ||
         (mod && ["z", "y", "v", "d"].includes(key)) ||
         ((e.key === "Delete" || e.key === "Backspace") &&
           !keyInfo.inDialog && !keyInfo.inMenu) ||
@@ -290,7 +291,15 @@ export function useKeyboardShortcuts(props: {
         if (!e.repeat) showNotice("只读模式不能改卡，先退出只读");
         return;
       }
-      if (mod && key === "z" && !e.shiftKey) {
+      if (layerClaimed && layerMode) {
+        e.preventDefault();
+        const only = selectedNodes[0];
+        if (selectedNodes.length === 1 && only) moveLayer(only, layerMode);
+        else if (layerMode === "top" || layerMode === "bottom")
+          stackSelection(selectedNodes, layerMode === "top" ? "front" : "back");
+        else if (!e.repeat)
+          showNotice("多选只能移到最上/最下，上移/下移一层请单选一张卡");
+      } else if (mod && key === "z" && !e.shiftKey) {
         e.preventDefault();
         // Same gate as the top/zoom bars (disabled there):
         // nothing to undo or history busy explains itself.
@@ -422,7 +431,7 @@ export function useKeyboardShortcuts(props: {
     openPanel,
     canRedo, canUndo, historyBusy, selectedIds, selectedEdgeId,
     selectedNodes, nodeById, undo, redo, copySelectionToClipboard,
-    pasteClipboard, duplicateSelection, deleteSelection, createFrameAround, flipSelection,
+    pasteClipboard, duplicateSelection, deleteSelection, createFrameAround, flipSelection, moveLayer, stackSelection,
     zoomStep, fitAll, zoomToSelection, zoomActual, toggleMinimap, batchUpdateNodes, deleteEdge, setSelection,
     setSelectedId, showNotice,
   ]);

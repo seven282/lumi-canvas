@@ -1,8 +1,8 @@
 import { cardLockBatchTarget } from "../lib/card-lock";
-import { layerGate } from "../lib/card-actions";
+import { CARD_LAYER_ACTIONS, layerGate, stackOrderOf } from "../lib/card-actions";
 import { type BuiltinLayerState, parseLayerState, type OverlayLayer, parseOverlayLayers, serializeOverlayLayers, MAX_OVERLAY_LAYERS, newOverlayLayer, cardLayersOf } from "../lib/card-layers";
 import { clamp } from "../lib/primitives";
-import { isPinned, isLayerLocked } from "../lib/node-utils";
+import { isLayerLocked } from "../lib/node-utils";
 import type { CanvasNode, StringMap, NodeMap } from "../lib/types";
 import { useCallback } from "react";
 import type { ShowNotice, UpdateNodeMutation, BatchUpdateNodesMutation, SetSelectedId, SetBoolState, Setter, FlushInspectorFn } from "../lib/app-shared";
@@ -25,13 +25,7 @@ export function useLayers(props: {
   } = props;
   // ---- Layers （层级） ---
   /** Effective stacking order, bottom first. Pinned cards float above everything; frames sit at the back. */
-  const layerOrder = useCallback((): CanvasNode[] => {
-    return [...nodes].sort(
-      (a, b) =>
-        a.z + (isPinned(a) ? 100000 : 0) - (b.z + (isPinned(b) ? 100000 : 0)) ||
-        a.id - b.id,
-    );
-  }, [nodes]);
+  const layerOrder = useCallback((): CanvasNode[] => stackOrderOf(nodes), [nodes]);
 
   const applyLayerOrder = useCallback(
     (orderedBottomFirst: CanvasNode[]) => {
@@ -63,12 +57,7 @@ export function useLayers(props: {
         : Math.max(0, idx - 1);
       next.splice(target, 0, node);
       applyLayerOrder(next);
-      showNotice(
-        mode === "top" ? "卡片已移到最上层"
-        : mode === "bottom" ? "卡片已移到最下层"
-        : mode === "up" ? "卡片已上移一层"
-        : "卡片已下移一层",
-      );
+      showNotice(`卡片已${CARD_LAYER_ACTIONS.find((a) => a.mode === mode)?.label ?? ""}`);
     },
     [layerOrder, applyLayerOrder, showNotice],
   );

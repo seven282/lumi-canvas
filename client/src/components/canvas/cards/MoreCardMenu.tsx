@@ -124,6 +124,7 @@ export function MoreCardMenu(input: {
                   {CARD_LAYER_ACTIONS.map((a) => (
                     <MenuItem key={a.key} type="button" role="menuitem" aria-label={a.ariaLabel} disabled={layerGate(a.mode, props.layerIndex, props.layerTotal).disabled} onClick={() => { setMoreOpen(false); props.onLayerAction(a.mode); }}>
                       {a.mode === "top" ? <ChevronsUp size={ICON_SIZE.sm} className="shrink-0" /> : a.mode === "up" ? <ArrowUp size={ICON_SIZE.sm} className="shrink-0" /> : a.mode === "down" ? <ArrowDown size={ICON_SIZE.sm} className="shrink-0" /> : <ChevronsDown size={ICON_SIZE.sm} className="shrink-0" />} {a.label}
+                      <span className="menu-hint">{a.hint}</span>
                     </MenuItem>
                   ))}
                   {isAudio && node.imageUrl && (

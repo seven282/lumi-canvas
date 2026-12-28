@@ -22,11 +22,23 @@ export const CARD_ACTION = {
 
 export type LayerMode = "top" | "up" | "down" | "bottom";
 export const CARD_LAYER_ACTIONS: (CardActionDef & { mode: LayerMode })[] = [
-  { key: "layer-top", mode: "top", label: "移到最上层", ariaLabel: "卡片移到最上层" },
-  { key: "layer-up", mode: "up", label: "上移一层", ariaLabel: "卡片上移一层" },
-  { key: "layer-down", mode: "down", label: "下移一层", ariaLabel: "卡片下移一层" },
-  { key: "layer-bottom", mode: "bottom", label: "移到最下层", ariaLabel: "卡片移到最下层" },
+  { key: "layer-top", mode: "top", label: "移到最上层", ariaLabel: "卡片移到最上层", hint: "Ctrl+Shift+]" },
+  { key: "layer-up", mode: "up", label: "上移一层", ariaLabel: "卡片上移一层", hint: "Ctrl+]" },
+  { key: "layer-down", mode: "down", label: "下移一层", ariaLabel: "卡片下移一层", hint: "Ctrl+[" },
+  { key: "layer-bottom", mode: "bottom", label: "移到最下层", ariaLabel: "卡片移到最下层", hint: "Ctrl+Shift+[" },
 ];
+
+/** Effective stacking z (pinned floats); render/layer list/z-index share. */
+export function stackZOf(n: { z: number; data: StringMap }): number {
+  return n.z + (n.data.pinned === "1" ? 100000 : 0);
+}
+
+/** Stacking order, bottom first (id breaks z ties). */
+export function stackOrderOf<T extends { id: number; z: number; data: StringMap }>(
+  nodes: readonly T[],
+): T[] {
+  return [...nodes].sort((a, b) => stackZOf(a) - stackZOf(b) || a.id - b.id);
+}
 
 /** Kinds AI generation can start from (all entries share). */
 export const GENERATABLE_KINDS: Kind[] = ["subject", "character", "shot", "image", "prompt"];
@@ -66,13 +78,7 @@ export function layerPositionOf(
   nodes: readonly { id: number; kind: Kind; z: number; data: StringMap }[],
   targetId: number,
 ): { index: number; total: number } {
-  const order = [...nodes]
-    .sort(
-      (a, b) =>
-        a.z + (a.data.pinned === "1" ? 100000 : 0) -
-          (b.z + (b.data.pinned === "1" ? 100000 : 0)) ||
-        a.id - b.id,
-    )
+  const order = stackOrderOf(nodes)
     .filter((n) => n.kind !== "frame" || n.id === targetId);
   return { index: order.findIndex((n) => n.id === targetId), total: order.length };
 }

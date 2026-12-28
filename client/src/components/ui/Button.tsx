@@ -117,6 +117,11 @@ export function IconButton({
   );
 }
 
+/** Dense row icon button (layers panel rows share one spec). */
+export function RowIconButton(props: NativeButtonProps & { active?: boolean }) {
+  return <IconButton {...props} variant="row" size={32} width={28} shape="square" className="ui-icon-center" />;
+}
+
 /** Dark floating-bar button; `iconOnly` for square slots. */
 export function DarkBarButton({
   iconOnly = false,

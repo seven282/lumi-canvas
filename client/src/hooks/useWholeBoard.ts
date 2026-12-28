@@ -5,7 +5,7 @@
 import { api } from "../api";
 import type { ExportScope } from "../lib/app-shared";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
-import { fetchBoardPaged, wholePullPlan } from "../lib/viewport-merge";
+import { WHOLE_RECT, fetchBoardPaged, wholePullPlan } from "../lib/viewport-merge";
 import { useCallback } from "react";
 import type { ExportsProps } from "./useExportsProps";
 
@@ -43,7 +43,7 @@ export function useWholeBoard(props: ExportsProps) {
       const { data, complete } = await fetchBoardPaged(
         (offset, excludeEdgeIds) => api.getBoardViewport({
           boardId: activeBoard.id,
-          minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
+          ...WHOLE_RECT,
           limit: 500, offset, excludeEdgeIds,
         }),
       );

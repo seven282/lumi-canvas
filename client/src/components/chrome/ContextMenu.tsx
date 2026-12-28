@@ -139,6 +139,7 @@ export const ContextMenu = memo(function ContextMenu(props: {
                 }
                 if (targetNode) {
                   const multi = selectedIds.length > 1;
+                  const layerPos = layerPositionOf(nodes, targetNode.id);
                   const genGate = generateGate(targetNode.kind, generatingId === targetNode.id);
                   return (
                     <>
@@ -262,10 +263,9 @@ export const ContextMenu = memo(function ContextMenu(props: {
                       {!multi && (
                         <>
                           {CARD_LAYER_ACTIONS.map((a) => {
-                            const pos = layerPositionOf(nodes, targetNode.id);
-                            const gate = layerGate(a.mode, pos.index, pos.total);
+                            const gate = layerGate(a.mode, layerPos.index, layerPos.total);
                             return (
-                              <ContextMenuItem key={a.key} label={a.label} disabled={gate.disabled} hint={gate.disabled ? (a.mode === "top" || a.mode === "up" ? "已在最上层" : "已在最下层") : undefined} onClick={() => { moveLayer(targetNode, a.mode); close(); }} />
+                              <ContextMenuItem key={a.key} label={a.label} disabled={gate.disabled} hint={gate.disabled ? (a.mode === "top" || a.mode === "up" ? "已在最上层" : "已在最下层") : a.hint} onClick={() => { moveLayer(targetNode, a.mode); close(); }} />
                             );
                           })}
                         </>

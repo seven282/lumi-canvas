@@ -1,9 +1,9 @@
 import { waveformPeaks, audioDurationOf, formatDuration } from "../../../lib/node-utils";
 import { ICON_SIZE } from "../../../lib/tokens";
-import { AudioLines, Lock, Pause, Play } from "lucide-react";
+import { AudioLines, Pause, Play } from "lucide-react";
 import type { RefObject } from "react";
 import type { CanvasNode } from "../../../lib/types";
-import { FavoriteStar } from "../../ui/Feedback";
+import { FavoriteStar, LockedBadge } from "../../ui/Feedback";
 import { IconButton } from "../../ui/Button";
 import type { Setter, LayerVisFn } from "../../../lib/app-shared";
 
@@ -27,7 +27,7 @@ export function AudioCardBody(props: {
             <div className="u-row15 text-xs font-medium text-dim" style={layerVis("text")}>
               <AudioLines size={ICON_SIZE.xs} className="u-ic-ac" />
               <span>{node.data.category || "音频"}</span>
-              {layerLocked && <span className="ml-auto flex items-center gap-0.5 font-semibold text-accent"><Lock size={ICON_SIZE.badge} /> 卡片锁定</span>}
+              {layerLocked && <LockedBadge />}
               {favorite && <FavoriteStar size={ICON_SIZE.xs} label="已收藏" className="ml-auto shrink-0" />}
             </div>
             <div aria-hidden="true" className="mt-2.5 flex min-h-12 flex-1 items-center gap-0.5 overflow-hidden rounded-xl bg-surface-2 px-2.5" style={layerVis("waveform")}>

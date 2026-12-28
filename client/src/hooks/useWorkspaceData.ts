@@ -3,7 +3,7 @@ import { type OfflineQueueEntry, parseOfflineQueue } from "../lib/reliability";
 import { writeSavedBoardId } from "../lib/prefs";
 import { offlineCacheCapFor, shouldLoadOfflineCache } from "../lib/offline-cache";
 import { parseOfflineCache, type OfflineCache } from "../lib/prefs-payloads";
-import { fetchViewportSlice, isBigBoard, mergeViewportSlice, recordViewportPerf, sliceToBoardData, visibleWorldRect } from "../lib/viewport-merge";
+import { WHOLE_RECT, fetchViewportSlice, isBigBoard, mergeViewportSlice, recordViewportPerf, sliceToBoardData, visibleWorldRect } from "../lib/viewport-merge";
 import type { Board, BoardData, CanvasEdge, CanvasNode, NodeMap, Viewport, Rect } from "../lib/types";
 import { usePresence } from "./usePresence";
 import { fetchAllPages } from "../lib/paging";
@@ -189,7 +189,7 @@ export function useWorkspaceData(props: {
       }
       // Anchor card reports total; small boards take whole path.
       const anchor = await api.getBoardViewport({ boardId: id,
-        minX: -100_000, minY: -100_000, maxX: 100_000, maxY: 100_000,
+        ...WHOLE_RECT,
         limit: 1, offset: 0, recentFirst: true });
       if (!isBigBoard(anchor.totalNodes)) return api.getBoard({ boardId: id });
       const first = anchor.nodes[0];

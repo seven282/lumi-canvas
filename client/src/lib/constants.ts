@@ -57,9 +57,9 @@ export const SET_FAILED_NOTICE = "设置失败，请再试一次";
 
 /** App version, kept in sync with package.json / VERSION / CHANGELOG
  *  (the lumi-canvas repo mirrors these files on every release). */
-export const APP_VERSION = "1.7.28";
+export const APP_VERSION = "1.7.29";
 
 /** One-line summary of this release, shown by 关于 / command palette.
  *  Kept beside APP_VERSION so a version bump updates both together. */
 export const APP_RELEASE_NOTE =
-  "缩放三件套：Shift+1 适应全部、Shift+0 回到 100%";
+  "图层键盘：Ctrl+] 上移、Ctrl+[ 下移，加 Shift 到最上/最下";
