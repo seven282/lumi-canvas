@@ -8,6 +8,7 @@ import { Archive, AlertTriangle, BellRing, X, WifiOff } from "lucide-react";
 import type { CanvasNode } from "../../lib/types";
 import { Button, IconButton } from "../ui/Button";
 
+const BANNER_BTN_CLS = "shrink-0 py-1.5 font-semibold text-xs";
 const BANNER_TEXT_CLS = "banner-in flex max-w-full items-center gap-2 rounded-full bg-text py-1.5 pl-4 pr-1.5 text-sm font-medium text-bg shadow-lg";
 
 function BannerDismiss(props: { label: string; onClick: () => void }) {
@@ -98,7 +99,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
                 retryOpen();
                 void replayQueue();
               }}
-              variant="overlay" size="sm" className="shrink-0 py-1.5 font-semibold text-xs"
+              variant="overlay" size="sm" className={BANNER_BTN_CLS}
             >
               {isOnline ? "立即同步" : "重连"}
             </Button>
@@ -116,7 +117,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
             <Button
               aria-label="去备份资产包"
               onClick={onOpenBackup}
-              variant="overlay" size="sm" className="shrink-0 py-1.5 font-semibold text-xs"
+              variant="overlay" size="sm" className={BANNER_BTN_CLS}
             >
               去备份
             </Button>
@@ -133,7 +134,7 @@ export const CanvasBanners = memo(function CanvasBanners(props: {
             <Button
               aria-label="打开日历视图看截止卡片"
               onClick={onOpenCalendar}
-              variant="overlay" size="sm" className="shrink-0 py-1.5 font-semibold text-xs"
+              variant="overlay" size="sm" className={BANNER_BTN_CLS}
             >
               看日历
             </Button>

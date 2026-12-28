@@ -2,6 +2,7 @@
  import { makeChromePropsEqual } from "../../lib/memo-chrome";
 import { GENERATABLE_KINDS, type SetBoolState, type Setter, type VoidFn, type CloseMenusFn, type RunBatchGenerateFn, type NodesFn, type SetCardStatusFn, type SetCardDueFn, type SetSelectedId } from "../../lib/app-shared"; import { clamp } from "../../lib/primitives";
 import type { AlignMode } from "../../lib/layout-smart";
+import { alignHintOf } from "../../lib/shortcuts";
 import type { FlipAxis } from "../../lib/card-flip";
 import { isLayerLocked } from "../../lib/node-utils";
 import { flipGate } from "../../lib/card-actions";
@@ -90,9 +91,20 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                   transformOrigin: flipped ? "100% 100%" : "100% 0",
                 } as CSSProperties;
                 const alignItems = (items: [AlignMode, string, ReactNode][]) =>
-                  items.map(([mode, label, icon]) => (
-                    <MenuItem key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`} onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
-                      {icon} {label}
+                  items.map(([mode, label, icon]) => {
+                    const hint = alignHintOf(mode);
+                    return (
+                      <MenuItem key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`} onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
+                        {icon} {label}
+                        {hint && <span className="menu-hint">{hint}</span>}
+                      </MenuItem>
+                    );
+                  });
+                // More-menu rows: one renderer for both groups.
+                const moreItems = (items: readonly (readonly [string, typeof Copy, string, () => void])[]) =>
+                  items.map(([aria, Icon, label, run]) => (
+                    <MenuItem key={aria} type="button" role="menuitem" aria-label={aria} onClick={() => { setShowBatchMore(false); run(); }}>
+                      <Icon size={ICON_SIZE.sm} className="shrink-0" /> {label}
                     </MenuItem>
                   ));
                 return (
@@ -135,54 +147,17 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             </span>
                           );
                         })()}
-                        {selectedNodes.some((n) => GENERATABLE_KINDS.includes(n.kind),) && (
-                          <DarkBarButton
-                            type="button"
-                            aria-label="批量出图所选卡片"
-                            data-tooltip-text="批量出图"
-                            iconOnly
-                            onClick={() =>
-                              void runBatchGenerate(selectedNodes)
-                            }
-                          >
-                            <Sparkles size={ICON_SIZE.md} className="text-cat-orange" />
+                        {([
+                          [selectedNodes.some((n) => GENERATABLE_KINDS.includes(n.kind)), "批量出图所选卡片", "批量出图", Sparkles, "text-cat-orange", () => void runBatchGenerate(selectedNodes)],
+                          [stats.withImage > 0, "批量导出透明 PNG 打包 ZIP", "批量抠图", Download, "", () => void exportTransparentZip(selectedNodes)],
+                          [stats.withImage > 0, "批量导出动态表情包 GIF 打包 ZIP", "批量表情包", Play, "text-cat-orange", () => void exportAnimatedZip(selectedNodes)],
+                          [true, "把所选卡片框成一组", "框成一组", Group, "", () => createFrameAround(selectedNodes)],
+                        ] as const).map(([show, aria, tip, Icon, cls, run]) => show && (
+                          <DarkBarButton key={aria} type="button" aria-label={aria}
+                            data-tooltip-text={tip} iconOnly onClick={run}>
+                            <Icon size={ICON_SIZE.md} className={cls || undefined} />
                           </DarkBarButton>
-                        )}
-                        {stats.withImage > 0 && (
-                          <DarkBarButton
-                            type="button"
-                            aria-label="批量导出透明 PNG 打包 ZIP"
-                            data-tooltip-text="批量抠图"
-                            iconOnly
-                            onClick={() =>
-                              void exportTransparentZip(selectedNodes)
-                            }
-                          >
-                            <Download size={ICON_SIZE.md} />
-                          </DarkBarButton>
-                        )}
-                        {stats.withImage > 0 && (
-                          <DarkBarButton
-                            type="button"
-                            aria-label="批量导出动态表情包 GIF 打包 ZIP"
-                            data-tooltip-text="批量表情包"
-                            iconOnly
-                            onClick={() =>
-                              void exportAnimatedZip(selectedNodes)
-                            }
-                          >
-                            <Play size={ICON_SIZE.md} className="text-cat-orange" />
-                          </DarkBarButton>
-                        )}
-                        <DarkBarButton
-                          type="button"
-                          aria-label="把所选卡片框成一组"
-                          data-tooltip-text="框成一组"
-                          iconOnly
-                          onClick={() => createFrameAround(selectedNodes)}
-                        >
-                          <Group size={ICON_SIZE.md} />
-                        </DarkBarButton>
+                        ))}
                       </ScrollRow>
                       <span
                         aria-hidden="true"
@@ -288,7 +263,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                           <MenuPanel role="menu" aria-label="更多批量操作菜单" tone="dark" layer="rail" scroll
                             flipUp={flipped} style={menuStyle}
                             className={`max-h-select-menu right-0 whitespace-normal ${flipped ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}>
-                            {([
+                            {moreItems([
                               ["复制所选卡片", Copy, "复制", () => duplicateSelection()],
                               ["收藏所选卡片", Star, "收藏", () => toggleFavorite(selectedNodes)],
                               ["置顶所选卡片", Pin, "置顶标记", () => togglePin(selectedNodes)],
@@ -298,11 +273,7 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               ["智能命名所选卡片：按卡片内容给通用名改名", Wand2, "智能命名", () => setBatchDialog("smart-name")],
                               ["批量打标签所选卡片", Bookmark, "批量打标签", () => setBatchDialog("tags")],
                               ["把所选卡片编成一组，整组选中一起拖动", Group, "编组（整组拖动）", () => groupSelection(selectedNodes)],
-                            ] as const).map(([aria, Icon, label, run]) => (
-                              <MenuItem key={aria} type="button" role="menuitem" aria-label={aria} onClick={() => { setShowBatchMore(false); run(); }}>
-                                <Icon size={ICON_SIZE.sm} className="shrink-0" /> {label}
-                              </MenuItem>
-                            ))}
+                            ] as const)}
                             {selectedNodes.some((n) => groupIdOf(n)) && (
                               <MenuItem type="button" role="menuitem" aria-label="解散所选卡片所在的编组"  onClick={() => { setShowBatchMore(false); ungroupSelection(selectedNodes); }}>
                                 <Ungroup size={ICON_SIZE.sm} className="shrink-0" /> 解组
@@ -318,17 +289,13 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                                 </MenuItem>
                               </>
                             )}
-                            {([
+                            {moreItems([
                               ["批量变体：每张所选卡生成两版不同构图光线", Layers2, "批量变体（每张 2 版）", () => void runBatchVariants(selectedNodes)],
                               ["给所选卡片打颜色标记", Palette, "颜色标记", () => setBatchDialog("color")],
                               ["批量调整所选卡片尺寸", Scaling, "尺寸批量调整", () => setBatchDialog("resize")],
                               ["批量套版尺寸延展：所选卡一次延展到小红书抖音等平台尺寸", LayoutTemplate, "批量套版 / 尺寸延展", () => setBatchDialog("extend")],
                               ["把所选卡片加入收藏夹", FolderHeart, "加入收藏夹", () => setBatchDialog("collection")],
-                            ] as const).map(([aria, Icon, label, run]) => (
-                              <MenuItem key={aria} type="button" role="menuitem" aria-label={aria} onClick={() => { setShowBatchMore(false); run(); }}>
-                                <Icon size={ICON_SIZE.sm} className="shrink-0" /> {label}
-                              </MenuItem>
-                            ))}
+                            ] as const)}
                             <MultiSelectBatchGroups selectedNodes={selectedNodes} onCloseMenu={() => setShowBatchMore(false)} setCardStatus={setCardStatus} runBatchOutpaint={runBatchOutpaint} runBatchStyleUnify={runBatchStyleUnify} setGenSize={setGenSize} setCardDue={setCardDue} />
                           </MenuPanel>
                         )}

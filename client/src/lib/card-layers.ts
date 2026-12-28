@@ -126,27 +126,16 @@ export interface CardLayer {
 /** data values cap at 4000 chars server-side; overlays stay compact. */
 
 export function overlayDefaults(type: "text" | "shape"): Omit<OverlayLayer, "id" | "type"> {
+  const base = {
+    x: 0.5, size: 0.09, color: CONTENT_PAPER, bold: true, align: "center" as const,
+    shapeType: "rect" as const, fill: CONTENT_BRAND, strokeColor: CONTENT_INK,
+    strokeWidth: 2, opacity: 1, hidden: false, locked: false,
+    blend: "normal", shadow: 0, shadowColor: CONTENT_BLACK,
+    strokeTextColor: "", strokeTextWidth: 0, font: "sans", curve: 0,
+  };
   return type === "text"
-    ? {
-        name: "文字",
-        x: 0.5, y: 0.85, w: 0.86, h: 0.14,
-        text: "输入文字", size: 0.09, color: CONTENT_PAPER, bold: true,
-        align: "center", bg: CONTENT_BLACK, textStroke: true,
-        shapeType: "rect", fill: CONTENT_BRAND, strokeColor: CONTENT_INK,
-        strokeWidth: 2, opacity: 1, hidden: false, locked: false,
-        blend: "normal", shadow: 0, shadowColor: CONTENT_BLACK,
-        strokeTextColor: "", strokeTextWidth: 0, font: "sans", curve: 0,
-      }
-    : {
-        name: "图形",
-        x: 0.5, y: 0.5, w: 0.45, h: 0.3,
-        text: "", size: 0.09, color: CONTENT_PAPER, bold: true,
-        align: "center", bg: "", textStroke: false,
-        shapeType: "rect", fill: CONTENT_BRAND, strokeColor: CONTENT_INK,
-        strokeWidth: 2, opacity: 1, hidden: false, locked: false,
-        blend: "normal", shadow: 0, shadowColor: CONTENT_BLACK,
-        strokeTextColor: "", strokeTextWidth: 0, font: "sans", curve: 0,
-      };
+    ? { ...base, name: "文字", y: 0.85, w: 0.86, h: 0.14, text: "输入文字", bg: CONTENT_BLACK, textStroke: true }
+    : { ...base, name: "图形", y: 0.5, w: 0.45, h: 0.3, text: "", bg: "", textStroke: false };
 }
 
 export function newOverlayLayer(type: "text" | "shape", count: number): OverlayLayer {

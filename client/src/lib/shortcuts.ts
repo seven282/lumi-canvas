@@ -1,5 +1,6 @@
 // Customisable single-key shortcuts + canvas grid density
 import type { LayerMode } from "./card-actions";
+import type { AlignMode } from "./layout-smart";
 
 export const SHORTCUT_ACTIONS = [
   { key: "select", label: "选择工具", fallback: "v" }, { key: "hand", label: "抓手工具（拖动画布）", fallback: "h" },
@@ -12,16 +13,13 @@ export type ShortcutAction = (typeof SHORTCUT_ACTIONS)[number]["key"];
 export type ShortcutBindings = Record<ShortcutAction, string>;
 
 export const DEFAULT_SHORTCUTS: ShortcutBindings = {
-  select: "v", hand: "h", text: "t", frame: "f",
-  zoomIn: "+", zoomOut: "-", fit: "0",
+  select: "v", hand: "h", text: "t", frame: "f", zoomIn: "+", zoomOut: "-", fit: "0",
 };
 
-/** Keys that can never be bound: they already mean something
- *  (panel toggle, delete, confirm…) or are not single printables. */
+/** Keys that can never be bound (already mean something / not single printables). */
 const RESERVED = new Set(["?", " ", "escape", "tab", "enter", "delete", "backspace"]);
 
-/** Normalise a pressed/typed key to a bindable form, or null.
- *  Letters fold to lowercase; "=" counts as "+" (same keycap). */
+/** Normalise a key to bindable form, or null ("=" counts as "+"). */
 export function normalizeShortcutKey(raw: string): string | null {
   const key = raw.trim().toLowerCase();
   if (key.length !== 1 || RESERVED.has(key)) return null;
@@ -29,8 +27,7 @@ export function normalizeShortcutKey(raw: string): string | null {
   return key === "=" ? "+" : key;
 }
 
-/** Parse persisted bindings; anything malformed falls back to the default for that action, and duplicate keys keep
- *  the first action (later ones revert to their default if free). */
+/** Parse persisted bindings; malformed/duplicate entries fall back per action. */
 export function parseShortcuts(raw: string | null): ShortcutBindings {
   const out: ShortcutBindings = { ...DEFAULT_SHORTCUTS };
   try {
@@ -44,19 +41,14 @@ export function parseShortcuts(raw: string | null): ShortcutBindings {
         taken.add(value);
       }
     }
-    // Actions left on a default that another action claimed move back only if their default is still free;
-    // otherwise keep the default and let resolve order decide (first wins).
-    return out;
+    return out; // claimed defaults stay; resolve order decides (first wins)
   } catch {
     return out;
   }
 }
 
 /** Which action a plain key press triggers, or null. */
-export function shortcutActionOf(
-  bindings: ShortcutBindings,
-  rawKey: string,
-): ShortcutAction | null {
+export function shortcutActionOf(bindings: ShortcutBindings, rawKey: string): ShortcutAction | null {
   const key = normalizeShortcutKey(rawKey);
   if (!key) return null;
   for (const { key: action } of SHORTCUT_ACTIONS) {
@@ -65,27 +57,15 @@ export function shortcutActionOf(
   return null;
 }
 
-type RebindResult =
-  | { ok: true; bindings: ShortcutBindings }
-  | { ok: false; reason: string };
+type RebindResult = { ok: true; bindings: ShortcutBindings } | { ok: false; reason: string };
 
-/** Rebind one action. Conflicts are refused with the holder's
- *  label so the panel can say who owns the key; nothing mutates. */
-export function rebindShortcut(
-  bindings: ShortcutBindings,
-  action: ShortcutAction,
-  rawKey: string,
-): RebindResult {
+/** Rebind one action; conflicts refused with the holder's label. */
+export function rebindShortcut(bindings: ShortcutBindings, action: ShortcutAction, rawKey: string): RebindResult {
   const key = normalizeShortcutKey(rawKey);
-  if (!key) {
-    return { ok: false, reason: "只能绑单个字母、数字或 + - 等符号键" };
-  }
+  if (!key) return { ok: false, reason: "只能绑单个字母、数字或 + - 等符号键" };
   const holder = SHORTCUT_ACTIONS.find((a) => a.key !== action && bindings[a.key] === key,);
   if (holder) {
-    return {
-      ok: false,
-      reason: `「${key.toUpperCase()}」已被「${holder.label}」占用，先给它换一个键`,
-    };
+    return { ok: false, reason: `「${key.toUpperCase()}」已被「${holder.label}」占用，先给它换一个键` };
   }
   return { ok: true, bindings: { ...bindings, [action]: key } };
 }
@@ -129,8 +109,7 @@ export function isMinimapToggleKey(e: ComboKey): boolean {
     !e.isComposing && e.code === "KeyM";
 }
 
-/* Figma zoom trio (v1.7.27): Shift+1 fit, Shift+2 selection,
- * Shift+0 actual (100%). e.code-matched; plain "0" fit stays. */
+/* Zoom trio (v1.7.27): Shift+1/2/0 fit/selection/actual; e.code-matched. */
 export type ZoomShortcut = "fit" | "selection" | "actual";
 /* Layer order (v1.7.29): Ctrl/Cmd+] up, +[ down, +Shift top/bottom; e.code-matched. */
 export function layerShortcutOf(e: ComboKey): LayerMode | null {
@@ -146,4 +125,19 @@ export function zoomShortcutOf(e: ComboKey): ZoomShortcut | null {
   return e.code === "Digit1" ? "fit"
     : e.code === "Digit2" ? "selection"
     : e.code === "Digit0" ? "actual" : null;
+}
+
+/* Align (v1.7.30): Alt+A/D/W/S/H/V; one table feeds key check + menu hint. */
+const ALIGN_KEYS: [string, AlignMode][] = [
+  ["KeyA", "left"], ["KeyD", "right"], ["KeyW", "top"],
+  ["KeyS", "bottom"], ["KeyH", "center-x"], ["KeyV", "middle-y"],
+];
+export function alignShortcutOf(e: ComboKey): AlignMode | null {
+  if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing)
+    return null;
+  return ALIGN_KEYS.find(([code]) => code === e.code)?.[1] ?? null;
+}
+export function alignHintOf(mode: AlignMode): string | null {
+  const hit = ALIGN_KEYS.find(([, m]) => m === mode);
+  return hit ? `Alt+${hit[0].slice(3)}` : null;
 }

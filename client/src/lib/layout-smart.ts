@@ -22,19 +22,21 @@ export function alignCards(
   if (!bounds) return cards.map((c) => ({ id: c.id, x: c.x, y: c.y }));
   const { minX, maxX, minY, maxY } = bounds;
   const round = (n: number) => Math.round(n);
+  // Edge/centre modes: one target formula per mode, one map pass.
+  const cx = (c: AlignCard) => (minX + maxX) / 2 - c.w / 2;
+  const cy = (c: AlignCard) => (minY + maxY) / 2 - c.h / 2;
+  const target: Partial<Record<AlignMode, (c: AlignCard) => [number, number]>> = {
+    left: (c) => [minX, c.y], right: (c) => [maxX - c.w, c.y],
+    "center-x": (c) => [cx(c), c.y], top: (c) => [c.x, minY],
+    bottom: (c) => [c.x, maxY - c.h], "middle-y": (c) => [c.x, cy(c)],
+    "center-both": (c) => [cx(c), cy(c)],
+  };
+  const place = target[mode];
+  if (place) return cards.map((c) => {
+    const [x, y] = place(c);
+    return { id: c.id, x: round(x), y: round(y) };
+  });
   switch (mode) {
-    case "left": return cards.map((c) => ({ id: c.id, x: round(minX), y: round(c.y) }));
-    case "right": return cards.map((c) => ({ id: c.id, x: round(maxX - c.w), y: round(c.y) }));
-    case "center-x": return cards.map((c) => ({ id: c.id, x: round((minX + maxX) / 2 - c.w / 2), y: round(c.y) }));
-    case "top": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round(minY) }));
-    case "bottom": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round(maxY - c.h) }));
-    case "middle-y": return cards.map((c) => ({ id: c.id, x: round(c.x), y: round((minY + maxY) / 2 - c.h / 2) }));
-    // same reference box.
-    case "center-both": return cards.map((c) => ({
-      id: c.id,
-      x: round((minX + maxX) / 2 - c.w / 2),
-      y: round((minY + maxY) / 2 - c.h / 2),
-    }));
     case "distribute-x": {
       if (cards.length < 3) return cards.map((c) => ({ id: c.id, x: c.x, y: c.y }));
       const sorted = [...cards].sort((a, b) => a.x - b.x || a.y - b.y);
@@ -61,7 +63,7 @@ export function alignCards(
       let y = minY;
       return sorted.map((c) => { const u = { id: c.id, x: round(minX), y: round(y) }; y += c.h + gap; return u; });
     }
-    case "smart":
+    default:
       return smartDistribute(cards, gap);
   }
 }

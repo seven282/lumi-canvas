@@ -1,7 +1,7 @@
 import type { CSSProperties, Dispatch, RefObject, SetStateAction } from "react";
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import type { api } from "../api";
-import { type BoardData, type CanvasEdge, type CanvasNode, type GenOrientation, type Kind, type Point, type Rect, type StringMap, type Viewport } from "./types";
+import { type BoardData, type CanvasEdge, type CanvasNode, type GenOrientation, type Kind, type NodeMap, type Point, type Rect, type StringMap, type Viewport } from "./types";
 import type { referencePayloadFor } from "./image-tools";
 import type { CardStatusKey } from "./card-status";
 import { copyTextCompat } from "./compat";
@@ -54,6 +54,21 @@ export type SetCardData = Dispatch<SetStateAction<StringMap>>;
 /** Shot-card data patch callback shared by timeline/editor panels. */
 export type UpdateShotDataFn = (shot: CanvasNode, patch: StringMap) => void;
 export type SetOverridesFn = Setter<Record<number, Rect>>;
+/** Optimistic position overrides for a batch move (align/flip/arrows). */
+export function applyPosOverrides(
+  setOverrides: SetOverridesFn, nodeById: NodeMap,
+  updates: { id: number; x?: number; y?: number }[],
+): void {
+  setOverrides((prev) => {
+    const next = { ...prev };
+    for (const u of updates) {
+      if (u.x == null && u.y == null) continue;
+      const n = nodeById.get(u.id);
+      if (n) next[u.id] = { x: u.x ?? n.x, y: u.y ?? n.y, w: n.w, h: n.h };
+    }
+    return next;
+  });
+}
 export type SetSelectionFn = (ids: number[], primary?: number | null | undefined) => void;
 export type OpenPngExportFn = (id: number, mode?: "transparent" | "original") => void;
 export type OpenImageEditorFn = (id: number, tab?: "text" | "crop" | "upscale" | "annotate") => void;

@@ -28,19 +28,19 @@ export const PresentationBar = memo(function PresentationBar(props: {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onStep, onExit]);
+  const btn = (label: string, run: () => void, Icon: typeof X) => (
+    <IconButton aria-label={label} onClick={run}
+      variant="plain" size={40} className="shrink-0 justify-center">
+      <Icon size={ICON_SIZE.md} />
+    </IconButton>
+  );
   return (
     <div
       role="toolbar"
       aria-label="演示模式"
       className="chrome-presentation glass-panel banner-in absolute inset-x-3 z-panel mx-auto flex max-w-140 items-center gap-2 rounded-full px-2 py-1.5"
     >
-      <IconButton
-        aria-label="上一张"
-        onClick={() => onStep(-1)}
-        variant="plain" size={40} className="shrink-0 justify-center"
-      >
-        <ChevronLeft size={ICON_SIZE.md} />
-      </IconButton>
+      {btn("上一张", () => onStep(-1), ChevronLeft)}
       <div className="u-mf">
         <p className="truncate text-center text-label font-semibold" title={props.title || "未命名"} data-tooltip-text={props.title || "未命名"} data-i18n-ignore={props.title ? true : undefined}>
           {props.title || "未命名"}
@@ -50,20 +50,8 @@ export const PresentationBar = memo(function PresentationBar(props: {
           {presentationLabel(props.index, props.total)} · 方向键翻页 · Esc 退出
         </p>
       </div>
-      <IconButton
-        aria-label="下一张"
-        onClick={() => onStep(1)}
-        variant="plain" size={40} className="shrink-0 justify-center"
-      >
-        <ChevronRight size={ICON_SIZE.md} />
-      </IconButton>
-      <IconButton
-        aria-label="退出演示模式"
-        onClick={onExit}
-        variant="plain" size={40} className="shrink-0 justify-center"
-      >
-        <X size={ICON_SIZE.md} />
-      </IconButton>
+      {btn("下一张", () => onStep(1), ChevronRight)}
+      {btn("退出演示模式", onExit, X)}
     </div>
   );
 }, chromePropsEqual);

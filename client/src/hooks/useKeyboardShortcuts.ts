@@ -1,12 +1,13 @@
 
-import type { BoardStateSnapshot, ContextMenuState, ShowNotice, BatchUpdateNodesMutation, SetSelectedId, SetIdState, RevealSpot, SetBoolState, Setter, VoidFn, SetOverridesFn, SetSelectionFn, PanelRef, CloseMenusFn, SetContextMenuFn, DeleteEdgeMutation, NodesFn, FitAllFn, ZoomStepFn, BoolFn, MoveLayerFn } from "../lib/app-shared";
+import { applyPosOverrides, type BoardStateSnapshot, type ContextMenuState, type ShowNotice, type BatchUpdateNodesMutation, type SetSelectedId, type SetIdState, type RevealSpot, type SetBoolState, type Setter, type VoidFn, type SetOverridesFn, type SetSelectionFn, type PanelRef, type CloseMenusFn, type SetContextMenuFn, type DeleteEdgeMutation, type NodesFn, type FitAllFn, type ZoomStepFn, type BoolFn, type MoveLayerFn } from "../lib/app-shared";
 import { classifyImportFile, isDotLottieFile } from "../lib/import-files";
 import { KIND_META } from "../lib/kind-meta";
 import { frameMembers, isLayerLocked } from "../lib/node-utils";
 
 import { useEffect, type RefObject } from "react";
 import type { CanvasNode, NodeMap, Point } from "../lib/types";
-import { isMinimapToggleKey, layerShortcutOf, shortcutActionOf, zoomShortcutOf } from "../lib/shortcuts";
+import { alignShortcutOf, isMinimapToggleKey, layerShortcutOf, shortcutActionOf, zoomShortcutOf } from "../lib/shortcuts";
+import type { AlignMode } from "../lib/layout-smart";
 import type { StackMode } from "../lib/canvas-appearance";
 import { type FlipAxis, flipKeyAxis } from "../lib/card-flip";
 import { isComposingKey, isTypingTarget, nextFocusZone, shouldYieldNativeKey, type FocusZone, type KeyTargetInfo } from "../lib/keyboard-yield";
@@ -30,6 +31,7 @@ export function useKeyboardShortcuts(props: {
   duplicateSelection: VoidFn;
   finishGuide: VoidFn;
   flipSelection: (axis: FlipAxis) => void;
+  alignSelection: (mode: AlignMode) => void;
   moveLayer: MoveLayerFn;
   stackSelection: (targets: CanvasNode[], mode: StackMode) => void;
   fitAll: FitAllFn;
@@ -95,7 +97,7 @@ export function useKeyboardShortcuts(props: {
 }) {
   const {
     batchUpdateNodes, canRedo, canUndo, cancelGesture, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround, historyBusy,
-    deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, moveLayer, stackSelection, fitAll, zoomToSelection, zoomActual, toggleMinimap, handTool, selectAllWhole,
+    deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, alignSelection, moveLayer, stackSelection, fitAll, zoomToSelection, zoomActual, toggleMinimap, handTool, selectAllWhole,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
@@ -263,12 +265,15 @@ export function useKeyboardShortcuts(props: {
         if (!e.repeat) flipSelection(flipAxis);
         return;
       }
+      // Align Alt+A/D/W/S/H/V: same alignSelection as the menu; unclaimed without selection.
+      const alignMode = alignShortcutOf(e);
+      const alignClaimed = alignMode != null && selectedNodes.length > 0;
       // Layer order: single=moveLayer four modes, multi=top/bottom only; unclaimed without selection.
       const layerMode = layerShortcutOf(e);
       const layerClaimed = layerMode != null && selectedNodes.length > 0 &&
         !keyInfo.inDialog && !keyInfo.inMenu;
       // Custom tool keys: resolved per press so a rebind in the shortcut panel applies immediately.
-      const toolAction = mod ? null : shortcutActionOf(readShortcuts(), e.key);
+      const toolAction = mod || e.altKey ? null : shortcutActionOf(readShortcuts(), e.key);
       if (
         readOnly &&
         toolAction != null &&
@@ -280,7 +285,7 @@ export function useKeyboardShortcuts(props: {
       }
       // Read-only: mutating keys stop with a notice; copy/select-all/zoom stay live.
       const mutatingKey =
-        layerClaimed ||
+        alignClaimed || layerClaimed ||
         (mod && ["z", "y", "v", "d"].includes(key)) ||
         ((e.key === "Delete" || e.key === "Backspace") &&
           !keyInfo.inDialog && !keyInfo.inMenu) ||
@@ -291,7 +296,10 @@ export function useKeyboardShortcuts(props: {
         if (!e.repeat) showNotice("只读模式不能改卡，先退出只读");
         return;
       }
-      if (layerClaimed && layerMode) {
+      if (alignClaimed && alignMode) {
+        e.preventDefault();
+        if (!e.repeat) alignSelection(alignMode);
+      } else if (layerClaimed && layerMode) {
         e.preventDefault();
         const only = selectedNodes[0];
         if (selectedNodes.length === 1 && only) moveLayer(only, layerMode);
@@ -380,14 +388,7 @@ export function useKeyboardShortcuts(props: {
           showNotice("卡片已锁定，点顶栏锁图标解锁后再移动");
           return;
         }
-        setOverrides((prev) => {
-          const next = { ...prev };
-          for (const u of updates) {
-            const n = nodeById.get(u.id);
-            if (n) next[u.id] = { x: u.x, y: u.y, w: n.w, h: n.h };
-          }
-          return next;
-        });
+        applyPosOverrides(setOverrides, nodeById, updates);
         batchUpdateNodes.mutate({ updates });
       }
     };
@@ -431,7 +432,7 @@ export function useKeyboardShortcuts(props: {
     openPanel,
     canRedo, canUndo, historyBusy, selectedIds, selectedEdgeId,
     selectedNodes, nodeById, undo, redo, copySelectionToClipboard,
-    pasteClipboard, duplicateSelection, deleteSelection, createFrameAround, flipSelection, moveLayer, stackSelection,
+    pasteClipboard, duplicateSelection, deleteSelection, createFrameAround, flipSelection, alignSelection, moveLayer, stackSelection,
     zoomStep, fitAll, zoomToSelection, zoomActual, toggleMinimap, batchUpdateNodes, deleteEdge, setSelection,
     setSelectedId, showNotice,
   ]);

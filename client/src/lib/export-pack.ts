@@ -10,6 +10,14 @@ import { videoModelOf } from "./video";
 import { parseAnnotations } from "./image-hash-annotations";
 import { annotationNoteLines } from "./reference-annotations";
 
+/** Dialogue/sound/linked-audio lines, shared by both shot packs. */
+function shotAudioLines(lines: string[], nodes: CanvasNode[], edges: CanvasEdge[], s: CanvasNode): void {
+  if (s.data.dialogue) lines.push(`台词：「${s.data.dialogue}」`);
+  if (s.data.sound) lines.push(`音效/配乐：${s.data.sound}`);
+  const linkedAudio = linkedOfKind(nodes, edges, s.id, ["audio"]);
+  if (linkedAudio.length) lines.push(`音频：${linkedAudio.map(audioLabel).join("、")}`);
+}
+
 export function buildMarkdownPack(
   boardName: string,
   nodes: CanvasNode[],
@@ -102,10 +110,7 @@ export function buildMarkdownPack(
         lines.push(`出场主体/人物：${linked.map((c) => c.title || "未命名").join("、")}`);
       if (d.scene) lines.push(`场景：${d.scene}`);
       if (d.action) lines.push(`动作：${d.action}`);
-      if (d.dialogue) lines.push(`台词：「${d.dialogue}」`);
-      if (d.sound) lines.push(`音效/配乐：${d.sound}`);
-      const linkedAudio = linkedOfKind(nodes, edges, s.id, ["audio"]);
-      if (linkedAudio.length) lines.push(`音频：${linkedAudio.map(audioLabel).join("、")}`);
+      shotAudioLines(lines, nodes, edges, s);
       const frames = frameTitlesOf(s, nodes);
       if (frames.first) lines.push(`首帧：${frames.first}`);
       if (frames.last) lines.push(`尾帧：${frames.last}`);
@@ -380,10 +385,7 @@ export function buildShotPromptPack(
     if (frames.first) lines.push(`首帧图：${frames.first}（图生视频时选这张）`);
     if (frames.last) lines.push(`尾帧图：${frames.last}`);
     lines.push(shotVideoPrompt(s, linkedCharactersOf(s.id), linkedPromptsOf(s.id), frames),);
-    if (d.dialogue) lines.push(`台词：「${d.dialogue}」`);
-    if (d.sound) lines.push(`音效/配乐：${d.sound}`);
-    const linkedAudio = linkedOfKind(nodes, edges, s.id, ["audio"]);
-    if (linkedAudio.length) lines.push(`音频：${linkedAudio.map(audioLabel).join("、")}`);
+    shotAudioLines(lines, nodes, edges, s);
     lines.push("");
   });
   return lines.join("\n");

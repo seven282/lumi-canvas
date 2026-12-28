@@ -41,30 +41,16 @@ export const SearchNavCapsule = memo(function SearchNavCapsule(props: {
                   )}
                 </span>
               </span>
-              <IconButton
-                aria-label="上一个命中卡片"
-                title="上一个"
-                onClick={() => stepCardSearch(-1)}
-                variant="overlay" size={44} className="shrink-0 justify-center"
-              >
-                <ChevronUp size={ICON_SIZE.md} />
-              </IconButton>
-              <IconButton
-                aria-label="下一个命中卡片"
-                title="下一个命中（回车）"
-                onClick={() => stepCardSearch(1)}
-                variant="overlay" size={44} className="shrink-0 justify-center"
-              >
-                <ChevronDown size={ICON_SIZE.md} />
-              </IconButton>
-              <IconButton
-                aria-label="结束搜索导航"
-                title="结束搜索导航"
-                onClick={() => setCardSearchNav(null)}
-                variant="overlay" size={44} className="shrink-0 justify-center"
-              >
-                <X size={ICON_SIZE.md} />
-              </IconButton>
+              {([
+                ["上一个命中卡片", "上一个", ChevronUp, () => stepCardSearch(-1)],
+                ["下一个命中卡片", "下一个命中（回车）", ChevronDown, () => stepCardSearch(1)],
+                ["结束搜索导航", "结束搜索导航", X, () => setCardSearchNav(null)],
+              ] as const).map(([label, title, Icon, run]) => (
+                <IconButton key={label} aria-label={label} title={title} onClick={run}
+                  variant="overlay" size={44} className="shrink-0 justify-center">
+                  <Icon size={ICON_SIZE.md} />
+                </IconButton>
+              ))}
             </div>
           )}
     </>

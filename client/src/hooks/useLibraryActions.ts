@@ -1,5 +1,5 @@
 import { api } from "../api";
-import type { ExportScope, BatchGenState, ShowNotice, AddNodeFn, UpdateNodeMutation, BatchUpdateNodesMutation, SetSelectedId, InvalidateBoard, LogClient, RevealSpot, RunGenerationQueueFn, SetOverridesFn, CenterWorldFn, IdFn } from "../lib/app-shared";
+import { applyPosOverrides, type ExportScope, type BatchGenState, type ShowNotice, type AddNodeFn, type UpdateNodeMutation, type BatchUpdateNodesMutation, type SetSelectedId, type InvalidateBoard, type LogClient, type RevealSpot, type RunGenerationQueueFn, type SetOverridesFn, type CenterWorldFn, type IdFn } from "../lib/app-shared";
 import { ANGLE_DEFS } from "../lib/generation-presets";
 import { clamp, sanitizeFileBase } from "../lib/primitives";
 import { type AlignMode, planAlign } from "../lib/layout-smart";
@@ -345,9 +345,9 @@ export function useLibraryActions(props: {
       );
       const skippedLocked = plan.skippedLocked;
       if (plan.movable < 2) {
-        if (skippedLocked > 0) {
-          showNotice("锁定卡不参与对齐，先解锁或多选几张未锁定的卡");
-        }
+        showNotice(skippedLocked > 0
+          ? "锁定卡不参与对齐，先解锁或多选几张未锁定的卡"
+          : "对齐至少选 2 张卡，分组框不参与");
         return;
       }
       if ((mode === "distribute-x" || mode === "distribute-y") && plan.movable < 3) {
@@ -355,17 +355,21 @@ export function useLibraryActions(props: {
         return;
       }
       const updates = plan.updates;
+      // Already in place: say so, save nothing (no fake success,
+      // no empty undo step) — menu and Alt keys share this.
+      const moved = updates.some((u) => {
+        const n = nodeById.get(u.id);
+        return n != null && (n.x !== u.x || n.y !== u.y);
+      });
+      if (!moved) {
+        showNotice("已经是这个排布了，没有移动" +
+          (skippedLocked > 0 ? `；${skippedLocked} 张锁定卡没动` : ""));
+        return;
+      }
       if (mode === "row-gap" || mode === "column-gap" || mode === "smart") {
         recordGapUse(gap);
       }
-      setOverrides((prev) => {
-        const next = { ...prev };
-        for (const u of updates) {
-          const n = nodeById.get(u.id);
-          if (n) next[u.id] = { x: u.x, y: u.y, w: n.w, h: n.h };
-        }
-        return next;
-      });
+      applyPosOverrides(setOverrides, nodeById, updates);
       batchUpdateNodes.mutate({ updates });
       const labels: Record<AlignMode, string> = {
         left: "已左对齐", "center-x": "已水平居中对齐", right: "已右对齐",
@@ -377,7 +381,7 @@ export function useLibraryActions(props: {
       };
       showNotice(labels[mode] + (skippedLocked > 0 ? `；${skippedLocked} 张锁定卡没动` : ""));
     },
-    [selectedNodes, nodeById, batchUpdateNodes, showNotice],
+    [selectedNodes, nodeById, batchUpdateNodes, setOverrides, showNotice],
   );
 
   /** Flip （翻转）: single card toggles its picture/shape mirror;
@@ -400,15 +404,7 @@ export function useLibraryActions(props: {
         );
         return;
       }
-      setOverrides((prev) => {
-        const next = { ...prev };
-        for (const u of plan.updates) {
-          if (u.x == null && u.y == null) continue;
-          const n = nodeById.get(u.id);
-          if (n) next[u.id] = { x: u.x ?? n.x, y: u.y ?? n.y, w: n.w, h: n.h };
-        }
-        return next;
-      });
+      applyPosOverrides(setOverrides, nodeById, plan.updates);
       batchUpdateNodes.mutate({ updates: plan.updates });
       showNotice(
         `已${label}${cards.length > 1 ? ` ${cards.length} 张卡` : ""}` +

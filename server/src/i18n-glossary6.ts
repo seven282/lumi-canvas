@@ -329,4 +329,9 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 图层面板管叠放与锁定，选中卡也可键盘调层级。=The layers panel manages stacking and locking; selected cards can also change layer by keyboard.|上移 · Ctrl+[ 下移 · 加 Shift 到最上/最下=Bring forward · Ctrl+[ send backward · add Shift for front/back
 图层键盘：Ctrl+] 上移、Ctrl+[ 下移，加 Shift 到最上/最下=Layer keys: Ctrl+] forward, Ctrl+[ backward, add Shift for front/back
 卡片锁定=Card locked
+已左对齐=Aligned left|已右对齐=Aligned right|已顶对齐=Aligned top|已底对齐=Aligned bottom|已水平居中对齐=Centered horizontally|已垂直居中对齐=Centered vertically|已双轴居中对齐=Centered on both axes
+锁定卡不参与对齐，先解锁或多选几张未锁定的卡=Locked cards do not take part in aligning; unlock them or select more unlocked cards|对齐至少选 2 张卡，分组框不参与=Select at least 2 cards to align; group frames do not take part|已经是这个排布了，没有移动=Already in this arrangement; nothing moved
+多选对齐左 / 右 / 上 / 下 / 水平居中 / 垂直居中=Align multi-selection left / right / top / bottom / center horizontally / center vertically
+框选批量出图导出对齐改名，多选也可键盘对齐。=Marquee-select for batch generate, export, align and rename; multi-selection can also align by keyboard.|左 · Alt+D 右 · Alt+W 上 · Alt+S 下 · Alt+H 水平居中 · Alt+V 垂直居中=left · Alt+D right · Alt+W top · Alt+S bottom · Alt+H center horizontally · Alt+V center vertically
+对齐键盘：Alt+A/D/W/S/H/V 多选对齐=Align keys: Alt+A/D/W/S/H/V align a multi-selection
 `;

@@ -52,12 +52,18 @@ function SkillCard(props: {
       <span className="mt-auto u-row15">
         <Button size="sm" variant="primary" className="u-mf" aria-label={`使用技能「${s.name}」`}
           onClick={props.onUse}>使用</Button>
-        <IconButton size={36} className="shrink-0 justify-center" aria-label={`收藏技能「${s.name}」`}
-          aria-pressed={props.fav} onClick={props.onFav}>
-          <Star size={ICON_SIZE.sm} className={props.fav ? "text-warning" : "text-dim"} />
-        </IconButton>
+        <SkillFav name={s.name} fav={props.fav} onFav={props.onFav} />
       </span>
     </div>
+  );
+}
+
+function SkillFav(props: { name: string; fav: boolean; onFav: () => void }) {
+  return (
+    <IconButton size={36} className="shrink-0 justify-center" aria-label={`收藏技能「${props.name}」`}
+      aria-pressed={props.fav} onClick={props.onFav}>
+      <Star size={ICON_SIZE.sm} className={props.fav ? "text-warning" : "text-dim"} />
+    </IconButton>
   );
 }
 
@@ -73,10 +79,7 @@ function SkillDetail(props: { skill: Skill; fav: boolean; onUse: () => void; onF
       <div className="flex gap-1.5">
         <Button size="sm" variant="primary" className="u-mf" aria-label={`套用技能「${s.name}」`}
           onClick={props.onUse}>套用到输入框</Button>
-        <IconButton size={36} className="shrink-0 justify-center" aria-label={`收藏技能「${s.name}」`}
-          aria-pressed={props.fav} onClick={props.onFav}>
-          <Star size={ICON_SIZE.sm} className={props.fav ? "text-warning" : "text-dim"} />
-        </IconButton>
+        <SkillFav name={s.name} fav={props.fav} onFav={props.onFav} />
       </div>
     </div>
   );
