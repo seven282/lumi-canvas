@@ -59,9 +59,8 @@ export function t(key: MessageKey, locale: Locale = getLocale()): string {
   return MESSAGES[key][locale];
 }
 
-/** Tab-cycle selection announcement (aria-live via the notice): kind + title + n/total in the UI
- *  language; total 0 is the empty-board feedback, untitled cards announce by kind alone. */
-export function selectionAnnounce(kindLabel: string, title: string, index: number, total: number, state?: "readOnly" | "locked"): string {
+/* Tab-cycle announcement: kind + title + n/total, UI language; total 0 = empty. */
+export function selectionAnnounce(kind: string, kindLabel: string, title: string, index: number, total: number, state?: "readOnly" | "locked"): string {
   const en = getLocale() === "en";
   if (total <= 0) return en ? "No cards on this canvas yet" : "画布上还没有卡片";
   const pos = `${index + 1}/${total}`;
@@ -70,8 +69,9 @@ export function selectionAnnounce(kindLabel: string, title: string, index: numbe
     : ["回车打开属性，方向键移动", "只读预览，退出只读后可编辑", "已锁定，点顶栏锁图标解锁"];
   const hint = hints[state === "readOnly" ? 1 : state === "locked" ? 2 : 0];
   if (en) {
-    const kind = translateText(kindLabel, "en");
-    return `Selected ${title ? `${kind} “${title}”` : kind} (${pos}). ${hint}`;
+    const label = translateText(kindLabel, "en");
+    const name = hasChinese(label) ? kind.charAt(0).toUpperCase() + kind.slice(1) : label;
+    return `Selected ${title ? `${name} “${title}”` : name} (${pos}). ${hint}`;
   }
   return `已选${title ? `${kindLabel}「${title}」` : `「${kindLabel}」`}（${pos}），${hint}`;
 }

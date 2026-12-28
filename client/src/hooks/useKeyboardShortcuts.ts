@@ -220,14 +220,14 @@ export function useKeyboardShortcuts(props: {
       if (e.key === "Tab" && !typing && !yieldNative && previewId == null) {
         const next = cycleReadingSelection(nodes, selectedId, e.shiftKey ? -1 : 1);
         if (!next) {
-          showNotice(selectionAnnounce("", "", 0, 0));
+          showNotice(selectionAnnounce("", "", "", 0, 0));
           return;
         }
         e.preventDefault();
         setSelectedId(next.item.id);
         setSelectedEdgeId(null);
         revealSpot(next.item.x, next.item.y, next.item.w, next.item.h);
-        showNotice(selectionAnnounce(KIND_META[next.item.kind].label, next.item.title, next.index, next.total, readOnly ? "readOnly" : isLayerLocked(next.item) ? "locked" : undefined));
+        showNotice(selectionAnnounce(next.item.kind, KIND_META[next.item.kind].label, next.item.title, next.index, next.total, readOnly ? "readOnly" : isLayerLocked(next.item) ? "locked" : undefined));
         return;
       }
       if (e.key === "Enter" && !e.repeat && !typing && !yieldNative && !readOnly && selectedId != null && previewId == null) {

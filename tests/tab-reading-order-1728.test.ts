@@ -55,18 +55,18 @@ describe("Tab reading-order cycling v1.7.28", () => {
 
   test("announcement: kind + title + n/total, bilingual, empty feedback", () => {
     setResolvedLocale("zh");
-    expect(selectionAnnounce("人物", "小鹿", 1, 5)).toBe(
+    expect(selectionAnnounce("character", "人物", "小鹿", 1, 5)).toBe(
       "已选人物「小鹿」（2/5），回车打开属性，方向键移动",
     );
-    expect(selectionAnnounce("人物", "", 0, 1)).toContain("「人物」（1/1）");
-    expect(selectionAnnounce("", "", 0, 0)).toBe("画布上还没有卡片");
-    expect(selectionAnnounce("人物", "小鹿", 0, 3, "readOnly")).toContain("只读预览");
-    expect(selectionAnnounce("人物", "小鹿", 0, 3, "locked")).toContain("已锁定");
+    expect(selectionAnnounce("character", "人物", "", 0, 1)).toContain("「人物」（1/1）");
+    expect(selectionAnnounce("", "", "", 0, 0)).toBe("画布上还没有卡片");
+    expect(selectionAnnounce("character", "人物", "小鹿", 0, 3, "readOnly")).toContain("只读预览");
+    expect(selectionAnnounce("character", "人物", "小鹿", 0, 3, "locked")).toContain("已锁定");
     setResolvedLocale("en");
     try {
-      const en = selectionAnnounce("人物", "lumi", 1, 5);
+      const en = selectionAnnounce("character", "人物", "lumi", 1, 5);
       expect(en).toContain("Selected Character “lumi” (2/5)");
-      expect(selectionAnnounce("", "", 0, 0)).toBe(
+      expect(selectionAnnounce("", "", "", 0, 0)).toBe(
         "No cards on this canvas yet",
       );
     } finally {
