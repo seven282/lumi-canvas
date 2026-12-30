@@ -77,7 +77,7 @@ export const LayersCardRow = memo(function LayersCardRow(props: LayersCardRowPro
       <RowIconButton
         aria-label={`${locked ? "解锁" : "锁定"}卡片「${n.title || "未命名"}」`}
         aria-pressed={locked}
-        title={locked ? "解锁卡片" : "锁定卡片（防误拖）"}
+        title={locked ? "解锁卡片（Ctrl+Shift+L）" : "锁定卡片（防误拖，Ctrl+Shift+L）"}
         onClick={() => props.onToggleLock(n)}
         active={locked}
       >
@@ -86,7 +86,7 @@ export const LayersCardRow = memo(function LayersCardRow(props: LayersCardRowPro
       <RowIconButton
         aria-label={`${hidden ? "显示" : "隐藏"}卡片「${n.title || "未命名"}」`}
         aria-pressed={hidden}
-        title={hidden ? "显示卡片" : "隐藏卡片"}
+        title={hidden ? "显示卡片（Ctrl+Shift+H）" : "隐藏卡片（Ctrl+Shift+H）"}
         onClick={() => props.onToggleHidden(n)}
 
       >

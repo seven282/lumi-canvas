@@ -157,11 +157,11 @@ export function App() {
   const { runBatchOutpaint, runPromptAb, runBatchStyleUnify } = useBatchGeneration({ batchCancelRef, batchGen, runGenerationQueue, logClient, showNotice });
   const {
     selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection,
-    toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection, setCardStatus, setGenSize, setCardDue,
+    toggleFavorite, togglePin, toggleHidden, groupSelection, ungroupSelection, stackSelection, setCardStatus, setGenSize, setCardDue,
   } = useSelectionActions({
     activeBoardId, batchBarRef, clipboardRef, cloneNodes, deleteNode, deleteNodes,
     edges, nodeById, nodes, pasteCountRef, selectedId, selectedIds, setActiveLayerId,
-    setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore, showNotice,
+    setSelection, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore, showNotice,
     updateNode,
   });
   const {
@@ -220,7 +220,7 @@ export function App() {
     showBatchMore, showBoards, showBookmarks, showExportMenu, showGuide, showHelp,
     showHistory, showLayers, showMoreTools, showNotice, showSearch, showShapeMenu,
     showShortcuts, showTemplates, showTopMore, spaceDownRef, textToolArmed,
-    undo, zoomStep, zoomActual,
+    undo, zoomStep, zoomActual, toggleLayerLocks, toggleHidden,
   });
   const {
     edgePath, selectedEdge, selectedEdgeGeom, connectPreview, visibleNodes, perfNow,
@@ -274,7 +274,7 @@ export function App() {
           selectedEdge, selectedEdgeGeom, selectedEdgeId, selectedId, selectedIds, setAngleNodeId, setRefineNodeId,
           setConnectFromId, setContextMenu, setEdgeInsertId, setEdgeLabelDraft, setEditingTextId, setInspectorFocus, setOpenPanel,
           setPreviewId, setPrototypeStartId, setSelectedEdgeId, setSelectedId, setSelectedIdState, setUiEditorId, showNotice,
-          snapGuides, spaceDownRef, staggerBoardId, toggleFavorite, toggleLayerLock, toggleLock, togglePin,
+          snapGuides, spaceDownRef, staggerBoardId, toggleFavorite, toggleLayerLock, togglePin,
           updateEdgeLabel, retargetEdge, updateShapeStyle, updateTextStyle, viewport, visibleEdges, visibleNodes, onStudioAction,
           alignSelection, flipSelection, batchBarRef, closeMenus, createFrameAround, deleteSelection, duplicateSelection, exportAnimatedZip,
           groupSelection, ungroupSelection, exportTransparentZip, runBatchGenerate, runBatchVariants, runBatchOutpaint, runBatchStyleUnify,
@@ -313,7 +313,7 @@ export function App() {
           selectedImageRefs, addCommentFor, aiPresence, generatePresence, inspectorPresence, renderAiChat, renderGeneratePanel,
           renderInspector, contextMenu, copyNodePack, deleteEdge, deleteSelection, duplicateSelection, exportTransparentZip,
           generateFromCard, groupScopeOf, lockGuidesFor, clearLockedGuides, moveLayer, nodeById, openImageEditor,
-          pasteClipboard, setPreviewId, setSelection, selectAllWhole, setVariantInstruction, setVariantNodeId, toggleFavorite, toggleLayerLock,
+          pasteClipboard, setPreviewId, setSelection, selectAllWhole, setVariantInstruction, setVariantNodeId, toggleFavorite,
           togglePin, setCardStatus, setCardDue, uploadSpotRef, batchCancelRef, batchGen, batchSkipRef,
           queueExpanded, queueNow, setBatchGen, setQueueExpanded, deleteNodes, duplicateGroups, duplicateKeeper,
           duplicateMerging, mergeDuplicateGroup, setDuplicateGroups, setDuplicateKeeper, angleNodeId, refineNodeId, setRefineNodeId,

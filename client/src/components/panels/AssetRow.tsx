@@ -103,7 +103,7 @@ export const AssetRow = memo(function AssetRow(props: {
       <IconButton
         aria-label={`${isHidden(n) ? "显示" : "隐藏"}${n.title || "未命名"}`}
         aria-pressed={isHidden(n)}
-        data-tooltip-text={isHidden(n) ? "显示这张卡" : "隐藏这张卡"}
+        data-tooltip-text={isHidden(n) ? "显示这张卡（Ctrl+Shift+H）" : "隐藏这张卡（Ctrl+Shift+H）"}
         onClick={() => onToggleHidden(n)}
         variant="row" width={32} shape="square" className="ui-icon-center"
       >

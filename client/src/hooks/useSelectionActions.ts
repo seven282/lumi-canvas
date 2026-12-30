@@ -1,4 +1,4 @@
-import { type BoardStateSnapshot, nodeToFull, type ShowNotice, type UpdateNodeMutation, type SetSelectedId, type SetBoolState, type Setter, type DeleteNodesMutation } from "../lib/app-shared";
+import { type BoardStateSnapshot, nodeToFull, type ShowNotice, type UpdateNodeMutation, type SetSelectionFn, type SetBoolState, type Setter, type DeleteNodesMutation } from "../lib/app-shared";
 import { hasCardImage } from "../lib/card-layers";
 import { withoutCardLock } from "../lib/card-lock";
 import { KIND_META } from "../lib/kind-meta";
@@ -42,7 +42,7 @@ export function useSelectionActions(props: {
   selectedId: number | null;
   selectedIds: number[];
   setActiveLayerId: Setter<string | null>;
-  setSelectedId: SetSelectedId;
+  setSelection: SetSelectionFn;
   setShowBatchAlign: SetBoolState;
   setShowBatchMore: SetBoolState;
   showBatchAlign: boolean;
@@ -53,7 +53,7 @@ export function useSelectionActions(props: {
   const {
     activeBoardId, batchBarRef, clipboardRef, cloneNodes, deleteNode, deleteNodes,
     edges, nodeById, nodes, pasteCountRef, selectedId, selectedIds, setActiveLayerId,
-    setSelectedId, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore, showNotice,
+    setSelection, setShowBatchAlign, setShowBatchMore, showBatchAlign, showBatchMore, showNotice,
     updateNode,
   } = props;
   const selectedNodes = useMemo(() => selectedNodesOf(selectedIds, nodeById), [selectedIds, nodeById],);
@@ -139,20 +139,6 @@ export function useSelectionActions(props: {
     [updateNode, showNotice],
   );
 
-  /** Card top bar 锁定/解锁: same data.locked the inspector toggles. */
-  const toggleLock = useCallback(
-    (node: CanvasNode) => {
-      const locking = node.data.locked !== "1";
-      updateNode.mutate({ id: node.id, data: { ...node.data, locked: locking ? "1" : "" }, });
-      showNotice(
-        locking
-          ? "已锁定（防改，不能锁脸），一致性提示词生成时拼入"
-          : "已解锁，可以改参考图和提示词了",
-      );
-    },
-    [updateNode, showNotice],
-  );
-
   // Batch top-bar dropdowns （对齐 / 更多） close on outside tap and when the multi-selection ends.
   useEffect(() => {
     if (!showBatchMore && !showBatchAlign) return;
@@ -177,19 +163,31 @@ export function useSelectionActions(props: {
 
   useEffect(() => { setActiveLayerId(null); }, [selectedId]);
 
-  /** Layers eye: hide/show a card on the canvas (persisted in data). */
+  /** Eye hide/show: mixed hides all, all-hidden shows all;
+   *  hiding drops those cards from the selection. */
   const toggleHidden = useCallback(
-    (node: CanvasNode) => {
-      const hidden = !isHidden(node);
-      updateNode.mutate({ id: node.id, data: { ...node.data, hidden: hidden ? "1" : "" }, });
-      if (hidden && selectedId === node.id) setSelectedId(null);
-      showNotice(
-        hidden
-          ? `已隐藏「${node.title || KIND_META[node.kind].label}」，在资产管理里点眼睛恢复`
-          : `已显示「${node.title || KIND_META[node.kind].label}」`,
-      );
+    (targets: CanvasNode[]) => {
+      if (targets.length === 0) return;
+      const hiding = targets.some((n) => !isHidden(n));
+      for (const n of targets) {
+        if (isHidden(n) === hiding) continue;
+        updateNode.mutate({ id: n.id, data: { ...n.data, hidden: hiding ? "1" : "" }, });
+      }
+      if (hiding) {
+        const gone = new Set(targets.map((n) => n.id));
+        const kept = selectedIds.filter((id) => !gone.has(id));
+        if (kept.length !== selectedIds.length) setSelection(kept);
+      }
+      const only = targets.length === 1 ? targets[0] : undefined;
+      showNotice(only
+        ? hiding
+          ? `已隐藏「${only.title || KIND_META[only.kind].label}」，在资产管理里点眼睛恢复`
+          : `已显示「${only.title || KIND_META[only.kind].label}」`
+        : hiding
+          ? `已隐藏 ${targets.length} 张卡，在资产管理里点眼睛恢复`
+          : `已显示 ${targets.length} 张卡`);
     },
-    [updateNode, selectedId, setSelectedId, showNotice],
+    [updateNode, selectedIds, setSelection, showNotice],
   );
 
   /** 编组： one shared groupId — clicking any member later selects and drags the whole group (canvas-groups.ts). */
@@ -282,5 +280,5 @@ export function useSelectionActions(props: {
     [updateNode, showNotice],
   );
 
-  return { selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection, toggleFavorite, togglePin, toggleLock, toggleHidden, groupSelection, ungroupSelection, stackSelection, setCardStatus, setGenSize, setCardDue };
+  return { selectedNodes, selectedImageRefs, copySelectionToClipboard, pasteClipboard, duplicateSelection, deleteSelection, toggleFavorite, togglePin, toggleHidden, groupSelection, ungroupSelection, stackSelection, setCardStatus, setGenSize, setCardDue };
 }

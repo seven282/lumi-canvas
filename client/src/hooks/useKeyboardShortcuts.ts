@@ -6,7 +6,7 @@ import { frameMembers, isLayerLocked } from "../lib/node-utils";
 
 import { useEffect, type RefObject } from "react";
 import type { CanvasNode, NodeMap, Point } from "../lib/types";
-import { alignShortcutOf, isMinimapToggleKey, layerShortcutOf, shortcutActionOf, zoomShortcutOf } from "../lib/shortcuts";
+import { alignShortcutOf, isMinimapToggleKey, layerShortcutOf, lockHideShortcutOf, shortcutActionOf, zoomShortcutOf } from "../lib/shortcuts";
 import type { AlignMode } from "../lib/layout-smart";
 import type { StackMode } from "../lib/canvas-appearance";
 import { type FlipAxis, flipKeyAxis } from "../lib/card-flip";
@@ -38,6 +38,8 @@ export function useKeyboardShortcuts(props: {
   zoomToSelection: VoidFn;
   zoomActual: VoidFn;
   toggleMinimap: VoidFn;
+  toggleLayerLocks: NodesFn;
+  toggleHidden: NodesFn;
   handTool: boolean;
   selectAllWhole: VoidFn;
   importFiles: (files: File[], origin?: Point | undefined) => Promise<void>;
@@ -97,7 +99,7 @@ export function useKeyboardShortcuts(props: {
 }) {
   const {
     batchUpdateNodes, canRedo, canUndo, cancelGesture, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround, historyBusy,
-    deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, alignSelection, moveLayer, stackSelection, fitAll, zoomToSelection, zoomActual, toggleMinimap, handTool, selectAllWhole,
+    deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, alignSelection, moveLayer, stackSelection, fitAll, zoomToSelection, zoomActual, toggleMinimap, toggleLayerLocks, toggleHidden, handTool, selectAllWhole,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
@@ -272,6 +274,10 @@ export function useKeyboardShortcuts(props: {
       const layerMode = layerShortcutOf(e);
       const layerClaimed = layerMode != null && selectedNodes.length > 0 &&
         !keyInfo.inDialog && !keyInfo.inMenu;
+      // Lock/hide Ctrl/Cmd+Shift+L/H: bars'/eyes' batch toggles.
+      const lockHide = lockHideShortcutOf(e);
+      const lockHideClaimed = lockHide != null && selectedNodes.length > 0 &&
+        !keyInfo.inDialog && !keyInfo.inMenu;
       // Custom tool keys: resolved per press so a rebind in the shortcut panel applies immediately.
       const toolAction = mod || e.altKey ? null : shortcutActionOf(readShortcuts(), e.key);
       if (
@@ -285,7 +291,7 @@ export function useKeyboardShortcuts(props: {
       }
       // Read-only: mutating keys stop with a notice; copy/select-all/zoom stay live.
       const mutatingKey =
-        alignClaimed || layerClaimed ||
+        alignClaimed || layerClaimed || lockHideClaimed ||
         (mod && ["z", "y", "v", "d"].includes(key)) ||
         ((e.key === "Delete" || e.key === "Backspace") &&
           !keyInfo.inDialog && !keyInfo.inMenu) ||
@@ -307,6 +313,11 @@ export function useKeyboardShortcuts(props: {
           stackSelection(selectedNodes, layerMode === "top" ? "front" : "back");
         else if (!e.repeat)
           showNotice("多选只能移到最上/最下，上移/下移一层请单选一张卡");
+      } else if (lockHideClaimed && lockHide) {
+        e.preventDefault();
+        // Held key must not toggle back and forth.
+        if (!e.repeat)
+          (lockHide === "lock" ? toggleLayerLocks : toggleHidden)(selectedNodes);
       } else if (mod && key === "z" && !e.shiftKey) {
         e.preventDefault();
         // Same gate as the top/zoom bars (disabled there):
@@ -433,7 +444,7 @@ export function useKeyboardShortcuts(props: {
     canRedo, canUndo, historyBusy, selectedIds, selectedEdgeId,
     selectedNodes, nodeById, undo, redo, copySelectionToClipboard,
     pasteClipboard, duplicateSelection, deleteSelection, createFrameAround, flipSelection, alignSelection, moveLayer, stackSelection,
-    zoomStep, fitAll, zoomToSelection, zoomActual, toggleMinimap, batchUpdateNodes, deleteEdge, setSelection,
+    zoomStep, fitAll, zoomToSelection, zoomActual, toggleMinimap, toggleLayerLocks, toggleHidden, batchUpdateNodes, deleteEdge, setSelection,
     setSelectedId, showNotice,
   ]);
 

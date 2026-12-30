@@ -42,7 +42,6 @@ export interface NodeCardProps {
   onExportPng: (mode: "transparent" | "original") => void;
   onMultiAngle: () => void;
   onRefineImage: () => void;
-  onToggleLock: () => void;
   onOpenFrames: () => void;
   onOpenAnim: () => void;
   onOpenUiDesign: () => void;

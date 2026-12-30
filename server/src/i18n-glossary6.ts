@@ -334,4 +334,10 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 多选对齐左 / 右 / 上 / 下 / 水平居中 / 垂直居中=Align multi-selection left / right / top / bottom / center horizontally / center vertically
 框选批量出图导出对齐改名，多选也可键盘对齐。=Marquee-select for batch generate, export, align and rename; multi-selection can also align by keyboard.|左 · Alt+D 右 · Alt+W 上 · Alt+S 下 · Alt+H 水平居中 · Alt+V 垂直居中=left · Alt+D right · Alt+W top · Alt+S bottom · Alt+H center horizontally · Alt+V center vertically
 对齐键盘：Alt+A/D/W/S/H/V 多选对齐=Align keys: Alt+A/D/W/S/H/V align a multi-selection
+锁定 / 解锁、隐藏 / 显示选中卡（多选混合状态先全部锁定 / 隐藏）=Lock / unlock, hide / show selected cards (a mixed selection locks / hides all first)
+图层面板管叠放与锁定，选中卡也可键盘调层级、锁定与隐藏。=The layers panel manages stacking and locking; selected cards can also change layer, lock and hide by keyboard.
+上移 · Ctrl+[ 下移 · Ctrl+Shift+L 锁定 · Ctrl+Shift+H 隐藏=forward · Ctrl+[ backward · Ctrl+Shift+L lock · Ctrl+Shift+H hide
+已隐藏=Hidden|已显示=Shown|已解锁=Unlocked
+张卡，在资产管理里点眼睛恢复=cards — tap the eye in Assets to restore|在资产管理里点眼睛恢复=tap the eye in Assets to restore
+卡片已锁定，不能拖动/缩放=Card locked; it cannot be dragged or resized|卡片已解锁=Card unlocked|张卡，不能拖动/缩放=cards; they cannot be dragged or resized
 `;

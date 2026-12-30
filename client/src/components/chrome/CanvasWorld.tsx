@@ -28,7 +28,7 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
     setConnectFromId, setContextMenu, setEdgeLabelDraft, setEditingTextId, setInspectorFocus,
     setOpenPanel, setPreviewId, setPrototypeStartId, setSelectedEdgeId, setSelectedId, setSelectedIdState,
     setUiEditorId, showNotice, snapGuides, staggerBoardId, toggleFavorite,
-    toggleLayerLock, toggleLock, togglePin, flipSelection, updateEdgeLabel, retargetEdge, updateShapeStyle, updateTextStyle,
+    toggleLayerLock, togglePin, flipSelection, updateEdgeLabel, retargetEdge, updateShapeStyle, updateTextStyle,
     viewport, visibleNodes,
   } = props;
   // #533 drag frames: freeze shots/slot/subject derivation until
@@ -315,7 +315,6 @@ export const CanvasWorld = memo(function CanvasWorld(props: CanvasWorldProps) {
                   onRefineImage={() => {
                     void flushInspector().then(() => setRefineNodeId(node.id));
                   }}
-                  onToggleLock={() => toggleLock(node)}
                   onOpenUiDesign={() => setUiEditorId(node.id)}
                   onOpenPrototype={() => setPrototypeStartId(node.id)}
                   onOpenFrames={() => {

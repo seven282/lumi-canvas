@@ -48,7 +48,7 @@ export const AssetColumn = memo(function AssetColumn(props: {
   showLayers: boolean;
   stepCardSearch: (delta: number) => void;
   toggleFavorite: NodesFn;
-  toggleHidden: NodeFn;
+  toggleHidden: NodesFn;
   toggleLayerLock: NodeFn;
 }) {
   const {
@@ -93,7 +93,7 @@ export const AssetColumn = memo(function AssetColumn(props: {
               window.setTimeout(() => focusNode(n), 230);
             } else focusNode(n);
           }}
-          onToggleHidden={(n) => toggleHidden(n)}
+          onToggleHidden={(n) => toggleHidden([n])}
           onToggleLock={(n) => toggleLayerLock(n)}
           onReorder={(topFirst) => reorderLayersTopFirst(topFirst)}
           onMove={(n, dir) => moveLayer(n, dir === -1 ? "up" : "down")}
@@ -160,7 +160,7 @@ export const AssetColumn = memo(function AssetColumn(props: {
               setPreviewId(n.id);
             }}
             onToggleFavorite={(n) => toggleFavorite([n])}
-            onToggleHidden={(n) => toggleHidden(n)}
+            onToggleHidden={(n) => toggleHidden([n])}
             readOnly={readOnly}
             onCreateCharacter={() => {
               setShowAssets(false);

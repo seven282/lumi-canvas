@@ -61,7 +61,6 @@ export const ContextMenu = memo(function ContextMenu(props: {
   showNotice: ShowNotice;
   tidyLayout: TidyLayoutFn;
   toggleFavorite: NodesFn;
-  toggleLayerLock: NodeFn;
   togglePin: NodesFn;
   setCardStatus: SetCardStatusFn;
   setCardDue: SetCardDueFn;

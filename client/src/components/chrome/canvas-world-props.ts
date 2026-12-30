@@ -82,7 +82,6 @@ export interface CanvasWorldProps extends BoardChromeProps {
   staggerBoardId: number | null;
   toggleFavorite: NodesFn;
   toggleLayerLock: NodeFn;
-  toggleLock: NodeFn;
   togglePin: NodesFn;
   flipSelection: (axis: FlipAxis, targets?: CanvasNode[]) => void;
   updateEdgeLabel: UseMutationResult<{ ok: true; }, Error, { id: number; label: string; }, unknown>;

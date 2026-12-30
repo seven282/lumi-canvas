@@ -7,7 +7,7 @@
 AI 生成、卡面播放、资产包与代码/工作流导出，一处完成。
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![版本](https://img.shields.io/badge/version-1.7.30-blue)
+![版本](https://img.shields.io/badge/version-1.7.31-blue)
 ![运行时](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![许可](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -57,6 +57,8 @@ AI 生成、卡面播放、资产包与代码/工作流导出，一处完成。
   选区中心镜像，文字不镜像），画布与 PNG 导出一致
 - 多选对齐键盘：Alt+A/D/W/S/H/V 对齐左/右/上/下/水平居中/
   垂直居中（与对齐菜单同一逻辑，锁定卡不参与）
+- 锁定/隐藏键盘：Ctrl/Cmd+Shift+L 锁定/解锁、Ctrl/Cmd+Shift+H
+  隐藏/显示选中卡（与顶栏锁、眼睛同一逻辑，混合状态先全锁/全藏）
 - 15 种卡片：文字、人物、图片、提示词、镜头、备注、主体、
   画框、形状、音频、UI 画板、Lottie、评论及参考图类卡片，
   卡片间连线表达关系；卡内图层（文字/图片/背景/描边/形状）

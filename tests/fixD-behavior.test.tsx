@@ -134,7 +134,6 @@ function topBar(over: Partial<CardTopBarProps> = {}, propOver: Props = {}) {
     onShapeStyle: record("onShapeStyle"), onTextStyle: record("onTextStyle"),
     onToggleInspector: record("onToggleInspector"),
     onToggleLayerLock: record("onToggleLayerLock"),
-    onToggleLock: record("onToggleLock"),
     ...propOver,
   };
   const input = {

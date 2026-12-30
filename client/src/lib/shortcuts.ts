@@ -141,3 +141,9 @@ export function alignHintOf(mode: AlignMode): string | null {
   const hit = ALIGN_KEYS.find(([, m]) => m === mode);
   return hit ? `Alt+${hit[0].slice(3)}` : null;
 }
+/* Lock/hide (v1.7.31): Ctrl/Cmd+Shift+L/H (Figma), e.code-matched. */
+export type LockHideShortcut = "lock" | "hide";
+export function lockHideShortcutOf(e: ComboKey): LockHideShortcut | null {
+  if (e.altKey || e.isComposing || !e.shiftKey || !(e.ctrlKey || e.metaKey)) return null;
+  return e.code === "KeyL" ? "lock" : e.code === "KeyH" ? "hide" : null;
+}

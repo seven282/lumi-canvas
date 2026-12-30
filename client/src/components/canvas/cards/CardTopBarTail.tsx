@@ -18,7 +18,7 @@ export function CardTopBarTail(input: CardTopBarProps) {
         type="button"
         aria-label={layerLocked ? "解锁位置（防误拖）" : "锁定位置（防误拖，与提示词防改锁不同）"}
         aria-pressed={layerLocked}
-        title={layerLocked ? "位置已锁定（防误拖），点解锁" : "锁定位置（防误拖/缩放；提示词防改在属性面板）"}
+        title={layerLocked ? "位置已锁定（防误拖），点解锁（Ctrl+Shift+L）" : "锁定位置（防误拖/缩放；提示词防改在属性面板，Ctrl+Shift+L）"}
         iconOnly className="shrink-0"
         onClick={props.onToggleLayerLock}
       >

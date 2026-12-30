@@ -37,7 +37,7 @@ export const CALLBACK_NAMES = (
   "onStartPresentation onStatusFilter onStep onStudioAction onStyleRefChange onSubmit onSuccess onSwitch " +
   "onSwitchBoard onSyncDismiss onSyncNow onSyncRefresh onTab onTabChange onTemplateFirst onText " +
   "onTextStyle onTimeUpdate onToggle onToggleCompare onToggleFavorite onToggleHidden onToggleInspector onToggleKey " +
-  "onToggleLayerLock onToggleLock onTogglePin onToggleSafeArea onToggleShotLink onToggleSimilar onToggleSkills onToggleSmoothMode " +
+  "onToggleLayerLock onTogglePin onToggleSafeArea onToggleShotLink onToggleSimilar onToggleSkills onToggleSmoothMode " +
   "onToggleTag onToggleTheme onToggleTouchCheck onTransition onUndo onUp onUpdateNodeData onUpdateShotData " +
   "onUpload onUse onVideoGenShots onVideoPack onVisibility onVisible onVolume onWheel " +
   "onWidthChange onWindow onZoom setActive setActiveId setActiveLayerId setActiveModelId setActivityScope " +

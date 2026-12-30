@@ -224,8 +224,8 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             aria-pressed={allLocked}
                             data-tooltip-text={
                               allLocked
-                                ? "所选卡片已锁定，点全部解锁"
-                                : "锁定所选卡片（防误拖/缩放）"
+                                ? "所选卡片已锁定，点全部解锁（Ctrl+Shift+L）"
+                                : "锁定所选卡片（防误拖/缩放，Ctrl+Shift+L）"
                             }
                             iconOnly className="shrink-0"
                             onClick={() => toggleLayerLocks(selectedNodes)}

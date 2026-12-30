@@ -24,7 +24,7 @@ export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
     groupScopeOf, lockGuidesFor, clearLockedGuides, lockedGuideCount, moveLayer, nodeById, nodes, openImageEditor,
     openPngExport, pasteClipboard, pickImageFor, runBatchGenerate, selectedIds, selectedNodes, setConnectFromId, setContextMenu,
     setDataPanel, setPreviewId, setSelectedEdgeId, setSelectedId, setSelection, selectAllWhole, setShowStory, setVariantInstruction, setVariantNodeId,
-    showNotice, tidyLayout, toggleFavorite, toggleLayerLock, togglePin, setCardStatus, setCardDue, uploadSpotRef,
+    showNotice, tidyLayout, toggleFavorite, togglePin, setCardStatus, setCardDue, uploadSpotRef,
     batchCancelRef, batchGen, batchSkipRef, queueExpanded, queueNow, runGenerationQueue, setBatchGen, setQueueExpanded,
     deleteNodes, duplicateGroups, duplicateKeeper, duplicateMerging, focusNode, mergeDuplicateGroup, setDuplicateGroups, setDuplicateKeeper,
     activeBoard, activeBoardId, angleNodeId, refineNodeId, setRefineNodeId, autoBackup, batchDialog, batchUpdateNodes,
@@ -51,7 +51,7 @@ export const AppOverlays = memo(function AppOverlays(p: AppOverlaysProps) {
         selectedIds={selectedIds} selectedNodes={selectedNodes} setConnectFromId={setConnectFromId} setContextMenu={setContextMenu} setDataPanel={setDataPanel}
         setPreviewId={setPreviewId} setSelectedEdgeId={setSelectedEdgeId} setSelectedId={setSelectedId} setSelection={setSelection} selectAllWhole={selectAllWhole} setShowStory={setShowStory}
         setVariantInstruction={setVariantInstruction} setVariantNodeId={setVariantNodeId} showNotice={showNotice} tidyLayout={tidyLayout} toggleFavorite={toggleFavorite}
-        toggleLayerLock={toggleLayerLock} togglePin={togglePin} setCardStatus={setCardStatus} setCardDue={setCardDue} uploadSpotRef={uploadSpotRef}
+        togglePin={togglePin} setCardStatus={setCardStatus} setCardDue={setCardDue} uploadSpotRef={uploadSpotRef}
       />
       <GenerationQueue
         batchCancelRef={batchCancelRef} batchGen={batchGen} batchSkipRef={batchSkipRef} queueExpanded={queueExpanded} queueNow={queueNow}
