@@ -43,7 +43,6 @@ const MESSAGES = {
   dataAndBackup: { zh: "数据与备份", en: "Data & backup" },
   appearancePrefs: { zh: "外观与偏好", en: "Appearance & preferences" },
   canvasAppearance: { zh: "画布外观", en: "Canvas appearance" },
-  languageRow: { zh: "语言", en: "Language" },
   appName: { zh: "无限画布工作台", en: "Infinite Canvas Studio" },
   actionFailed: { zh: "刚才的操作没成功，内容还在，请再试一次。", en: "That action did not go through. Your content is safe — please try again." },
   minimapLabel: { zh: "小地图导航", en: "Minimap navigation" },

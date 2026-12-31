@@ -8,11 +8,11 @@ import { loadImageElement } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
 import { LINK_FAILED_SUFFIX } from "../lib/constants";
 import { drawOverlaysOnCanvas } from "../lib/overlay-canvas";
-import { requestSaveTarget, saveBlob, saveNoticeText, cancelledNotice } from "../lib/save-file";
+import { saveTargetOrNotice, saveBlob, saveNoticeText } from "../lib/save-file";
 import { drawWatermark, normalizeWatermark, type WatermarkPosition } from "../lib/watermark";
 import { canvasToFormatBlob, filenameForFormat, formatMeta, type ImageFormat } from "../lib/image-format";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
-import { applyNodeEdgePatch } from "../lib/board-patch";
+import { applyNodeEdgePatch, uploadedImagePatch } from "../lib/board-patch";
 import type { PngExportDialogProps } from "../components/panels/PngExportProps";
 import { CONTENT_CHECKER, CONTENT_PAPER, CONTENT_PREVIEW_DARK } from "../lib/tokens";
 import { drawFlippedImage, flipStateOf, flippedCanvas, mirrorBBox } from "../lib/card-flip";
@@ -230,11 +230,8 @@ export function usePngExport(props: PngExportDialogProps) {
       props.showNotice("图片还没处理好，稍等一下");
       return;
     }
-    const target = await requestSaveTarget(filename);
-    if (target.kind === "cancelled") {
-      props.showNotice(cancelledNotice(filename));
-      return;
-    }
+    const target = await saveTargetOrNotice(filename, props.showNotice);
+    if (!target) return;
     setBusy("download");
     try {
       const encoded = await canvasToFormatBlob(canvas, format, quality);
@@ -288,12 +285,7 @@ export function usePngExport(props: PngExportDialogProps) {
         (old) => applyNodeEdgePatch(old, {
           nodes: [created],
           edges: link ? [link.edge] : [],
-          nodePatches: new Map([[created.id, {
-            imageUrl: uploaded.imageUrl, thumbUrl: uploaded.thumbUrl,
-            imageBlobKey: uploaded.imageBlobKey,
-            thumbBlobKey: uploaded.thumbBlobKey,
-            updatedAt: uploaded.updatedAt,
-          }]]),
+          nodePatches: new Map([[created.id, uploadedImagePatch(uploaded)]]),
         }),
         2 + (link?.created ? 1 : 0),
       )) props.invalidate("no-cache-fallback");

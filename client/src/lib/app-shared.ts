@@ -51,8 +51,6 @@ export interface BoardChromeProps {
   showNotice: ShowNotice;
 }
 export type SetCardData = Dispatch<SetStateAction<StringMap>>;
-/** Shot-card data patch callback shared by timeline/editor panels. */
-export type UpdateShotDataFn = (shot: CanvasNode, patch: StringMap) => void;
 export type SetOverridesFn = Setter<Record<number, Rect>>;
 /** Optimistic position overrides for a batch move (align/flip/arrows). */
 export function applyPosOverrides(
@@ -94,7 +92,6 @@ export type DownloadTextFn = (filename: string, text: string, mime?: string) => 
 export type MoveLayerFn = (node: CanvasNode, mode: "top" | "up" | "down" | "bottom") => void;
 export type FlushInspectorFn = () => Promise<boolean>;
 export type TidyLayoutFn = (mode?: "type" | "grid" | "rows") => void;
-export type OnBatchShotDataFn = (u: { shot: CanvasNode; patch: StringMap }[]) => void;
 export type RunBatchGenerateFn = (targets: CanvasNode[]) => Promise<void>;
 export type CopyNodePackFn = (node: CanvasNode) => Promise<void>;
 /** Pick a media file for a card (null = new card at centre). */
@@ -104,8 +101,6 @@ export type DeleteNodesMutation = UseMutationResult<{ deleted: number }, Error, 
 export type DeleteEdgeMutation = UseMutationResult<{ ok: true }, Error, number, unknown>;
 export type BoolFn = (on: boolean) => void;
 export type AsyncVoidFn = () => Promise<void>;
-/** Plain notice callback (no options) for editor/export surfaces. */
-export type NoticeFn = (msg: string) => void;
 export type FitAllFn = (animate?: boolean) => void;
 export type ZoomStepFn = (factor: number) => void;
 export type ExportMarkdownFn = (scope?: ExportScope | undefined) => Promise<void>;

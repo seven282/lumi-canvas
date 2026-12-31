@@ -3,7 +3,7 @@
 // outside the canvas; no in-canvas merge export).
 import { fetchRequired } from "./export-fetch";
 import {
-  cancelledNotice, exportFileName, requestSaveTarget, saveBlob,
+  exportFileName, saveTargetOrNotice, saveBlob,
   saveNoticeText,
 } from "./save-file";
 import type { CanvasNode } from "./types";
@@ -18,11 +18,8 @@ export async function downloadShotVideo(
   const filename = exportFileName(
     node.title || "画布", isFinal ? "成片" : "镜头视频", "mp4");
   // Save picker inside the click, before the fetch.
-  const target = await requestSaveTarget(filename);
-  if (target.kind === "cancelled") {
-    showNotice(cancelledNotice(filename));
-    return;
-  }
+  const target = await saveTargetOrNotice(filename, showNotice);
+  if (!target) return;
   try {
     const res = await fetchRequired(url);
     if (!res.ok) throw new Error(`视频读取失败（${res.status}）`);

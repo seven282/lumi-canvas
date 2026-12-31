@@ -1,5 +1,4 @@
 // One-click video pack for a shot （单镜视频包 split from
-import { cancelledNotice } from "./save-file";
 import { api } from "../api";
 import { fetchRequired } from "./export-fetch";
 import { hasCardImage } from "../lib/card-layers";
@@ -7,7 +6,7 @@ import { saveZipEntries, type ZipPartEntry } from "../lib/zip-async";
 import { sanitizeFileBase } from "../lib/primitives";
 import { referenceNodeFor, referencePayloadFor } from "../lib/image-tools";
 import { shotVideoPrompt } from "../lib/prompt-pack";
-import { requestSaveTarget, saveNoticeText } from "../lib/save-file";
+import { saveTargetOrNotice, saveNoticeText } from "../lib/save-file";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
 import { type PatchBoard, patchOrRefetch } from "./board-patch";
 import { videoModelOf } from "../lib/video";
@@ -29,11 +28,8 @@ export async function exportVideoPackFile(args: {
   // Review18 #600: save target inside the click gesture, before
   // frame generation/packing eats the transient activation.
   const filename = `${sanitizeFileBase(shot.title || "镜头", "镜头")}-视频包.zip`;
-  const target = await requestSaveTarget(filename);
-  if (target.kind === "cancelled") {
-    args.showNotice(cancelledNotice(filename));
-    return;
-  }
+  const target = await saveTargetOrNotice(filename, args.showNotice);
+  if (!target) return;
   const byId = new Map(args.nodes.map((n) => [n.id, n]));
   const frameNode = (raw: string | undefined) => {
     const id = Number(raw);

@@ -4,6 +4,34 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.7.33] - 2026-12-31
+
+### 源码瘦身回预算内（CI #524 修复）
+
+- 背景：v1.7.32 远端 CI #524 红，`client/src` 实测
+  2,671,198B 超源码预算 2,670,000B 约 1.2KB。本轮只做
+  真实瘦身，行为等价：不抬预算、不降门禁、不缩覆盖率
+  分母、不删功能、不新增入口。
+- 死代码/重复词条删除：未用类型（UpdateShotDataFn /
+  OnBatchShotDataFn / NoticeFn / PipelineShot /
+  PipelineAudio）、未用 CSS（`.u-kids0`，全仓无引用）、
+  i18n 重复词条 `languageRow`（与
+  `language` 同文，调用方改用后者）。
+- 去冗余收单源：导出保存目标的「请求 + 取消提示」
+  十四处收 `saveTargetOrNotice`（取消仍给同一提示并
+  中止导出）；上传图片五字段 patch 四处收
+  `uploadedImagePatch`；多选对齐/分布菜单与文字层
+  对齐改传图标组件单渲染（原数组里逐项写 JSX）。
+- 新增回归测试（helper 取消/下载、patch 字段、死代码
+  防回潮、源码预算实测守卫）；脚手架残留清理：
+  package.json 去 recharts/zod 与 /home file: 路径，
+  version/license 齐全；bun.lock 同步干净版。
+- `client/src` 实测 2,668,697B / 预算 2,670,000B，
+  余量 1,303B，预算未抬。CI 口径完整门禁全绿
+  （208 个测试文件分片，总行覆盖 95.52%，不缩分母）；
+  本地包预算 JS 1474/1484KB、CSS 107/107KB。
+  旧 Android/Windows 真机待检查，不称已修复。
+
 ## [1.7.32] - 2026-12-30
 
 ### 编组/解组键盘可达性

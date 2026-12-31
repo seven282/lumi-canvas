@@ -19,7 +19,7 @@ import { sharedExportImages } from "../lib/image-hash-annotations";
 import { KIND_META } from "../lib/kind-meta";
 import { exportVideoPackFile } from "../lib/video-pack";
 import { editShotsOf } from "../lib/prompt-pack";
-import { exportFileName, saveNoticeText, requestSaveTarget, exportStamp, saveBlob, type SaveTarget, cancelledNotice } from "../lib/save-file";
+import { exportFileName, saveNoticeText, saveTargetOrNotice, exportStamp, saveBlob, type SaveTarget } from "../lib/save-file";
 import type { CanvasNode } from "../lib/types";
 import { shotTimeRanges, buildSrt, buildEditList, buildQcReport } from "../lib/video";
 import { resolveShotMedia } from "../lib/shot-media";
@@ -53,11 +53,8 @@ export function useExports(props: ExportsProps) {
       return;
     }
     const filename = exportFileName(baseName, "画布", "png");
-    const target = await requestSaveTarget(filename);
-    if (target.kind === "cancelled") {
-      showNotice(cancelledNotice(filename));
-      return;
-    }
+    const target = await saveTargetOrNotice(filename, showNotice);
+    if (!target) return;
     setExportBusy("png");
     showNotice("正在生成画布图片…");
     try {
@@ -90,11 +87,8 @@ export function useExports(props: ExportsProps) {
       return false;
     }
     const filename = exportFileName(baseName, "资产包", "zip");
-    const target: SaveTarget = opts?.directDownload ? { kind: "download" } : await requestSaveTarget(filename);
-    if (target.kind === "cancelled") {
-      showNotice(cancelledNotice(filename));
-      return false;
-    }
+    const target = opts?.directDownload ? { kind: "download" } as SaveTarget : await saveTargetOrNotice(filename, showNotice);
+    if (!target) return false;
     setExportBusy("zip");
     try {
       const whole = await ensureWholeBoard(scope);
@@ -304,11 +298,8 @@ export function useExports(props: ExportsProps) {
       }
       if (exportBusy) return;
       const filename = exportFileName(activeBoard?.name ?? "画布", "透明PNG", "zip");
-      const target = await requestSaveTarget(filename);
-      if (target.kind === "cancelled") {
-        showNotice(cancelledNotice(filename));
-        return;
-      }
+      const target = await saveTargetOrNotice(filename, showNotice);
+      if (!target) return;
       setExportBusy("cutout-zip");
       // v1.6.91: cards sharing an image decode it once.
       const shared = sharedExportImages(imageNodes.map((n) => n.imageUrl ?? ""));
@@ -379,11 +370,8 @@ export function useExports(props: ExportsProps) {
       }
       if (exportBusy) return;
       const filename = exportFileName(activeBoard?.name ?? "画布", "动态表情包", "zip");
-      const target = await requestSaveTarget(filename);
-      if (target.kind === "cancelled") {
-        showNotice(cancelledNotice(filename));
-        return;
-      }
+      const target = await saveTargetOrNotice(filename, showNotice);
+      if (!target) return;
       setExportBusy("anim-zip");
       const shared = sharedExportImages(imageNodes.map((n) => n.imageUrl ?? ""));
       try {

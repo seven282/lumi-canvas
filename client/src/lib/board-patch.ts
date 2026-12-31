@@ -15,6 +15,15 @@ export function patchBoardData(
   };
 }
 
+/** Uploaded-image fields as a node patch (one spelling). */
+export function uploadedImagePatch(u: {
+  imageUrl: string; thumbUrl: string | null; imageBlobKey: string;
+  thumbBlobKey: string | null; updatedAt: string;
+}): Partial<CanvasNode> {
+  const { imageUrl, thumbUrl, imageBlobKey, thumbBlobKey, updatedAt } = u;
+  return { imageUrl, thumbUrl, imageBlobKey, thumbBlobKey, updatedAt };
+}
+
 /** Insert-or-replace nodes by id; null = no cache. */
 export function upsertBoardNodes(
   old: BoardData | undefined,

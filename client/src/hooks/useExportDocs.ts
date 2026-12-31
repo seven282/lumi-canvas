@@ -15,7 +15,7 @@ import { linkedOfKind, sortedShots } from "../lib/node-utils";
 import { linkedIn, nodePackText } from "../lib/export-linked";
 import { buildStoryboardBatchZip } from "../lib/storyboard-export";
 import { editShotsOf } from "../lib/prompt-pack";
-import { exportFileName, requestSaveTarget, saveTextFile, saveNoticeText, saveBlob, type SaveTarget, JSON_MIME, TEXT_MIME, MARKDOWN_MIME, CSV_MIME, XML_MIME, cancelledNotice } from "../lib/save-file";
+import { exportFileName, saveTargetOrNotice, saveTextFile, saveNoticeText, saveBlob, type SaveTarget, JSON_MIME, TEXT_MIME, MARKDOWN_MIME, CSV_MIME, XML_MIME } from "../lib/save-file";
 import type { CanvasNode } from "../lib/types";
 import { shotTimeRanges, buildSrt, buildEditList, buildEdl, buildFcpxml, buildOtio, buildXmeml, buildQcReport, qcSummary } from "../lib/video";
 import { buildAss, subtitleCuesOf, subtitleFontSize, subtitleStyleOf, translationCoverage } from "../lib/timeline-keyframes";
@@ -49,11 +49,8 @@ export function useExportDocs(props: ExportsProps) {
   const prepare = useCallback(async (
     filename: string, scope?: ExportScope,
   ): Promise<{ whole: WholeBoard; target: SaveTarget } | null> => {
-    const target = await requestSaveTarget(filename);
-    if (target.kind === "cancelled") {
-      showNotice(cancelledNotice(filename));
-      return null;
-    }
+    const target = await saveTargetOrNotice(filename, showNotice);
+    if (!target) return null;
     const whole = await ensureWholeBoard(scope);
     if (!whole.complete) {
       showNotice(WHOLE_BOARD_INCOMPLETE);

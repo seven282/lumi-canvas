@@ -168,6 +168,17 @@ export function cancelledNotice(filename: string): string {
   return saveNoticeText({ status: "cancelled", filename });
 }
 
+/** requestSaveTarget + cancelled notice; null = user cancelled. */
+export async function saveTargetOrNotice(
+  filename: string,
+  showNotice: (msg: string) => void,
+): Promise<SaveTarget | null> {
+  const target = await requestSaveTarget(filename);
+  if (target.kind !== "cancelled") return target;
+  showNotice(cancelledNotice(filename));
+  return null;
+}
+
 export function exportStamp(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;

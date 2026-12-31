@@ -16,7 +16,7 @@ export function TopBarLanguageMenu() {
       onClick={() => setLocale(next)}
     >
       <Languages size={ICON_SIZE.md} className="u-ic-dim" />
-      {t("languageRow")}
+      {t("language")}
       <span className="menu-hint" data-i18n-ignore>
         {locale === "zh" ? t("languageZh") : t("languageEn")}
       </span>

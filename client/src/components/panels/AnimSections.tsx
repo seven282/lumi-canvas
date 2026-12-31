@@ -8,7 +8,7 @@ import { prefersReducedMotion } from "../../lib/motion";
 import { CONTENT_BLACK, CONTENT_PAPER, ICON_SIZE } from "../../lib/tokens";
 import { loadImageElement } from "../../lib/image-hash-annotations";
 import { buildImageLottie } from "../../lib/lottie";
-import { requestSaveTarget, saveBlob, saveNoticeText, saveTextFile, JSON_MIME, cancelledNotice } from "../../lib/save-file";
+import { saveTargetOrNotice, saveBlob, saveNoticeText, saveTextFile, JSON_MIME } from "../../lib/save-file";
 import type { CanvasNode, StringMap } from "../../lib/types";
 import { Button, IconButton, ToggleChip } from "../ui/Button";
 import { Segmented } from "../ui/Controls";
@@ -103,11 +103,8 @@ export function ImageAnimSection(props: {
     setPct(0);
     try {
       const predicted = animFileName(props.title, st, format === "video" ? "mp4" : format);
-      const target = format === "video" ? undefined : await requestSaveTarget(predicted);
-      if (target?.kind === "cancelled") {
-        props.showNotice(cancelledNotice(predicted));
-        return;
-      }
+      const target = format === "video" ? undefined : await saveTargetOrNotice(predicted, props.showNotice);
+      if (target === null) return;
       if (format === "video") props.showNotice("正在录制短片，保持这个页面打开…");
       const { blob, ext } = await renderAnimatedBlob(props.node.imageUrl, st, format, (p) =>
         setPct((prev) => (p === prev ? prev : p)),
@@ -133,11 +130,8 @@ export function ImageAnimSection(props: {
       return;
     }
     const filename = animFileName(props.title, s, "json");
-    const target = await requestSaveTarget(filename);
-    if (target.kind === "cancelled") {
-      props.showNotice(cancelledNotice(filename));
-      return;
-    }
+    const target = await saveTargetOrNotice(filename, props.showNotice);
+    if (!target) return;
     setExporting("lottie");
     try {
       const res = await fetchRequired(props.node.imageUrl);

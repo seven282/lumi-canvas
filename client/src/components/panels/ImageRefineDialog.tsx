@@ -10,7 +10,7 @@ import { canvasToUpload, computeCutoutAsync, referencePayloadFor } from "../../l
 import { loadImageElement } from "../../lib/image-hash-annotations";
 import { isLocked } from "../../lib/node-utils";
 import type { CanvasNode, StringMap } from "../../lib/types";
-import { type PatchBoard, patchOrRefetch, patchOneNode } from "../../lib/board-patch";
+import { type PatchBoard, patchOrRefetch, patchOneNode, uploadedImagePatch } from "../../lib/board-patch";
 import { Button, RowButton, ToggleChip } from "../ui/Button";
 import { DialogHeader, DialogPanel, DialogShell } from "../ui/Dialog";
 import { Segmented } from "../ui/Controls";
@@ -87,12 +87,7 @@ export function ImageRefineDialog(props: {
         nodes: [created],
         edges: link ? [link.edge] : [],
         nodePatches: uploaded
-          ? new Map([[created.id, {
-              imageUrl: uploaded.imageUrl, thumbUrl: uploaded.thumbUrl,
-              imageBlobKey: uploaded.imageBlobKey,
-              thumbBlobKey: uploaded.thumbBlobKey,
-              updatedAt: uploaded.updatedAt,
-            }]])
+          ? new Map([[created.id, uploadedImagePatch(uploaded)]])
           : undefined,
       }, 1 + (uploaded ? 1 : 0) + (link?.created ? 1 : 0));
     return { id: created.id, linked: link != null };

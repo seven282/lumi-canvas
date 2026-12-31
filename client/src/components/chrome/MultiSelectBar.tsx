@@ -16,7 +16,7 @@ import { DarkBarButton } from "../ui/Button";
 import { MenuGroup, MenuItem, MenuPanel } from "../ui/Menu";
 import { ScrollRow } from "../ui/ScrollRow";
 import { Layers2, Sparkles, Download, Play, Group, Ungroup, FolderHeart, Palette, Scaling, AlignStartVertical, AlignCenterVertical, AlignEndVertical, AlignStartHorizontal, AlignCenterHorizontal, AlignEndHorizontal, Crosshair, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, FlipHorizontal2, FlipVertical2, Columns3, Rows3, Lock, LockOpen, Trash2, MoreHorizontal, Copy, Star, Pin, ArrowUpToLine, ArrowDownToLine, SquarePen, Bookmark, Stamp, LayoutTemplate, Minimize2, Wand2, X } from "lucide-react";
-import { memo, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { memo, type CSSProperties, type RefObject } from "react";
 export const MultiSelectBar = memo(function MultiSelectBar(props: {
   alignSelection: (mode: AlignMode) => void;
   flipSelection: (axis: FlipAxis) => void;
@@ -90,12 +90,12 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                   overflowY: "auto",
                   transformOrigin: flipped ? "100% 100%" : "100% 0",
                 } as CSSProperties;
-                const alignItems = (items: [AlignMode, string, ReactNode][]) =>
-                  items.map(([mode, label, icon]) => {
+                const alignItems = (items: [AlignMode, string, typeof Copy][]) =>
+                  items.map(([mode, label, Icon]) => {
                     const hint = alignHintOf(mode);
                     return (
                       <MenuItem key={mode} type="button" role="menuitem" aria-label={`所选卡片${label}`} onClick={() => { setShowBatchAlign(false); alignSelection(mode); }}>
-                        {icon} {label}
+                        <Icon size={ICON_SIZE.sm} className="shrink-0" /> {label}
                         {hint && <span className="menu-hint">{hint}</span>}
                       </MenuItem>
                     );
@@ -185,14 +185,14 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             className={`max-h-select-menu right-0 whitespace-normal ${flipped ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}>
                             <MenuGroup>对齐</MenuGroup>
                             {alignItems([
-                              ["left", "左对齐", <AlignStartVertical key="l" size={ICON_SIZE.sm} className="shrink-0" />],
-                              ["center-x", "水平居中", <AlignCenterVertical key="cx" size={ICON_SIZE.sm} className="shrink-0" />],
-                              ["right", "右对齐", <AlignEndVertical key="r" size={ICON_SIZE.sm} className="shrink-0" />],
-                              ["top", "顶对齐", <AlignStartHorizontal key="t" size={ICON_SIZE.sm} className="shrink-0" />],
-                              ["middle-y", "垂直居中", <AlignCenterHorizontal key="my" size={ICON_SIZE.sm} className="shrink-0" />],
-                              ["bottom", "底对齐", <AlignEndHorizontal key="b" size={ICON_SIZE.sm} className="shrink-0" />],
-                              ["center-both", "双轴居中", <Crosshair key="cb" size={ICON_SIZE.sm} className="shrink-0" />],
-                            ] as [AlignMode, string, ReactNode][])}
+                              ["left", "左对齐", AlignStartVertical],
+                              ["center-x", "水平居中", AlignCenterVertical],
+                              ["right", "右对齐", AlignEndVertical],
+                              ["top", "顶对齐", AlignStartHorizontal],
+                              ["middle-y", "垂直居中", AlignCenterHorizontal],
+                              ["bottom", "底对齐", AlignEndHorizontal],
+                              ["center-both", "双轴居中", Crosshair],
+                            ] as [AlignMode, string, typeof Copy][])}
                             <MenuGroup>翻转</MenuGroup>
                             {([["h", "水平", FlipHorizontal2], ["v", "垂直", FlipVertical2]] as const).map(([axis, label, Icon]) => (
                               <MenuItem key={axis} type="button" role="menuitem" aria-label={`${label}翻转所选卡片`} disabled={flipDisabled} onClick={() => { setShowBatchAlign(false); flipSelection(axis); }}>
@@ -202,12 +202,12 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                             ))}
                             <MenuGroup>分布与等距排列</MenuGroup>
                             {alignItems([
-                              ["distribute-x", "横向等距分布", <AlignHorizontalDistributeCenter key="dx" size={ICON_SIZE.sm} className="shrink-0" />],
-                              ["distribute-y", "纵向等距分布", <AlignVerticalDistributeCenter key="dy" size={ICON_SIZE.sm} className="shrink-0" />],
-                              ["smart", "智能分布（认行列）", <Sparkles key="sm" size={ICON_SIZE.sm} className="shrink-0" />],
-                              ["row-gap", "横排等距排列", <Columns3 key="rg" size={ICON_SIZE.sm} className="shrink-0" />],
-                              ["column-gap", "竖排等距排列", <Rows3 key="cg" size={ICON_SIZE.sm} className="shrink-0" />],
-                            ] as [AlignMode, string, ReactNode][])}
+                              ["distribute-x", "横向等距分布", AlignHorizontalDistributeCenter],
+                              ["distribute-y", "纵向等距分布", AlignVerticalDistributeCenter],
+                              ["smart", "智能分布（认行列）", Sparkles],
+                              ["row-gap", "横排等距排列", Columns3],
+                              ["column-gap", "竖排等距排列", Rows3],
+                            ] as [AlignMode, string, typeof Copy][])}
                           </MenuPanel>
                         )}
                       </div>

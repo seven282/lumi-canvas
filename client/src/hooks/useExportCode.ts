@@ -6,7 +6,7 @@ import { saveZipEntries } from "../lib/zip-async";
 import { sanitizeFileBase } from "../lib/primitives";
 import type { ZipEntry } from "../lib/zip";
 import { blobToBase64 } from "../lib/image-tools";
-import { exportFileName, saveTextFile, saveNoticeText, requestSaveTarget, exportStamp, JSON_MIME, TEXT_MIME, HTML_MIME, cancelledNotice } from "../lib/save-file";
+import { exportFileName, saveTextFile, saveNoticeText, saveTargetOrNotice, exportStamp, JSON_MIME, TEXT_MIME, HTML_MIME } from "../lib/save-file";
 import type { CanvasNode } from "../lib/types";
 import { exportHtml as exportUiHtml, exportReact as exportUiReact, exportTokens as exportUiTokens, codeExportFiles } from "../lib/ui-design-export";
 import { useCallback, useMemo } from "react";
@@ -35,11 +35,8 @@ export function useExportCode(props: ExportsProps) {
       if (!activeBoard || exportBusy || !node.imageUrl) return;
       const base = sanitizeFileBase(node.title || "视觉稿", "视觉稿");
       const filename = `${base}.html`;
-      const target = await requestSaveTarget(filename);
-      if (target.kind === "cancelled") {
-        showNotice(cancelledNotice(filename));
-        return;
-      }
+      const target = await saveTargetOrNotice(filename, showNotice);
+      if (!target) return;
       setExportBusy("uicode");
       try {
         const res = await fetchRequired(node.imageUrl);
@@ -139,11 +136,8 @@ export function useExportCode(props: ExportsProps) {
         const filename = single
           ? `${sanitizeFileBase(single.design.name, "UI设计")}-${label}-${exportStamp()}.zip`
           : exportFileName(activeBoard.name, label, "zip");
-        const target = await requestSaveTarget(filename);
-        if (target.kind === "cancelled") {
-          showNotice(cancelledNotice(filename));
-          return;
-        }
+        const target = await saveTargetOrNotice(filename, showNotice);
+        if (!target) return;
         setExportBusy("uicode");
         const result = await saveZipEntries(entries, filename, target);
         showNotice(saveNoticeText(result, `${frames.length} 个画板，每画板一个文件夹，代码可直接编辑`));

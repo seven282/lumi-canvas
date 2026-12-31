@@ -228,11 +228,11 @@ export function LayerEditor(props: {
             </ToggleChip>
             {(
               [
-                ["left", "左对齐", <AlignLeft key="l" size={ICON_SIZE.xs} />],
-                ["center", "居中", <AlignCenter key="c" size={ICON_SIZE.xs} />],
-                ["right", "右对齐", <AlignRight key="r" size={ICON_SIZE.xs} />],
+                ["left", "左对齐", AlignLeft],
+                ["center", "居中", AlignCenter],
+                ["right", "右对齐", AlignRight],
               ] as const
-            ).map(([align, label, icon]) => (
+            ).map(([align, label, Icon]) => (
               <ToggleChip
                 key={align}
                 aria-label={`文字层${label}`}
@@ -241,7 +241,7 @@ export function LayerEditor(props: {
                 onClick={() => props.onPatchOverlay(card, ov.id, { align })}
                 active={ov.align === align} size="sm"
               >
-                {icon} {label}
+                <Icon size={ICON_SIZE.xs} /> {label}
               </ToggleChip>
             ))}
           </div>

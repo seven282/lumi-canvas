@@ -2,20 +2,6 @@
 import { clipSeconds } from "./primitives";
 import type { StringMap } from "./types";
 
-export interface PipelineShot {
-  id: number;
-  title: string;
-  data: StringMap;
-}
-export interface PipelineAudio {
-  id: number;
-  title: string;
-  data: StringMap;
-  /** Shot this audio is linked to (timeline alignment). */
-  shotId: number;
-  url: string | null;
-}
-
 export const STANDARD_NEGATIVE =
   "deformed hands, extra limbs, extra characters, morphing face, " +
   "changing proportions, subtitles, text, logo, watermark";

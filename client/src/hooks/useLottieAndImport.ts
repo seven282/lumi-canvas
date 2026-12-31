@@ -6,7 +6,7 @@ import { sanitizeFileBase } from "../lib/primitives";
 import { blobText } from "../lib/compat";
 import { KIND_META } from "../lib/kind-meta";
 import { parseLottieJson, buildLottieHtmlPage, lottieSettingsOf } from "../lib/lottie";
-import { requestSaveTarget, saveNoticeText, saveTextFile, JSON_MIME, HTML_MIME, cancelledNotice } from "../lib/save-file";
+import { saveTargetOrNotice, saveNoticeText, saveTextFile, JSON_MIME, HTML_MIME } from "../lib/save-file";
 import type { CanvasNode, Point } from "../lib/types";
 import { applyNodeEdgePatch, type PatchBoard } from "../lib/board-patch";
 import { fileToBase64 } from "@hatch/space-sdk/client";
@@ -186,11 +186,8 @@ export function useLottieAndImport(props: {
       }
       const base = sanitizeFileBase(node.title || "Lottie动画", "Lottie动画");
       const filename = `${base}.${format}`;
-      const target = await requestSaveTarget(filename);
-      if (target.kind === "cancelled") {
-        showNotice(cancelledNotice(filename));
-        return;
-      }
+      const target = await saveTargetOrNotice(filename, showNotice);
+      if (!target) return;
       try {
         const text = await fetchLottieText(node.imageUrl);
         const result =

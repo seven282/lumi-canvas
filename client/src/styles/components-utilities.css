@@ -90,4 +90,3 @@
 .u-row2 { display: flex; align-items: center; gap: var(--s2); }
 .u-row15 { display: flex; align-items: center; gap: var(--s15); }
 .u-wrap15 { display: flex; flex-wrap: wrap; gap: var(--s15); }
-.u-kids0 > * { flex-shrink: 0; }

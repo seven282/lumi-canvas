@@ -1,6 +1,6 @@
 // Image-editor save/patch helpers (review 163 split from
 import { api } from "../api";
-import { applyNodeEdgePatch, patchOrRefetch } from "../lib/board-patch";
+import { applyNodeEdgePatch, patchOrRefetch, uploadedImagePatch } from "../lib/board-patch";
 import { LINK_FAILED_SUFFIX } from "../lib/constants";
 import type { Annotation } from "../lib/image-hash-annotations";
 import type { CanvasEdge, CanvasNode } from "../lib/types";
@@ -30,12 +30,7 @@ export function makeEditorPatchers(props: ImageEditorProps) {
         nodes: [created, ...extraNodes],
         edges: [...(link.edge ? [link.edge] : []), ...extraEdges],
         nodePatches: uploaded
-          ? new Map([[created.id, {
-              imageUrl: uploaded.imageUrl, thumbUrl: uploaded.thumbUrl,
-              imageBlobKey: uploaded.imageBlobKey,
-              thumbBlobKey: uploaded.thumbBlobKey,
-              updatedAt: uploaded.updatedAt,
-            }]])
+          ? new Map([[created.id, uploadedImagePatch(uploaded)]])
           : undefined,
       }),
       1 + (uploaded ? 1 : 0) + (link.created ? 1 : 0) + extraRev,
@@ -50,12 +45,7 @@ export function makeEditorPatchers(props: ImageEditorProps) {
     patchOrRefetch(props.patchBoard, props.invalidate, {
         nodes: extraNodes,
         edges: extraEdges,
-        nodePatches: new Map([[node.id, {
-          imageUrl: uploaded.imageUrl, thumbUrl: uploaded.thumbUrl,
-          imageBlobKey: uploaded.imageBlobKey,
-          thumbBlobKey: uploaded.thumbBlobKey,
-          updatedAt: uploaded.updatedAt,
-        }]]),
+        nodePatches: new Map([[node.id, uploadedImagePatch(uploaded)]]),
       }, 1 + extraRev);
   };
   return { linkNewCard, patchCreatedCard, patchSelfUpload };
