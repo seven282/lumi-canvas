@@ -4,6 +4,28 @@
 更新 `VERSION`、`package.json`、画布内 `APP_VERSION`、
 `README.md` 与本文件，并打 `vX.Y.Z` tag 发 Release。
 
+## [1.7.32] - 2026-12-30
+
+### 编组/解组键盘可达性
+
+- 审计结论：编组/解组（groupSelection/ungroupSelection +
+  groupPatches/ungroupPatches）只有多选栏「更多」菜单入口，
+  无键盘、命令面板入口；Ctrl/Cmd+G / Ctrl/Cmd+Shift+G 无
+  占用，普通 G 仍是可改绑工具键，故按 Figma 键位补齐，
+  不新增入口，菜单只加键位 hint。本地源码与远端 v1.7.31
+  完整清单核对无残留文件（脚手架 package.json/bun.lock 与
+  tsbuildinfo 除外，推送用干净版）。
+- 新增 Ctrl/Cmd+G 编组、Ctrl/Cmd+Shift+G 解组选中卡
+  （e.code 判定，与菜单同一单源：编组至少 2 张、已属其他
+  组的卡移入新组，解组整组解散不留孤儿 groupId，锁定卡
+  与菜单一致照常编组）；快捷键面板与使用帮助同步。门禁
+  与对齐/图层/锁定键同族：输入中/预览/组字/对话框/菜单
+  焦点不触发，只读给真实提示，无选中或不满足条件（编组
+  不足 2 张、解组未选已编组卡）不吞键，长按不反复触发。
+  反馈文案补齐英文词条，英文界面不残留中文。
+- 去冗余对冲体积：Ctrl/Cmd 组合键守卫收 modCombo 单源
+  （图层/锁定/隐藏/编组共用）、小函数合并；源码仍在预算内。
+
 ## [1.7.31] - 2026-12-28
 
 ### 锁定/隐藏键盘可达性

@@ -6,7 +6,8 @@ import { frameMembers, isLayerLocked } from "../lib/node-utils";
 
 import { useEffect, type RefObject } from "react";
 import type { CanvasNode, NodeMap, Point } from "../lib/types";
-import { alignShortcutOf, isMinimapToggleKey, layerShortcutOf, lockHideShortcutOf, shortcutActionOf, zoomShortcutOf } from "../lib/shortcuts";
+import { alignShortcutOf, groupShortcutOf, isMinimapToggleKey, layerShortcutOf, lockHideShortcutOf, shortcutActionOf, zoomShortcutOf } from "../lib/shortcuts";
+import { groupIdOf } from "../lib/canvas-groups";
 import type { AlignMode } from "../lib/layout-smart";
 import type { StackMode } from "../lib/canvas-appearance";
 import { type FlipAxis, flipKeyAxis } from "../lib/card-flip";
@@ -40,6 +41,8 @@ export function useKeyboardShortcuts(props: {
   toggleMinimap: VoidFn;
   toggleLayerLocks: NodesFn;
   toggleHidden: NodesFn;
+  groupSelection: NodesFn;
+  ungroupSelection: NodesFn;
   handTool: boolean;
   selectAllWhole: VoidFn;
   importFiles: (files: File[], origin?: Point | undefined) => Promise<void>;
@@ -99,7 +102,7 @@ export function useKeyboardShortcuts(props: {
 }) {
   const {
     batchUpdateNodes, canRedo, canUndo, cancelGesture, clipboardRef, closeMenus, contextMenu, copySelectionToClipboard, createFrameAround, historyBusy,
-    deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, alignSelection, moveLayer, stackSelection, fitAll, zoomToSelection, zoomActual, toggleMinimap, toggleLayerLocks, toggleHidden, handTool, selectAllWhole,
+    deleteEdge, deleteSelection, duplicateSelection, finishGuide, flipSelection, alignSelection, moveLayer, stackSelection, fitAll, zoomToSelection, zoomActual, toggleMinimap, toggleLayerLocks, toggleHidden, groupSelection, ungroupSelection, handTool, selectAllWhole,
     importFiles, nodeById, nodes, openPanel, pasteClipboard, previewId,
     readOnly, redo, revealSpot, selectedEdgeId, selectedId, selectedIds,
     selectedNodes, setConnectFromId, setContextMenu, setHandTool, setOpenPanel, setOverrides,
@@ -278,6 +281,13 @@ export function useKeyboardShortcuts(props: {
       const lockHide = lockHideShortcutOf(e);
       const lockHideClaimed = lockHide != null && selectedNodes.length > 0 &&
         !keyInfo.inDialog && !keyInfo.inMenu;
+      // Group/ungroup Ctrl/Cmd+G / +Shift+G: menu's groupSelection/
+      // ungroupSelection; claimed only when it can act (group needs
+      // 2+ cards, ungroup a grouped card), else the key stays free.
+      const groupKey = groupShortcutOf(e);
+      const groupClaimed = groupKey != null && !keyInfo.inDialog && !keyInfo.inMenu &&
+        (groupKey === "group" ? selectedNodes.length >= 2
+          : selectedNodes.some((n) => groupIdOf(n) !== ""));
       // Custom tool keys: resolved per press so a rebind in the shortcut panel applies immediately.
       const toolAction = mod || e.altKey ? null : shortcutActionOf(readShortcuts(), e.key);
       if (
@@ -291,7 +301,7 @@ export function useKeyboardShortcuts(props: {
       }
       // Read-only: mutating keys stop with a notice; copy/select-all/zoom stay live.
       const mutatingKey =
-        alignClaimed || layerClaimed || lockHideClaimed ||
+        alignClaimed || layerClaimed || lockHideClaimed || groupClaimed ||
         (mod && ["z", "y", "v", "d"].includes(key)) ||
         ((e.key === "Delete" || e.key === "Backspace") &&
           !keyInfo.inDialog && !keyInfo.inMenu) ||
@@ -313,6 +323,11 @@ export function useKeyboardShortcuts(props: {
           stackSelection(selectedNodes, layerMode === "top" ? "front" : "back");
         else if (!e.repeat)
           showNotice("多选只能移到最上/最下，上移/下移一层请单选一张卡");
+      } else if (groupClaimed && groupKey) {
+        e.preventDefault();
+        // Held key must not re-group / re-ungroup repeatedly.
+        if (!e.repeat)
+          (groupKey === "group" ? groupSelection : ungroupSelection)(selectedNodes);
       } else if (lockHideClaimed && lockHide) {
         e.preventDefault();
         // Held key must not toggle back and forth.
@@ -444,7 +459,7 @@ export function useKeyboardShortcuts(props: {
     canRedo, canUndo, historyBusy, selectedIds, selectedEdgeId,
     selectedNodes, nodeById, undo, redo, copySelectionToClipboard,
     pasteClipboard, duplicateSelection, deleteSelection, createFrameAround, flipSelection, alignSelection, moveLayer, stackSelection,
-    zoomStep, fitAll, zoomToSelection, zoomActual, toggleMinimap, toggleLayerLocks, toggleHidden, batchUpdateNodes, deleteEdge, setSelection,
+    zoomStep, fitAll, zoomToSelection, zoomActual, toggleMinimap, toggleLayerLocks, toggleHidden, groupSelection, ungroupSelection, batchUpdateNodes, deleteEdge, setSelection,
     setSelectedId, showNotice,
   ]);
 

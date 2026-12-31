@@ -12,9 +12,7 @@ export const SHORTCUT_ACTIONS = [
 export type ShortcutAction = (typeof SHORTCUT_ACTIONS)[number]["key"];
 export type ShortcutBindings = Record<ShortcutAction, string>;
 
-export const DEFAULT_SHORTCUTS: ShortcutBindings = {
-  select: "v", hand: "h", text: "t", frame: "f", zoomIn: "+", zoomOut: "-", fit: "0",
-};
+export const DEFAULT_SHORTCUTS: ShortcutBindings = { select: "v", hand: "h", text: "t", frame: "f", zoomIn: "+", zoomOut: "-", fit: "0" };
 
 /** Keys that can never be bound (already mean something / not single printables). */
 const RESERVED = new Set(["?", " ", "escape", "tab", "enter", "delete", "backspace"]);
@@ -70,9 +68,7 @@ export function rebindShortcut(bindings: ShortcutBindings, action: ShortcutActio
   return { ok: true, bindings: { ...bindings, [action]: key } };
 }
 
-export function isDefaultShortcuts(bindings: ShortcutBindings): boolean {
-  return SHORTCUT_ACTIONS.every((a) => bindings[a.key] === DEFAULT_SHORTCUTS[a.key],);
-}
+export function isDefaultShortcuts(bindings: ShortcutBindings): boolean { return SHORTCUT_ACTIONS.every((a) => bindings[a.key] === DEFAULT_SHORTCUTS[a.key],); }
 
 /* ---- Canvas grid density （画布网格密度） --- */
 
@@ -83,14 +79,10 @@ export const GRID_DENSITIES = [
 
 export type GridDensity = (typeof GRID_DENSITIES)[number]["key"];
 
-export function gridDensityOf(raw: string | null | undefined): GridDensity {
-  return GRID_DENSITIES.some((g) => g.key === raw) ? (raw as GridDensity) : "standard";
-}
+export function gridDensityOf(raw: string | null | undefined): GridDensity { return GRID_DENSITIES.some((g) => g.key === raw) ? (raw as GridDensity) : "standard"; }
 
 /** Dot spacing in world px for a density (0 = no dots). */
-export function gridSpacing(density: GridDensity): number {
-  return GRID_DENSITIES.find((g) => g.key === density)?.spacing ?? 26;
-}
+export function gridSpacing(density: GridDensity): number { return GRID_DENSITIES.find((g) => g.key === density)?.spacing ?? 26; }
 
 export function nextGridDensity(density: GridDensity): GridDensity {
   const order: GridDensity[] = ["standard", "dense", "sparse", "off"];
@@ -111,9 +103,10 @@ export function isMinimapToggleKey(e: ComboKey): boolean {
 
 /* Zoom trio (v1.7.27): Shift+1/2/0 fit/selection/actual; e.code-matched. */
 export type ZoomShortcut = "fit" | "selection" | "actual";
-/* Layer order (v1.7.29): Ctrl/Cmd+] up, +[ down, +Shift top/bottom; e.code-matched. */
+/* Ctrl/Cmd combos below (layer v1.7.29, lock/hide v1.7.31, group v1.7.32): e.code-matched, shared guard. */
+const modCombo = (e: ComboKey) => !e.altKey && !e.isComposing && (e.ctrlKey || e.metaKey);
 export function layerShortcutOf(e: ComboKey): LayerMode | null {
-  if (e.altKey || e.isComposing || !(e.ctrlKey || e.metaKey)) return null;
+  if (!modCombo(e)) return null;
   if (e.code === "BracketRight") return e.shiftKey ? "top" : "up";
   if (e.code === "BracketLeft") return e.shiftKey ? "bottom" : "down";
   return null;
@@ -141,9 +134,13 @@ export function alignHintOf(mode: AlignMode): string | null {
   const hit = ALIGN_KEYS.find(([, m]) => m === mode);
   return hit ? `Alt+${hit[0].slice(3)}` : null;
 }
-/* Lock/hide (v1.7.31): Ctrl/Cmd+Shift+L/H (Figma), e.code-matched. */
 export type LockHideShortcut = "lock" | "hide";
 export function lockHideShortcutOf(e: ComboKey): LockHideShortcut | null {
-  if (e.altKey || e.isComposing || !e.shiftKey || !(e.ctrlKey || e.metaKey)) return null;
+  if (!modCombo(e) || !e.shiftKey) return null;
   return e.code === "KeyL" ? "lock" : e.code === "KeyH" ? "hide" : null;
+}
+export type GroupShortcut = "group" | "ungroup";
+export function groupShortcutOf(e: ComboKey): GroupShortcut | null {
+  if (!modCombo(e)) return null;
+  return e.code === "KeyG" ? (e.shiftKey ? "ungroup" : "group") : null;
 }

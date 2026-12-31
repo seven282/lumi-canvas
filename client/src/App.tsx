@@ -220,7 +220,7 @@ export function App() {
     showBatchMore, showBoards, showBookmarks, showExportMenu, showGuide, showHelp,
     showHistory, showLayers, showMoreTools, showNotice, showSearch, showShapeMenu,
     showShortcuts, showTemplates, showTopMore, spaceDownRef, textToolArmed,
-    undo, zoomStep, zoomActual, toggleLayerLocks, toggleHidden,
+    undo, zoomStep, zoomActual, toggleLayerLocks, toggleHidden, groupSelection, ungroupSelection,
   });
   const {
     edgePath, selectedEdge, selectedEdgeGeom, connectPreview, visibleNodes, perfNow,

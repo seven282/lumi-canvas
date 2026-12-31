@@ -272,10 +272,10 @@ export const MultiSelectBar = memo(function MultiSelectBar(props: {
                               ["批量重命名所选卡片", SquarePen, "批量重命名", () => setBatchDialog("rename")],
                               ["智能命名所选卡片：按卡片内容给通用名改名", Wand2, "智能命名", () => setBatchDialog("smart-name")],
                               ["批量打标签所选卡片", Bookmark, "批量打标签", () => setBatchDialog("tags")],
-                              ["把所选卡片编成一组，整组选中一起拖动", Group, "编组（整组拖动）", () => groupSelection(selectedNodes)],
+                              ["把所选卡片编成一组，整组选中一起拖动（Ctrl+G）", Group, "编组（整组拖动）", () => groupSelection(selectedNodes)],
                             ] as const)}
                             {selectedNodes.some((n) => groupIdOf(n)) && (
-                              <MenuItem type="button" role="menuitem" aria-label="解散所选卡片所在的编组"  onClick={() => { setShowBatchMore(false); ungroupSelection(selectedNodes); }}>
+                              <MenuItem type="button" role="menuitem" aria-label="解散所选卡片所在的编组（Ctrl+Shift+G）"  onClick={() => { setShowBatchMore(false); ungroupSelection(selectedNodes); }}>
                                 <Ungroup size={ICON_SIZE.sm} className="shrink-0" /> 解组
                               </MenuItem>
                             )}

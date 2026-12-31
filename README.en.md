@@ -9,7 +9,7 @@ linked freely, with AI generation, card-face playback, asset packs
 and code/workflow export in one place.
 
 [![CI](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml/badge.svg)](https://github.com/seven282/lumi-canvas/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.7.31-blue)
+![version](https://img.shields.io/badge/version-1.7.32-blue)
 ![runtime](https://img.shields.io/badge/runtime-Muse%20Space%20%2B%20Bun-lightgrey)
 ![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Commercial-orange)
 
@@ -70,6 +70,9 @@ and code/workflow export in one place.
 - Lock/hide keys: Ctrl/Cmd+Shift+L locks/unlocks and
   Ctrl/Cmd+Shift+H hides/shows the selected cards (same logic
   as the top-bar lock and eye; a mixed selection locks/hides all)
+- Group/ungroup keys: Ctrl/Cmd+G groups and Ctrl/Cmd+Shift+G
+  ungroups the selected cards (same logic as the multi-select
+  menu; grouping needs 2+ cards, ungrouping dissolves the group)
 - 15 card kinds: text, character, image, prompt, shot, note,
   subject, frame, shape, audio, UI artboard, Lottie, comment and
   reference-image cards, linked to express relationships;

@@ -340,4 +340,10 @@ AI助手六模式：创作/短剧/剪辑/资产/UI设计/工具，技能工具�
 已隐藏=Hidden|已显示=Shown|已解锁=Unlocked
 张卡，在资产管理里点眼睛恢复=cards — tap the eye in Assets to restore|在资产管理里点眼睛恢复=tap the eye in Assets to restore
 卡片已锁定，不能拖动/缩放=Card locked; it cannot be dragged or resized|卡片已解锁=Card unlocked|张卡，不能拖动/缩放=cards; they cannot be dragged or resized
+编组 / 解组选中卡（编组至少选 2 张，解组需选中已编组卡）=Group / ungroup selected cards (grouping needs 2+ cards; ungrouping needs a grouped card selected)
+框组整组拖动导出；编组整组选中、一起拖动，解组整组解散。=Frames drag and export as a whole; grouped cards select and drag together, ungrouping dissolves the whole group.
+编组 · Ctrl+Shift+G 解组=group · Ctrl+Shift+G ungroup
+把所选卡片编成一组，整组选中一起拖动（Ctrl+G）=Group selected cards so they select and drag together (Ctrl+G)
+解散所选卡片所在的编组（Ctrl+Shift+G）=Ungroup the selected cards (Ctrl+Shift+G)
+已编组=Grouped|已解组=Ungrouped|张卡，点任意一张整组选中、一起拖动=cards — tap any one to select and drag the whole group|解组=Ungroup
 `;
